@@ -8,7 +8,7 @@ from __future__ import annotations
 import random
 import sys
 
-from server.core import (CARDS, CHARGE_MAX, DRAGON_GOAL, DRAGON_MAX_NOISE, FOREST_TASKS,
+from server.core import (ALTAR_ROUNDS, CARDS, CHARGE_MAX, DRAGON_GOAL, DRAGON_MAX_NOISE, FOREST_TASKS,
                          MODES, Game)
 
 DEV = "sim_web"
@@ -55,6 +55,13 @@ def check(g: Game, prev_scene: int) -> None:
     assert s["mode"] in MODES, "zły tryb"
     for k, v in s["charge"].items():
         assert 0 <= v <= CHARGE_MAX, f"ładunek poza zakresem: {k}={v}"
+    a = s.get("altar")
+    if a:
+        assert 1 <= a["round"] <= ALTAR_ROUNDS, "zła runda ołtarza"
+        assert len(a["sequence"]) == a["round"] + 1, "zła długość kolejności"
+        assert a["input"] == a["sequence"][: len(a["input"])], "wpisana kolejność nie jest prefiksem"
+        assert len(a["input"]) < len(a["sequence"]) or a["status"] == "won"
+        assert all(x in CARDS for x in a["sequence"])
     f = s.get("forest")
     if f:
         assert 0 <= f["task"] <= len(FOREST_TASKS), "zły numer zadania"
@@ -79,6 +86,10 @@ def run_session(seed: int, steps: int) -> None:
         if g.state["mode"] == "dragon" and d and d["status"] == "playing" and \
                 g.holding.get(DEV) is None and rng.random() < 0.85:
             msg = {"device": DEV, "type": "card_tap", "slot": d["goal_slot"]}  # gracz „mądry”
+        elif g.state["mode"] == "altar" and g.holding.get(DEV) is None and rng.random() < 0.85:
+            a = g.state["altar"]
+            nxt = a["sequence"][len(a["input"])] if len(a["input"]) < len(a["sequence"]) else 1
+            msg = {"device": DEV, "type": "card_tap", "slot": nxt}
         elif g.state["mode"] == "forest_quest" and g.state["forest"]["status"] == "playing" \
                 and rng.random() < 0.85:
             msg = {"device": DEV, **good_reading(FOREST_TASKS[g.state["forest"]["task"]]["sensor"])}

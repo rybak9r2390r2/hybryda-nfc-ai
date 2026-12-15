@@ -8,7 +8,7 @@ from __future__ import annotations
 import random
 from typing import Any
 
-RULES_VERSION = "1B.1"
+RULES_VERSION = "1B.2"
 
 # Sloty 1-4 (Etap 1A). Pozostałe sloty dojdą w Etapie 2A.
 CARDS = {
@@ -21,7 +21,14 @@ CARDS = {
 MODE = "scan_and_charge"
 MODE_DRAGON = "dragon"
 MODE_FOREST = "forest_quest"
-MODES = (MODE, MODE_DRAGON, MODE_FOREST)
+MODE_ALTAR = "altar"
+MODES = (MODE, MODE_DRAGON, MODE_FOREST, MODE_ALTAR)
+
+# "Ołtarz czterech żywiołów": zapamiętaj i powtórz kolejność kart.
+# Runda r ma r+1 kart. Brak przegranej: po błędzie kolejność pokazuje się ponownie,
+# a po każdym trzecim błędzie w rundzie narrator podpowiada ją słowami.
+ALTAR_ROUNDS = 5
+ALTAR_HINT_AFTER = 3
 
 # "Strażnicy lasu": zadania terenowe z symulowanymi czujnikami.
 # Warunek musi być spełniony nieprzerwanie przez hold_ms (liczone ze znaczników czasu).
@@ -163,6 +170,10 @@ class Game:
             self.state["mode"] = MODE_DRAGON
             self._dragon_new()
             return self._dragon_view(dev, "Zaczynamy od nowa.")
+        if mode == MODE_ALTAR:
+            self.state["mode"] = MODE_ALTAR
+            self._altar_new()
+            return self._altar_view(dev, "Zaczynamy od nowa. Zapamiętaj kolejność.")
         if mode == MODE_FOREST:
             self.state["mode"] = MODE_FOREST
             self._forest_new()
@@ -179,10 +190,64 @@ class Game:
         if mode == MODE_DRAGON:
             self._dragon_new()
             return self._dragon_view(dev, "Smok śpi. Nie obudź go!")
+        if mode == MODE_ALTAR:
+            self._altar_new()
+            return self._altar_view(dev, "Ołtarz żywiołów budzi się. Zapamiętaj kolejność.")
         if mode == MODE_FOREST:
             self._forest_new()
             return self._forest_view(dev, "Strażnik lasu potrzebuje pomocy. " + FOREST_TASKS[0]["say"])
         return [self._render(dev, "idle"), self._narrate(dev, "Przyłóż kartę do czytnika.")]
+
+    # ------------------------------------------------------ Ołtarz żywiołów
+    def _altar_new(self) -> None:
+        seq = [self.rng.choice(sorted(CARDS)) for _ in range(2)]
+        self.state["altar"] = {"round": 1, "sequence": seq, "input": [], "mistakes": 0,
+                               "round_mistakes": 0, "status": "playing"}
+
+    def _altar_view(self, dev: str, text: str | None, screen: str = "altar_show") -> list[dict[str, Any]]:
+        a = self.state["altar"]
+        if text is not None:
+            self.scene_id += 1
+        out = {"to": dev, "type": "render", "screen": screen, "scene_id": self.scene_id,
+               "round": a["round"], "rounds": ALTAR_ROUNDS, "length": len(a["sequence"]),
+               "entered": len(a["input"]), "mistakes": a["mistakes"],
+               "cards": {str(k): v for k, v in CARDS.items()}}
+        if screen == "altar_show":
+            out["sequence"] = list(a["sequence"])
+        msgs = [out]
+        if text is not None:
+            msgs.append(self._narrate(dev, text))
+        return msgs
+
+    def _altar_tap(self, dev: str, slot: int) -> list[dict[str, Any]]:
+        a = self.state["altar"]
+        if a["status"] != "playing":
+            self._altar_new()
+            return self._altar_view(dev, "Nowa gra. Zapamiętaj kolejność.")
+        if slot != a["sequence"][len(a["input"])]:
+            a["mistakes"] += 1
+            a["round_mistakes"] += 1
+            a["input"] = []
+            self.state["score_history"].append({"action": "altar_miss", "slot": slot})
+            text = "Spróbuj jeszcze raz."
+            if a["round_mistakes"] % ALTAR_HINT_AFTER == 0:
+                names = ", ".join(CARDS[x]["name"] for x in a["sequence"])
+                text = f"Podpowiedź: {names}."
+            return self._altar_view(dev, text)
+        a["input"].append(slot)
+        if len(a["input"]) < len(a["sequence"]):
+            return self._altar_view(dev, None, "altar_input")
+        self.state["round"] += 1
+        self.state["score_history"].append({"action": "altar_round", "round": a["round"]})
+        if a["round"] >= ALTAR_ROUNDS:
+            a["status"] = "won"
+            self.state["world_flags"]["altar_complete"] = True
+            return self._altar_view(dev, "Ołtarz rozbłysnął! Pokonałeś wszystkie rundy.", "altar_win")
+        a["round"] += 1
+        a["sequence"].append(self.rng.choice(sorted(CARDS)))
+        a["input"] = []
+        a["round_mistakes"] = 0
+        return self._altar_view(dev, f"Dobrze! Runda {a['round']}. Zapamiętaj nową kolejność.")
 
     # --------------------------------------------------------- Strażnicy lasu
     def _forest_new(self) -> None:
@@ -302,6 +367,8 @@ class Game:
             return []  # trwa hold: tap nie generuje drugiej akcji
         if self.state["mode"] == MODE_DRAGON:
             return self._dragon_tap(dev, slot)
+        if self.state["mode"] == MODE_ALTAR:
+            return self._altar_tap(dev, slot)
         self.scene_id += 1
         self.state["round"] += 1
         c = CARDS[slot]
@@ -317,7 +384,7 @@ class Game:
             return []
         self.holding[dev] = slot
         self.scene_id += 1
-        if self.state["mode"] == MODE_DRAGON:
+        if self.state["mode"] in (MODE_DRAGON, MODE_ALTAR):
             return []  # w grze smoka przytrzymanie liczy się dopiero po puszczeniu
         return [self._render(dev, "charging", slot=slot, charge=self.state["charge"][str(slot)])]
 
@@ -328,6 +395,8 @@ class Game:
         self.scene_id += 1
         if self.state["mode"] == MODE_DRAGON:
             return self._dragon_noise(dev, "Za głośno!")
+        if self.state["mode"] == MODE_ALTAR:
+            return []  # przytrzymanie nie ma znaczenia w tej grze
         if duration_ms < MIN_HOLD_MS:
             return [self._render(dev, "idle")]
         key = str(slot)

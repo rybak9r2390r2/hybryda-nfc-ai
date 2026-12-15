@@ -30,10 +30,11 @@
   <small>Zielony kolor, ruch ≤15, światło ≤20 lub dźwięk ≤10 przez wymagany czas zalicza zadanie.</small>
 </div>
 <div>
-  Skaner: klik = skan, przytrzymanie = ładowanie. Smok: klik właściwej karty = cicho, zła karta lub przytrzymanie = hałas.<br>
+  Skaner: klik = skan, przytrzymanie = ładowanie. Smok: klik właściwej karty = cicho, zła karta lub przytrzymanie = hałas. Ołtarz: powtórz pokazaną kolejność kart.<br>
   <button id="m1">Skaner i Ładowanie</button>
   <button id="m2">Nie obudź smoka!</button>
   <button id="m3">Strażnicy lasu</button>
+  <button id="m4">Ołtarz żywiołów</button>
   <button id="reset">Reset</button>
   <label><input type="checkbox" id="mute"> Wycisz narratora</label>
 </div>
@@ -69,6 +70,7 @@ function draw(m){
   if(m.screen==="idle"){ g.fillText("Przyłóż kartę",160,125); return; }
   if(m.screen.startsWith("dragon")){ drawDragon(m); return; }
   if(m.screen.startsWith("forest")){ drawForest(m); return; }
+  if(m.screen.startsWith("altar")){ drawAltar(m); return; }
   const c = m.card;
   icon(c.symbol,160,90,40,c.color);
   g.fillStyle="#fff"; g.font="bold 20px sans-serif"; g.fillText(c.name,160,160);
@@ -77,6 +79,34 @@ function draw(m){
   g.fillStyle="#fff"; g.font="12px sans-serif";
   const label = {scan:"SKAN",charging:"ŁADOWANIE…",charged:"NAŁADOWANO",full:"PEŁNA MOC!"}[m.screen]||"";
   g.fillText(label+" "+(m.charge||0)+"%",160,228);
+}
+
+// Ołtarz: cztery pola żywiołów. W fazie pokazu podświetlamy kolejno kartę po karcie.
+let altarToken = 0;
+function drawAltar(m){
+  const token = ++altarToken;
+  const pos = {1:[60,70],2:[180,70],3:[60,150],4:[180,150]};
+  function frame(lit, footer){
+    g.fillStyle="#000"; g.fillRect(0,0,320,240); g.textAlign="center";
+    g.fillStyle="#fff"; g.font="bold 14px sans-serif";
+    g.fillText("Runda "+m.round+"/"+m.rounds,160,22);
+    for(const [slot,[x,y]] of Object.entries(pos)){
+      const c = m.cards[slot];
+      g.globalAlpha = (lit===null || +slot===lit) ? 1 : 0.25;
+      g.fillStyle = c.color; g.fillRect(x-40,y-30,80,60);
+      g.globalAlpha = 1; g.fillStyle="#fff"; g.font="12px sans-serif"; g.fillText(c.name,x,y+5);
+    }
+    g.font="12px sans-serif"; g.fillStyle="#fff"; g.fillText(footer,160,225);
+  }
+  if(m.screen==="altar_win"){ frame(null,"OŁTARZ ROZBŁYSNĄŁ! Dotknij kartę"); return; }
+  if(m.screen==="altar_input"){ frame(null,"Twoja kolej: "+m.entered+"/"+m.length+"   Błędy: "+m.mistakes); return; }
+  // altar_show
+  let i = 0;
+  (function step(){
+    if(token!==altarToken) return;                 // nowa scena unieważnia animację
+    if(i<m.sequence.length){ frame(m.sequence[i],"Patrz uważnie… "+(i+1)+"/"+m.length); i++; setTimeout(()=>{ if(token===altarToken) frame(null,"Patrz uważnie…"); setTimeout(step,250); },650); }
+    else frame(null,"Twoja kolej: 0/"+m.length+"   Błędy: "+m.mistakes);
+  })();
 }
 
 function drawForest(m){
@@ -159,6 +189,7 @@ for(const [slot,c] of Object.entries(CARDS)){
 document.getElementById("m1").onclick = ()=>{ speechSynthesis.cancel(); post({type:"set_mode",mode:"scan_and_charge"}); };
 document.getElementById("m2").onclick = ()=>{ speechSynthesis.cancel(); post({type:"set_mode",mode:"dragon"}); };
 document.getElementById("m3").onclick = ()=>{ speechSynthesis.cancel(); micArmed=false; post({type:"set_mode",mode:"forest_quest"}); };
+document.getElementById("m4").onclick = ()=>{ speechSynthesis.cancel(); micArmed=false; post({type:"set_mode",mode:"altar"}); };
 document.getElementById("reset").onclick = ()=>{ speechSynthesis.cancel(); post({type:"reset"}); };
 draw({screen:"idle"});
 

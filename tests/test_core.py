@@ -188,3 +188,61 @@ def test_forest_replay_reproduces_state():
     g = _forest()
     _finish_first_three(g)
     assert Game.replay(g.log).state == g.state
+
+
+def _altar(seed=2):
+    g = Game(seed=seed)
+    hello(g)
+    g.handle({"type": "set_mode", "device": "sim_web", "mode": "altar"}, 1)
+    return g
+
+
+def tap(g, slot, ts=10):
+    return g.handle({"type": "card_tap", "device": "sim_web", "slot": slot}, ts)
+
+
+def play_round(g):
+    for slot in list(g.state["altar"]["sequence"]):
+        out = tap(g, slot)
+    return out
+
+
+def test_altar_round_grows_sequence():
+    g = _altar()
+    assert len(g.state["altar"]["sequence"]) == 2
+    out = play_round(g)
+    assert g.state["altar"]["round"] == 2 and len(g.state["altar"]["sequence"]) == 3
+    assert out[0]["screen"] == "altar_show"
+
+
+def test_altar_win_after_five_rounds():
+    g = _altar()
+    for _ in range(5):
+        out = play_round(g)
+    assert out[0]["screen"] == "altar_win"
+    assert g.state["world_flags"]["altar_complete"] is True
+
+
+def test_altar_mistake_replays_without_losing_progress():
+    g = _altar()
+    first = g.state["altar"]["sequence"][0]
+    wrong = 1 if first != 1 else 2
+    seq = list(g.state["altar"]["sequence"])
+    out = tap(g, wrong)
+    assert out[0]["sequence"] == seq and g.state["altar"]["input"] == []
+    assert g.state["altar"]["round"] == 1
+
+
+def test_altar_hint_after_three_mistakes():
+    g = _altar()
+    first = g.state["altar"]["sequence"][0]
+    wrong = 1 if first != 1 else 2
+    tap(g, wrong); tap(g, wrong)
+    out = tap(g, wrong)
+    assert out[1]["text"].startswith("Podpowiedź")
+
+
+def test_altar_replay_deterministic():
+    g = _altar(9)
+    play_round(g)
+    assert Game.replay(g.log, seed=9).state == g.state

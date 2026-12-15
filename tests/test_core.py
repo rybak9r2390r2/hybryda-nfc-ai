@@ -683,3 +683,79 @@ def test_export_requires_known_scale():
     assert ml.export_reviews(L, "sm2_0_5")[0]["grade"] == 5
     with pytest.raises(ValueError):
         ml.export_reviews(L, "nieznana")
+
+
+# ---- Teren (2D): dublety, ponowne połączenia, paczki odczytów
+def tapn(g, slot, seq, ts=10, cid="p1"):
+    return g.handle({"type": "card_tap", "device": "sim_web", "slot": slot, "seq": seq, "cid": cid}, ts)
+
+
+def test_retried_message_is_applied_once():
+    g = _mode("dragon")
+    goal = g.state["dragon"]["goal_slot"]
+    assert tapn(g, goal, 0)[0]["type"] == "render"
+    assert tapn(g, goal, 0) == []                  # ponowienie po zgubionej odpowiedzi
+    assert g.state["dragon"]["progress"] == 1
+
+
+def test_new_page_load_with_restarted_seq_is_not_ignored():
+    g = _mode("dragon")
+    tapn(g, g.state["dragon"]["goal_slot"], 5, cid="stara")
+    tapn(g, g.state["dragon"]["goal_slot"], 0, cid="nowa")   # strona przeładowana, numeracja od zera
+    assert g.state["dragon"]["progress"] == 2
+
+
+def test_messages_without_seq_are_never_deduplicated():
+    g = _mode("scan_and_charge")
+    assert tap(g, 1)[0]["type"] == "render" and tap(g, 1)[0]["type"] == "render"
+
+
+def test_reconnect_hello_resyncs_instead_of_resetting():
+    g = _mode("dragon")
+    goal = g.state["dragon"]["goal_slot"]
+    tap(g, goal)
+    progress = g.state["dragon"]["progress"]
+    out = g.handle({"type": "device_hello", "device": "sim_web"}, 20)
+    assert [m["type"] for m in out] == ["render"] and out[0]["screen"] == "dragon"
+    assert out[0]["progress"] == progress and g.state["dragon"]["progress"] == progress
+
+
+def test_resync_does_not_advance_scene_or_state():
+    g = _mode("rpg_battle")
+    tap(g, 1)
+    scene, before = g.scene_id, g.snapshot()["state"]["rpg"].copy()
+    g.handle({"type": "device_hello", "device": "sim_web"}, 30)
+    assert g.scene_id == scene and g.state["rpg"] == before
+
+
+def test_resync_shows_pause():
+    g = _gm_game("dragon")
+    gm(g, "pause")
+    out = g.handle({"type": "device_hello", "device": "sim_web"}, 70)
+    assert out[0]["screen"] == "paused"
+
+
+def test_sensor_batch_equals_individual_readings():
+    a, b = _mode("forest_quest"), _mode("forest_quest")
+    for t in range(0, 1300, 100):
+        a.handle({"type": "sensors", "device": "sim_web", "readings": {"color": GREEN, "light": 90}}, t + 10)
+        sensor(b, "color", GREEN, t + 10)
+        sensor(b, "light", 90, t + 10)
+    assert a.state["inventory"] == b.state["inventory"] == ["crystal_nature"]
+
+
+def test_sensor_batch_rejects_bad_or_empty():
+    g = _mode("forest_quest")
+    for bad in ({}, None, {"light": 500}, {"xyz": 1}, {"light": 5, "sound": "x"}):
+        assert g.handle({"type": "sensors", "device": "sim_web", "readings": bad}, 5)[0]["code"] == "bad_value"
+    assert g.state["sensors"] == {}                # nic nie zastosowano z odrzuconej paczki
+
+
+def test_duplicates_do_not_return_after_undo():
+    g = _gm_game("dragon")
+    goal = g.state["dragon"]["goal_slot"]
+    tapn(g, goal, 0)
+    tapn(g, goal, 0)                               # dublet
+    gm(g, "undo")                                  # cofa kliknięcie
+    assert g.state["dragon"]["progress"] == 0      # dublet nie ożywa przy odtwarzaniu
+    assert Game.replay(g.log, seed=1).state == g.state

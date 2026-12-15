@@ -87,7 +87,40 @@ const ACTION_NAMES=Object.fromEntries(QUICK.map(([a,l])=>[a,l.replace(/^\S+\s/,"
 Object.assign(ACTION_NAMES,{set_stat:"Zmiana statystyk",set_rate:"Tempo narratora"});
 
 const $=id=>document.getElementById(id);
-function post(msg){ return fetch("/api/msg",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({device:DEVICE,...msg})}); }
+let CODE = sessionStorage.getItem("gmcode");
+if(CODE===null){ CODE = prompt("Kod dostępu Pilota MG (zostaw puste, jeśli serwer go nie wymaga)") || ""; sessionStorage.setItem("gmcode", CODE); }
+const AUTH = {"X-GM-Code": CODE};
+function onForbidden(){ sessionStorage.removeItem("gmcode"); $("conn").textContent="zły kod dostępu, odśwież stronę"; }
+function setNet(ok){ if(!ok) $("conn").textContent="brak sieci, ponawiam ("+sendQueue.length+" w kolejce)…"; else if($("conn").textContent.startsWith("brak")) $("conn").textContent="połączono"; }
+
+// Wysyłanie odporne na zerwania: jedna kolejka, numeracja (seq + cid strony) i ponawianie tej samej wiadomości.
+// Serwer odrzuca powtórzony numer, więc zgubiona odpowiedź nie powoduje podwójnej akcji.
+const CID = Math.random().toString(36).slice(2);
+const sendQueue = []; let seqCounter = 0, sending = false, lastOk = true;
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+function post(msg){
+  if(msg.type==="sensors"){                       // nieaktualne odczyty nie mają sensu po powrocie sieci
+    for(let i=sendQueue.length-1;i>0;i--) if(sendQueue[i].type==="sensors") sendQueue.splice(i,1);
+  }
+  sendQueue.push({device:DEVICE,...msg}); pump();
+}
+async function pump(){
+  if(sending) return; sending = true; let tries = 0;
+  while(sendQueue.length){
+    const m = sendQueue[0];
+    if(m.seq===undefined){ m.seq = seqCounter++; m.cid = CID; }
+    try{
+      const ctl = new AbortController(); const t = setTimeout(()=>ctl.abort(), 4000);
+      const r = await fetch("/api/msg",{method:"POST",signal:ctl.signal,headers:{"Content-Type":"application/json",...AUTH},body:JSON.stringify(m)});
+      clearTimeout(t);
+      if(r.status===403) onForbidden();
+      if(r.ok || (r.status>=400 && r.status<500)){ sendQueue.shift(); tries = 0; setNet(true); continue; }
+      throw new Error("http "+r.status);
+    }catch(e){ setNet(false); tries++; await sleep(Math.min(3000, 300*tries)); }
+  }
+  sending = false;
+}
+
 const act=(action,extra={})=>post({type:"gm_action",action,...extra});
 
 // zakładki
@@ -139,7 +172,7 @@ function render(m){
   document.querySelectorAll("#quick button").forEach(b=>{ if(b.textContent.includes("Cofnij")) b.disabled=!m.can_undo; });
 }
 
-const es=new EventSource("/api/stream?device="+DEVICE);
+const es=new EventSource("/api/stream?device="+DEVICE+"&code="+encodeURIComponent(CODE));
 es.onopen=()=>{ $("conn").textContent="połączono"; post({type:"device_hello",role:"gm"}); };
 es.onerror=()=>{ $("conn").textContent="rozłączono, ponawiam…"; };
 es.onmessage=e=>{ const m=JSON.parse(e.data); if(m.type==="gm_state") render(m); };

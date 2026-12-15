@@ -11,7 +11,7 @@ Zasada: 100% Simulation-First. Brak zakupów i sprzętu, dopóki symulator nie d
 | 2A | 12 kart i pełne tryby | GOTOWE (do weryfikacji wyglądu w przeglądarce) |
 | 2B | Narrator AI i Pilot MG | W TRAKCIE: Pilot MG gotowy (5 z 8 zakładek); Narrator AI czeka na wybór modelu |
 | 2C | MikroNauka | Plan |
-| 2D | Symulacja terenowa, test serwera mobilnego | Plan |
+| 2D | Symulacja terenowa, test serwera mobilnego | GOTOWE w symulacji (test na prawdziwym telefonie czeka na urządzenie) |
 | 3A–4C | Sprzęt, montaż, testy terenowe | Później |
 | 5A–7 | Plansza, rekwizyty, kampanie, edytor | Przyszłość |
 
@@ -64,6 +64,13 @@ Kolory kart 5–12 zatwierdzone w obecnej postaci. Moduł `server/modes_full.py`
 - Eksport: `python3 -m tools.export_reviews --scale sm2_0_5|anki_1_4`. **Skala jest wymagana celowo**: trzeba potwierdzić, jakiej używa baza MikroNauki, zanim cokolwiek tam trafi.
 - Zostaje: preferencje rodzajów zadań (na razie tylko tłumaczenie i słuch), import talii z MikroNauki, wiele graczy i profili, przeniesienie słówek do pozostałych trybów (RPG, escape room, plansza), aktualizacja dokumentu `PLAN.md` o decyzję w sprawie skali.
 
+## Etap 2D: stan
+- **Serwer w terenie**: `docs/TERMUX.md` (Termux, tylko biblioteka standardowa). Nie sprawdzone na prawdziwym telefonie.
+- **Odporność na zawodną sieć**: klient numeruje wiadomości (`seq` + `cid` strony) i ponawia je do skutku, a rdzeń odrzuca powtórzony numer. Dublety nie wracają po cofnięciu (`dups` pomijane przy odtwarzaniu). Komunikat `device_hello` po zerwaniu połączenia wznawia bieżący ekran zamiast resetować grę. Odczyty czujników idą paczką (`sensors`) co 500 ms.
+- **Dostęp**: opcje `--host`, `--port`, `--gm-code`. Urządzenia `gm_*` wymagają kodu (nagłówek `X-GM-Code`, w strumieniu SSE parametr `code`). Rola `gm` tylko dla identyfikatorów `gm_*`. Podgląd `/api/state` zawiera poprawne odpowiedzi quizu, więc też wymaga kodu. Limit zapytania 64 KB. Kod nie trafia do logu.
+- **Symulacja terenowa** (`python3 -m tools.field_sim`): prawdziwy serwer HTTP, fałszywy zegar, 30% straconych zapytań i 20% straconych odpowiedzi (wariant 50% i 40% też przechodzi). Sprawdza zadania terenowe, brak podwójnych akcji, pauzę, cofanie, ponowne połączenia, kody dostępu i wierność logu. Przy wyłączonej ochronie przed dubletami test wykrywa błędy.
+- Zostaje: pomiar na prawdziwym telefonie (opóźnienia, bateria, zasięg hotspotu), WebSocket zamiast SSE, HTTPS, uwierzytelnienie lepsze niż wspólny kod, tryb autonomiczny konsoli (4C).
+
 ## Decyzje otwarte (przed sprzętem)
 Serwer w terenie (Termux/PWA), wariant ESP32 CYD i piny, makieta obudowy, biblioteka ikon bitmapowych, wyciszanie głośnika podczas testu ciszy, zakłócenia Halla od planszy.
 
@@ -73,5 +80,8 @@ Etap 1A używa HTTP + SSE (biblioteka standardowa, brak dostępu do pip w środo
 ## Uruchomienie
 ```
 python3 -m server.app          # symulator: http://localhost:8000, Pilot MG: http://localhost:8000/gm
+python3 -m server.app --host 0.0.0.0 --gm-code KOD   # w sieci (hotspot), patrz docs/TERMUX.md
+python3 -m tools.field_sim     # symulacja zawodnej sieci terenowej
+python3 -m tools.bot_tester    # losowi gracze i niezmienniki
 python3 -m pytest -q
 ```

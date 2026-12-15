@@ -130,8 +130,11 @@ def check(g: Game, prev_scene: int) -> None:
 def run_session(seed: int, steps: int) -> None:
     rng = random.Random(seed)
     g = Game(seed=seed)
-    g.handle({"type": "device_hello", "device": DEV}, 0)
-    g.handle({"type": "device_hello", "device": GM, "role": "gm"}, 0)
+    shadow = Game(seed=seed)          # dostaje te same wiadomości, ale bez dubletów
+    seqs = {DEV: 0, GM: 0}
+    for gg in (g, shadow):
+        gg.handle({"type": "device_hello", "device": DEV}, 0)
+        gg.handle({"type": "device_hello", "device": GM, "role": "gm"}, 0)
     for i in range(1, steps + 1):
         d = g.state.get("dragon")
         if rng.random() < 0.05:
@@ -155,8 +158,13 @@ def run_session(seed: int, steps: int) -> None:
             msg = {"device": DEV, **good_reading(FOREST_TASKS[g.state["forest"]["task"]]["sensor"])}
         else:
             msg = {"device": DEV, **random_msg(rng, g.holding.get(DEV))}
+        seqs[msg["device"]] += 1
+        msg = {**msg, "seq": seqs[msg["device"]], "cid": "bot"}
         prev = g.scene_id
         out = g.handle(msg, i * 100)
+        shadow.handle(msg, i * 100)
+        if rng.random() < 0.1:             # ponowienie tej samej wiadomości (zgubiona odpowiedź)
+            assert g.handle(msg, i * 100 + 1) == [], "duplikat został przetworzony"
         check(g, prev)
         for m in out:
             if m["type"] == "gm_state":
@@ -169,6 +177,7 @@ def run_session(seed: int, steps: int) -> None:
         assert sum(m["type"] == "render" for m in out) <= 1
     replayed = Game.replay(g.log, seed=seed)
     assert replayed.state == g.state, "powtórka z logu różni się od stanu"
+    assert shadow.state == g.state, "duplikaty zmieniły stan gry"
 
 
 def main() -> int:

@@ -10,7 +10,7 @@ import json
 import random
 from typing import Any
 
-RULES_VERSION = "2C.0"
+RULES_VERSION = "2D.0"
 
 # Sloty 1-4 (Etap 1A). Pozostałe sloty dojdą w Etapie 2A.
 CARDS = {
@@ -153,6 +153,8 @@ class Game:
         self.state: dict[str, Any] = self._fresh_state(session_id)
         self.log: list[dict[str, Any]] = []
         self.now = 0
+        self.last_seq: dict[str, int] = {}   # "urządzenie:cid" -> ostatni przyjęty numer (ochrona przed dubletami)
+        self.dups: set[int] = set()          # wpisy logu odrzucone jako duplikaty
         self.changed: list[int] = []   # indeksy wpisów logu, które zmieniły stan (cele cofania)
         self.undone: set[int] = set()
 
@@ -183,6 +185,9 @@ class Game:
         """Przetwarza jeden komunikat. `ts` = znacznik czasu w ms (dostarcza wywołujący)."""
         self.log.append({"ts": ts, "msg": msg})
         self.now = ts
+        if self._is_duplicate(msg):
+            self.dups.add(len(self.log) - 1)
+            return []
         before = self._fingerprint()
         out = self._dispatch(msg, ts)
         after = self._fingerprint()
@@ -200,6 +205,19 @@ class Game:
                 if m.get("type") == "render":
                     m["catalog_cards"] = meta
         return out
+
+    def _is_duplicate(self, msg: dict[str, Any]) -> bool:
+        """Klient numeruje wiadomości (`seq`, `cid` = losowy id strony) i ponawia je przy braku odpowiedzi.
+        Powtórzony numer oznacza, że serwer już go przetworzył, więc drugi raz nie działamy."""
+        seq, cid = msg.get("seq"), msg.get("cid")
+        if msg.get("type") == "device_hello" or not isinstance(cid, str) \
+                or not isinstance(seq, int) or isinstance(seq, bool):
+            return False
+        key = f"{msg.get('device')}:{cid}"
+        if seq <= self.last_seq.get(key, -1):
+            return True
+        self.last_seq[key] = seq
+        return False
 
     def _fingerprint(self) -> str:
         """Stan bez szumu (odczyty czujników, liczniki czasu, historia GM), do wykrywania zmian."""
@@ -247,7 +265,10 @@ class Game:
             if not isinstance(dev, str) or not dev:
                 return []
             role = msg.get("role", "console")
-            self.devices[dev] = {"role": role if isinstance(role, str) else "console", "since": ts}
+            role = role if isinstance(role, str) else "console"
+            if dev in self.devices and self.devices[dev]["role"] == role:
+                return [] if role == "gm" else self._resync(dev)   # ponowne połączenie: bez resetu gry
+            self.devices[dev] = {"role": role, "since": ts}
             self.holding[dev] = None
             return [] if role == "gm" else self._welcome(dev)
         if dev not in self.devices:
@@ -255,7 +276,7 @@ class Game:
         if kind == "gm_action":
             return self._gm_action(dev, msg)
         if (self.state["gm"]["paused"] and self.devices[dev]["role"] != "gm"
-                and kind in ("sensor", "card_tap", "card_hold_start", "card_hold_end")):
+                and kind in ("sensor", "sensors", "card_tap", "card_hold_start", "card_hold_end")):
             return []  # pauza: konsole nie wpływają na grę
         if kind == "reset":
             return self._reset(dev)
@@ -265,6 +286,8 @@ class Game:
             return self._set_context(dev, msg.get("context"))
         if kind == "sensor":
             return self._sensor(dev, msg.get("sensor"), msg.get("value"))
+        if kind == "sensors":
+            return self._sensors(dev, msg.get("readings"))
         if kind in ("card_tap", "card_hold_start", "card_hold_end") and self.state["mode"] == MODE_FOREST:
             return []  # w trybie terenowym karty nie mają jeszcze funkcji
         if kind in ("card_tap", "card_hold_start", "card_hold_end"):
@@ -368,6 +391,29 @@ class Game:
         if m in _FULL_START:
             return getattr(_mf(), _FULL_START[m][1])(self, d, text)
         return [self._render(d, "idle"), self._narrate(d, text)]
+
+    def _resync(self, dev: str) -> list[dict[str, Any]]:
+        """Bieżący ekran bez narracji, dla urządzenia, które wróciło po zerwaniu połączenia."""
+        saved = self.scene_id
+        if self.state["gm"]["paused"]:
+            self.scene_id += 1
+            out = [{"to": dev, "type": "render", "screen": "paused", "scene_id": self.scene_id}]
+        else:
+            out = [m for m in self._current_view(dev, "") if m["type"] == "render"]
+        self.scene_id = saved   # wznowienie nie jest zdarzeniem gry
+        return out
+
+    def _sensors(self, dev: str, readings: Any) -> list[dict[str, Any]]:
+        """Paczka odczytów w jednym komunikacie (mniej ruchu i wpisów w logu niż osobne `sensor`)."""
+        order = ("color", "motion", "light", "sound")
+        if not isinstance(readings, dict) or not readings or \
+                any(k not in order or not valid_reading(k, v) for k, v in readings.items()):
+            return [self._err(dev, "bad_value")]
+        out: list[dict[str, Any]] = []
+        for k in order:
+            if k in readings:
+                out += self._sensor(dev, k, readings[k])
+        return out
 
     def _gm_hint(self) -> str:
         st, m = self.state, self.state["mode"]
@@ -474,7 +520,7 @@ class Game:
         g = Game(seed=self.seed, session_id=self.state["session_id"], learner=self.initial_learner)
         for i, e in enumerate(self.log):
             m = e["msg"]
-            if i in self.undone or (m.get("type") == "gm_action" and m.get("action") == "undo"):
+            if i in self.undone or i in self.dups or (m.get("type") == "gm_action" and m.get("action") == "undo"):
                 continue
             g.handle(m, e["ts"])
         self.state, self.rng, self.holding = g.state, g.rng, g.holding

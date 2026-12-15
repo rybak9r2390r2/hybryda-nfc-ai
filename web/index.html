@@ -56,9 +56,37 @@ const cv = document.getElementById("screen"), g = cv.getContext("2d");
 let currentScene = 0;
 let micArmed = false;   // true = test ciszy trwa, narrator nie może mówić
 
+const AUTH = {};
+function onForbidden(){}
+function setNet(ok){ lastOk = ok; const el=document.getElementById("status");
+  if(!ok) el.textContent="brak sieci, ponawiam ("+sendQueue.length+" w kolejce)…"; else if(el.textContent.startsWith("brak")) el.textContent="połączono jako "+DEVICE; }
+
+// Wysyłanie odporne na zerwania: jedna kolejka, numeracja (seq + cid strony) i ponawianie tej samej wiadomości.
+// Serwer odrzuca powtórzony numer, więc zgubiona odpowiedź nie powoduje podwójnej akcji.
+const CID = Math.random().toString(36).slice(2);
+const sendQueue = []; let seqCounter = 0, sending = false, lastOk = true;
+const sleep = ms => new Promise(r => setTimeout(r, ms));
 function post(msg){
-  return fetch("/api/msg",{method:"POST",headers:{"Content-Type":"application/json"},
-    body:JSON.stringify({device:DEVICE,...msg})});
+  if(msg.type==="sensors"){                       // nieaktualne odczyty nie mają sensu po powrocie sieci
+    for(let i=sendQueue.length-1;i>0;i--) if(sendQueue[i].type==="sensors") sendQueue.splice(i,1);
+  }
+  sendQueue.push({device:DEVICE,...msg}); pump();
+}
+async function pump(){
+  if(sending) return; sending = true; let tries = 0;
+  while(sendQueue.length){
+    const m = sendQueue[0];
+    if(m.seq===undefined){ m.seq = seqCounter++; m.cid = CID; }
+    try{
+      const ctl = new AbortController(); const t = setTimeout(()=>ctl.abort(), 4000);
+      const r = await fetch("/api/msg",{method:"POST",signal:ctl.signal,headers:{"Content-Type":"application/json",...AUTH},body:JSON.stringify(m)});
+      clearTimeout(t);
+      if(r.status===403) onForbidden();
+      if(r.ok || (r.status>=400 && r.status<500)){ sendQueue.shift(); tries = 0; setNet(true); continue; }
+      throw new Error("http "+r.status);
+    }catch(e){ setNet(false); tries++; await sleep(Math.min(3000, 300*tries)); }
+  }
+  sending = false;
 }
 
 // Ikony rysowane prymitywami, bez emoji (jak na ESP32).
@@ -324,10 +352,9 @@ draw = function(m){ forestMode = !!m.screen && m.screen.startsWith("forest");
 setInterval(()=>{
   if(!forestMode) return;
   const v = id=>+document.getElementById(id).value;
-  post({type:"sensor",sensor:"color",value:hexToRgb(document.getElementById("s_color").value)});
-  post({type:"sensor",sensor:"motion",value:v("s_motion")});
-  post({type:"sensor",sensor:"light",value:v("s_light")});
-  post({type:"sensor",sensor:"sound",value:v("s_sound")});
+  post({type:"sensors",readings:{
+    color:hexToRgb(document.getElementById("s_color").value),
+    motion:v("s_motion"), light:v("s_light"), sound:v("s_sound")}});
 },500);
 connect();
 </script>

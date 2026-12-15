@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hybryda NFC-AI: symulator</title>
+<style>
+  body{font-family:sans-serif;background:#1b1b2f;color:#eee;margin:0;padding:16px;text-align:center}
+  #screen{width:320px;height:240px;margin:12px auto;border:6px solid #444;border-radius:8px;background:#000;image-rendering:pixelated}
+  #cards{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:16px}
+  .card{width:90px;height:120px;border-radius:10px;border:3px solid #fff3;color:#fff;font-weight:bold;
+        display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;user-select:none;touch-action:none}
+  .card small{font-weight:normal;opacity:.8;margin-top:4px}
+  .card.down{transform:scale(.95);border-color:#fff}
+  button{padding:8px 14px;margin:4px}
+  #status{font-size:13px;opacity:.7}
+</style>
+</head>
+<body>
+<h2>Konsola NFC-AI (symulator)</h2>
+<div id="status">łączenie…</div>
+<canvas id="screen" width="320" height="240"></canvas>
+<div id="cards"></div>
+<div>
+  Krótkie kliknięcie = skan. Przytrzymanie = ładowanie.<br>
+  <button id="reset">Reset</button>
+  <label><input type="checkbox" id="mute"> Wycisz narratora</label>
+</div>
+<script>
+const DEVICE = "sim_web";
+const CARDS = {
+  1:{name:"Ogień",color:"#e53935",symbol:"fire"},
+  2:{name:"Woda",color:"#1e88e5",symbol:"water"},
+  3:{name:"Natura",color:"#43a047",symbol:"nature"},
+  4:{name:"Wiatr",color:"#90a4ae",symbol:"wind"}};
+const cv = document.getElementById("screen"), g = cv.getContext("2d");
+let currentScene = 0;
+
+function post(msg){
+  return fetch("/api/msg",{method:"POST",headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({device:DEVICE,...msg})});
+}
+
+// Ikony rysowane prymitywami, bez emoji (jak na ESP32).
+function icon(sym, x, y, s, col){
+  g.fillStyle = col; g.strokeStyle = col; g.lineWidth = 4;
+  g.beginPath();
+  if(sym==="fire"){g.moveTo(x,y-s);g.quadraticCurveTo(x+s,y,x,y+s);g.quadraticCurveTo(x-s,y,x,y-s);g.fill();}
+  else if(sym==="water"){g.moveTo(x,y-s);g.quadraticCurveTo(x+s,y+s*.2,x,y+s);g.quadraticCurveTo(x-s,y+s*.2,x,y-s);g.fill();}
+  else if(sym==="nature"){g.ellipse(x,y,s*.6,s,Math.PI/4,0,7);g.fill();}
+  else {for(let i=-1;i<=1;i++){g.moveTo(x-s,y+i*s*.6);g.bezierCurveTo(x,y+i*s*.6-s*.5,x+s*.5,y+i*s*.6+s*.5,x+s,y+i*s*.6);}g.stroke();}
+}
+
+function draw(m){
+  g.fillStyle="#000"; g.fillRect(0,0,320,240);
+  g.textAlign="center"; g.fillStyle="#fff"; g.font="16px sans-serif";
+  if(m.screen==="idle"){ g.fillText("Przyłóż kartę",160,125); return; }
+  const c = m.card;
+  icon(c.symbol,160,90,40,c.color);
+  g.fillStyle="#fff"; g.font="bold 20px sans-serif"; g.fillText(c.name,160,160);
+  g.strokeStyle="#fff"; g.lineWidth=2; g.strokeRect(40,185,240,22);
+  g.fillStyle=c.color; g.fillRect(41,186,238*(m.charge||0)/100,20);
+  g.fillStyle="#fff"; g.font="12px sans-serif";
+  const label = {scan:"SKAN",charging:"ŁADOWANIE…",charged:"NAŁADOWANO",full:"PEŁNA MOC!"}[m.screen]||"";
+  g.fillText(label+" "+(m.charge||0)+"%",160,228);
+}
+
+function speak(text, scene){
+  if(document.getElementById("mute").checked) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text); u.lang="pl-PL";
+  // pomiń nieaktualne wypowiedzi po zmianie sceny
+  u.onstart = ()=>{ if(scene < currentScene) speechSynthesis.cancel(); };
+  speechSynthesis.speak(u);
+}
+
+function connect(){
+  const es = new EventSource("/api/stream?device="+DEVICE);
+  es.onopen = ()=>{ document.getElementById("status").textContent="połączono jako "+DEVICE;
+    post({type:"device_hello",role:"console"}); };
+  es.onerror = ()=>{ document.getElementById("status").textContent="rozłączono, ponawiam…"; };
+  es.onmessage = e=>{
+    const m = JSON.parse(e.data);
+    if(m.scene_id < currentScene) return;       // nieaktualne
+    currentScene = m.scene_id;
+    if(m.type==="render") draw(m);
+    else if(m.type==="narrate") speak(m.text, m.scene_id);
+  };
+}
+
+// Karty: jedno przyłożenie = jedna akcja końcowa (tap albo hold, nigdy oba).
+const HOLD_MS = 400;
+const box = document.getElementById("cards");
+for(const [slot,c] of Object.entries(CARDS)){
+  const el = document.createElement("div");
+  el.className="card"; el.style.background=c.color;
+  el.innerHTML = `${c.name}<small>slot ${slot}</small>`;
+  let t0=0, timer=null, holding=false;
+  el.onpointerdown = ()=>{ t0=performance.now(); el.classList.add("down"); holding=false;
+    timer=setTimeout(()=>{holding=true; post({type:"card_hold_start",slot:+slot});},HOLD_MS); };
+  const up = ()=>{ if(!t0) return; clearTimeout(timer); el.classList.remove("down");
+    const d=Math.round(performance.now()-t0); t0=0;
+    if(holding) post({type:"card_hold_end",slot:+slot,duration_ms:d-HOLD_MS+300});
+    else post({type:"card_tap",slot:+slot}); };
+  el.onpointerup = up; el.onpointerleave = up; el.onpointercancel = up;
+  box.appendChild(el);
+}
+document.getElementById("reset").onclick = ()=>{ speechSynthesis.cancel(); post({type:"reset"}); };
+draw({screen:"idle"});
+connect();
+</script>
+</body>
+</html>

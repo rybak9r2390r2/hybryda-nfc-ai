@@ -1,0 +1,47 @@
+# Hybryda NFC-AI: plan realizacji
+
+Zasada: 100% Simulation-First. Brak zakupów i sprzętu, dopóki symulator nie działa idealnie.
+
+## Status etapów
+
+| Etap | Zakres | Status |
+|------|--------|--------|
+| 1A | Symulator w przeglądarce, 4 karty, JSON, TTS, tryb „Skaner i Ładowanie” | W TRAKCIE (rdzeń + symulator gotowe) |
+| 1B | Mini-gry, Bot-Tester, symulowane czujniki | Następny |
+| 2A | 12 kart i pełne tryby | Plan |
+| 2B | Narrator AI i Pilot MG | Plan |
+| 2C | MikroNauka | Plan |
+| 2D | Symulacja terenowa, test serwera mobilnego | Plan |
+| 3A–4C | Sprzęt, montaż, testy terenowe | Później |
+| 5A–7 | Plansza, rekwizyty, kampanie, edytor | Przyszłość |
+
+## Etap 1A: zakres i kryteria ukończenia
+
+1. Rdzeń gry (`server/core.py`): czysta logika, bez I/O, deterministyczna (seed, wersja reguł, znaczniki czasu).
+2. Protokół JSON: `device_hello`, `card_tap`, `card_hold_start`, `card_hold_end`; odpowiedzi `render`, `narrate`.
+3. Rejestr urządzeń (`sim_web`, później `console_01`, `magic_board` itd.) i polecenia adresowane do urządzenia.
+4. Minimalny wspólny stan rozgrywki (podzbiór pól z wizji, pkt 9.2).
+5. Log zdarzeń zapisywany do pliku JSONL (podstawa Inspektora JSON v2 i powtórek).
+6. Symulator w przeglądarce: ekran 1:1 (320x240 logicznie), 4 karty, TTS przez `speechSynthesis`, ikony bitmapowe/rysowane (bez emoji na ekranie logicznym).
+7. Tryb „Skaner i Ładowanie”: tap = skan (jedna akcja końcowa), hold = ładowanie, puszczenie = jedna akcja końcowa.
+8. Narrator: wypowiedzi mają `scene_id`; nieaktualne są pomijane po zmianie sceny lub resecie.
+9. Testy: pytest dla rdzenia, w tym powtórka z logu daje identyczny stan.
+
+Poza zakresem 1A: sloty 5–12, AI, Pilot MG, MikroNauka, czujniki.
+
+## Etap 1B (następny)
+- Mini-gry na tym samym rdzeniu (np. „Nie obudź smoka!”, sekwencje żywiołów).
+- Bot-Tester: skrypt generujący losowe, ale seedowane sesje i sprawdzający niezmienniki.
+- Symulowane czujniki (kolor, ruch, światło, cisza) jako zdarzenia w symulatorze.
+
+## Decyzje otwarte (przed sprzętem)
+Serwer w terenie (Termux/PWA), wariant ESP32 CYD i piny, makieta obudowy, biblioteka ikon bitmapowych, wyciszanie głośnika podczas testu ciszy, zakłócenia Halla od planszy.
+
+## Transport
+Etap 1A używa HTTP + SSE (biblioteka standardowa, brak dostępu do pip w środowisku). Logika nie zależy od transportu. Przejście na WebSocket to wymiana `server/app.py`.
+
+## Uruchomienie
+```
+python3 -m server.app          # http://localhost:8000
+python3 -m pytest -q
+```

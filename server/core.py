@@ -8,7 +8,7 @@ from __future__ import annotations
 import random
 from typing import Any
 
-RULES_VERSION = "2A.0"
+RULES_VERSION = "2A.1"
 
 # Sloty 1-4 (Etap 1A). Pozostałe sloty dojdą w Etapie 2A.
 CARDS = {
@@ -23,7 +23,22 @@ MODE_DRAGON = "dragon"
 MODE_FOREST = "forest_quest"
 MODE_ALTAR = "altar"
 MODE_CATALOG = "catalog"
-MODES = (MODE, MODE_DRAGON, MODE_FOREST, MODE_ALTAR, MODE_CATALOG)
+MODE_RPG = "rpg_battle"
+MODE_ESCAPE = "escape"
+MODE_EDU = "edu_quiz"
+MODES = (MODE, MODE_DRAGON, MODE_FOREST, MODE_ALTAR, MODE_CATALOG, MODE_RPG, MODE_ESCAPE, MODE_EDU)
+FULL_MODES = (MODE_CATALOG, MODE_RPG, MODE_ESCAPE, MODE_EDU)  # tryby na 12 kartach
+_FULL_START = {  # tryb -> (nazwa funkcji tworzącej stan, nazwa funkcji widoku, zdanie startowe)
+    MODE_RPG: ("rpg_new", "rpg_view", "Potwór blokuje drogę. Walcz!"),
+    MODE_ESCAPE: ("escape_new", "escape_view", "Zamknięty pokój. Znajdź wyjście."),
+    MODE_EDU: ("edu_new", "edu_view", None),
+}
+_FULL_TAP = {MODE_RPG: "rpg_tap", MODE_ESCAPE: "escape_tap", MODE_EDU: "edu_tap"}
+
+
+def _mf():
+    from . import modes_full  # import odroczony: modes_full importuje ten moduł
+    return modes_full
 
 # Etap 2A: pełny katalog 12 kart uniwersalnych (tabela z wizji, pkt 4).
 # Role: rpg / edu / field (teren) / escape. Kolory są propozycją do zatwierdzenia.
@@ -138,7 +153,14 @@ class Game:
         """Przetwarza jeden komunikat. `ts` = znacznik czasu w ms (dostarcza wywołujący)."""
         self.log.append({"ts": ts, "msg": msg})
         self.now = ts
-        return self._dispatch(msg, ts)
+        out = self._dispatch(msg, ts)
+        if self.state["mode"] in FULL_MODES:
+            meta = {str(k): {"symbol": v["symbol"], "name": v["name"], "color": v["color"]}
+                    for k, v in CARD_CATALOG.items()}
+            for m in out:
+                if m.get("type") == "render":
+                    m["catalog_cards"] = meta
+        return out
 
     def snapshot(self) -> dict[str, Any]:
         return {"scene_id": self.scene_id, "state": self.state, "devices": sorted(self.devices)}
@@ -174,7 +196,7 @@ class Game:
             return []  # w trybie terenowym karty nie mają jeszcze funkcji
         if kind in ("card_tap", "card_hold_start", "card_hold_end"):
             slot = msg.get("slot")
-            active = CARD_CATALOG if self.state["mode"] == MODE_CATALOG else CARDS
+            active = CARD_CATALOG if self.state["mode"] in FULL_MODES else CARDS
             if slot not in active:
                 return [self._err(dev, "slot_not_available")]
             if kind == "card_tap":
@@ -197,6 +219,9 @@ class Game:
             self.state["mode"] = MODE_DRAGON
             self._dragon_new()
             return self._dragon_view(dev, "Zaczynamy od nowa.")
+        if mode in _FULL_START:
+            self.state["mode"] = mode
+            return self._start_full(dev, mode, "Zaczynamy od nowa.")
         if mode == MODE_CATALOG:
             self.state["mode"] = MODE_CATALOG
             self.state["catalog"] = {"context": "rpg"}
@@ -221,6 +246,8 @@ class Game:
         if mode == MODE_DRAGON:
             self._dragon_new()
             return self._dragon_view(dev, "Smok śpi. Nie obudź go!")
+        if mode in _FULL_START:
+            return self._start_full(dev, mode, None)
         if mode == MODE_CATALOG:
             self.state["catalog"] = {"context": "rpg"}
             return self._catalog_view(dev, "Katalog dwunastu kart. Przyłóż kartę.")
@@ -231,6 +258,14 @@ class Game:
             self._forest_new()
             return self._forest_view(dev, "Strażnik lasu potrzebuje pomocy. " + FOREST_TASKS[0]["say"])
         return [self._render(dev, "idle"), self._narrate(dev, "Przyłóż kartę do czytnika.")]
+
+    def _start_full(self, dev: str, mode: str, prefix: str | None) -> list[dict[str, Any]]:
+        mf = _mf()
+        new, view, intro = _FULL_START[mode]
+        getattr(mf, new)(self)
+        if intro is None:  # quiz: wprowadzenie to samo pierwsze pytanie
+            intro = mf._edu_prompt(self.state["edu"])
+        return getattr(mf, view)(self, dev, f"{prefix} {intro}" if prefix else intro)
 
     # ------------------------------------------------------- Katalog 12 kart
     def _set_context(self, dev: str, context: Any) -> list[dict[str, Any]]:
@@ -245,9 +280,7 @@ class Game:
         ctx = self.state["catalog"]["context"]
         self.scene_id += 1
         out = {"to": dev, "type": "render", "screen": "catalog", "scene_id": self.scene_id,
-               "context": ctx, "context_name": CONTEXTS[ctx],
-               "catalog_cards": {str(k): {"symbol": v["symbol"], "name": v["name"], "color": v["color"]}
-                                 for k, v in CARD_CATALOG.items()}}
+               "context": ctx, "context_name": CONTEXTS[ctx]}
         if slot is not None:
             c = CARD_CATALOG[slot]
             out["card"] = {"slot": slot, "symbol": c["symbol"], "name": c["name"], "color": c["color"]}
@@ -434,6 +467,8 @@ class Game:
             return self._altar_tap(dev, slot)
         if self.state["mode"] == MODE_CATALOG:
             return self._catalog_tap(dev, slot)
+        if self.state["mode"] in _FULL_TAP:
+            return getattr(_mf(), _FULL_TAP[self.state["mode"]])(self, dev, slot)
         self.scene_id += 1
         self.state["round"] += 1
         c = CARDS[slot]
@@ -449,7 +484,7 @@ class Game:
             return []
         self.holding[dev] = slot
         self.scene_id += 1
-        if self.state["mode"] in (MODE_DRAGON, MODE_ALTAR, MODE_CATALOG):
+        if self.state["mode"] in (MODE_DRAGON, MODE_ALTAR) + FULL_MODES:
             return []  # w grze smoka przytrzymanie liczy się dopiero po puszczeniu
         return [self._render(dev, "charging", slot=slot, charge=self.state["charge"][str(slot)])]
 
@@ -460,7 +495,7 @@ class Game:
         self.scene_id += 1
         if self.state["mode"] == MODE_DRAGON:
             return self._dragon_noise(dev, "Za głośno!")
-        if self.state["mode"] in (MODE_ALTAR, MODE_CATALOG):
+        if self.state["mode"] in (MODE_ALTAR,) + FULL_MODES:
             return []  # przytrzymanie nie ma znaczenia w tym trybie
         if duration_ms < MIN_HOLD_MS:
             return [self._render(dev, "idle")]
@@ -490,8 +525,11 @@ class Game:
             out["charge"] = kw["charge"]
         return out
 
-    def _narrate(self, dev: str, text: str) -> dict[str, Any]:
-        return {"to": dev, "type": "narrate", "text": text, "scene_id": self.scene_id}
+    def _narrate(self, dev: str, text: str, lang: str | None = None) -> dict[str, Any]:
+        out = {"to": dev, "type": "narrate", "text": text, "scene_id": self.scene_id}
+        if lang:
+            out["lang"] = lang
+        return out
 
     def _err(self, dev: Any, code: str) -> dict[str, Any]:
         return {"to": dev, "type": "error", "code": code, "scene_id": self.scene_id}

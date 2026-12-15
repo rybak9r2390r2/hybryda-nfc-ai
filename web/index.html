@@ -39,6 +39,9 @@
   <button id="m3">Strażnicy lasu</button>
   <button id="m4">Ołtarz żywiołów</button>
   <button id="m5">Katalog 12 kart</button>
+  <button id="m6">Walka RPG</button>
+  <button id="m7">Escape room</button>
+  <button id="m8">Quiz słówek</button>
   <button id="reset">Reset</button>
   <label><input type="checkbox" id="mute"> Wycisz narratora</label>
 </div>
@@ -84,6 +87,9 @@ function draw(m){
   if(m.screen.startsWith("forest")){ drawForest(m); return; }
   if(m.screen.startsWith("altar")){ drawAltar(m); return; }
   if(m.screen==="catalog"){ drawCatalog(m); return; }
+  if(m.screen.startsWith("rpg")){ drawRpg(m); return; }
+  if(m.screen.startsWith("escape")){ drawEscape(m); return; }
+  if(m.screen.startsWith("edu")){ drawEdu(m); return; }
   const c = m.card;
   icon(c.symbol,160,90,40,c.color);
   g.fillStyle="#fff"; g.font="bold 20px sans-serif"; g.fillText(c.name,160,160);
@@ -120,6 +126,66 @@ function drawAltar(m){
     if(i<m.sequence.length){ frame(m.sequence[i],"Patrz uważnie… "+(i+1)+"/"+m.length); i++; setTimeout(()=>{ if(token===altarToken) frame(null,"Patrz uważnie…"); setTimeout(step,250); },650); }
     else frame(null,"Twoja kolej: 0/"+m.length+"   Błędy: "+m.mistakes);
   })();
+}
+
+function bar(x,y,w,val,max,col,label){
+  g.strokeStyle="#fff"; g.lineWidth=1; g.strokeRect(x,y,w,14);
+  g.fillStyle=col; g.fillRect(x+1,y+1,(w-2)*val/max,12);
+  g.fillStyle="#fff"; g.font="11px sans-serif"; g.textAlign="left"; g.fillText(label+" "+val+"/"+max,x+4,y+11);
+  g.textAlign="center";
+}
+
+function drawRpg(m){
+  g.textAlign="center"; g.fillStyle="#fff"; g.font="bold 15px sans-serif";
+  const title = m.screen==="rpg_win" ? "ZWYCIĘSTWO! Dotknij kartę" : m.screen==="rpg_lost" ? "PORAŻKA. Dotknij kartę" : "Walka z potworem";
+  g.fillText(title,160,22);
+  g.fillStyle="#b71c1c"; g.beginPath(); g.ellipse(160,75,40,26,0,0,7); g.fill();     // potwór
+  g.fillStyle="#fff"; g.fillRect(142,68,10,8); g.fillRect(168,68,10,8);
+  bar(30,112,260,m.monster_hp,m.monster_max,"#e53935","Potwór");
+  bar(30,140,260,m.hero_hp,m.hero_max,"#43a047","Ty");
+  bar(30,162,125,m.mana,m.max_mana,"#1e88e5","Mana");
+  g.fillStyle="#fff"; g.font="11px sans-serif"; g.fillText("Tarcza: "+m.shield,230,174);
+  g.fillStyle="#ffb300"; g.fillText(m.flags.join(" • ")||"brak efektów",160,205);
+  g.fillStyle="#888"; g.fillText("tura "+m.turn,160,228);
+}
+
+function drawEscape(m){
+  g.textAlign="center"; g.fillStyle="#fff"; g.font="bold 16px sans-serif";
+  if(m.screen==="escape_win"){ g.fillStyle="#43a047"; g.fillText("UCIEKŁEŚ! Dotknij kartę",160,100); return; }
+  g.fillText(m.stage==="Runy"?"Odkryj kolejność run":"Otwórz bramę",160,30);
+  for(let i=0;i<m.total;i++){            // kropki postępu: pierwsze 4 to runy
+    const x=40+i*24, y=75;
+    g.fillStyle = i<m.step ? "#43a047" : "#333";
+    g.beginPath(); g.arc(x,y,8,0,7); g.fill();
+    if(i===m.runes-1){ g.fillStyle="#666"; g.fillRect(x+12,y-10,2,20); }
+  }
+  g.fillStyle="#aaa"; g.font="12px sans-serif";
+  g.fillText("Krok "+m.step+"/"+m.total,160,115);
+  g.fillText("Błędy run: "+m.mistakes+"   Wskazówki: "+m.hints,160,140);
+  g.fillText("Zwój = wskazówka",160,170);
+  if(m.inventory.length){ g.fillStyle="#26c6da"; g.fillText("Masz: artefakt",160,200); }
+}
+
+function drawEdu(m){
+  g.textAlign="center";
+  if(m.screen==="edu_done"){
+    g.fillStyle="#43a047"; g.font="bold 18px sans-serif"; g.fillText("KONIEC RUNDY",160,90);
+    g.fillStyle="#fff"; g.font="14px sans-serif"; g.fillText("Punkty: "+m.score+"   Smok: "+m.dragon_xp,160,125);
+    g.fillText("Dotknij kartę, by zagrać ponownie",160,160); return;
+  }
+  g.fillStyle="#aaa"; g.font="12px sans-serif";
+  g.fillText("Pytanie "+m.q_no+"/"+m.q_total+"   Punkty "+m.score+(m.bonus?"   x2":""),160,18);
+  g.fillStyle="#fff"; g.font="bold 24px sans-serif"; g.fillText(m.word,160,55);
+  m.options.forEach((o,i)=>{
+    const y=75+i*32;
+    const right = m.answered && m.correct_slot===i+1;
+    g.fillStyle = right ? "#2e7d32" : o.eliminated ? "#222" : "#37474f";
+    g.fillRect(30,y,260,26);
+    g.fillStyle = o.eliminated ? "#555" : "#fff"; g.font="14px sans-serif"; g.textAlign="left";
+    g.fillText(o.letter+":  "+o.text,40,y+18); g.textAlign="center";
+  });
+  g.fillStyle="#888"; g.font="11px sans-serif";
+  g.fillText(m.answered?"Klucz = dalej":"Tarcza = podpowiedź",160,226);
 }
 
 function drawCatalog(m){
@@ -165,10 +231,10 @@ function drawDragon(m){
   g.fillText("Postęp "+m.progress+"/"+m.goal+"   Hałas "+m.noise+"/"+m.max_noise,160,228);
 }
 
-function speak(text, scene){
+function speak(text, scene, lang){
   if(document.getElementById("mute").checked) return;
   speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(text); u.lang="pl-PL";
+  const u = new SpeechSynthesisUtterance(text); u.lang=lang||"pl-PL";
   // pomiń nieaktualne wypowiedzi po zmianie sceny
   u.onstart = ()=>{ if(scene < currentScene) speechSynthesis.cancel(); };
   speechSynthesis.speak(u);
@@ -185,15 +251,16 @@ function connect(){
     currentScene = m.scene_id;
     if(m.type==="render"){
       micArmed = !!m.muted;
-      const wantCatalog = m.screen==="catalog";
-      if(wantCatalog && cardSet!==12) buildCards(m.catalog_cards);
-      if(!wantCatalog && cardSet!==4) buildCards(CARDS);
-      document.getElementById("ctx").style.display = wantCatalog ? "block" : "none";
-      if(wantCatalog) document.getElementById("ctxsel").value = m.context;
+      const wantFull = !!m.catalog_cards;          // tryby na 12 kartach
+      if(wantFull && cardSet!==12) buildCards(m.catalog_cards);
+      if(!wantFull && cardSet!==4) buildCards(CARDS);
+      const isCatalog = m.screen==="catalog";
+      document.getElementById("ctx").style.display = isCatalog ? "block" : "none";
+      if(isCatalog) document.getElementById("ctxsel").value = m.context;
       if(micArmed) speechSynthesis.cancel();
       draw(m);
     }
-    else if(m.type==="narrate" && !micArmed) speak(m.text, m.scene_id);
+    else if(m.type==="narrate" && !micArmed) speak(m.text, m.scene_id, m.lang);
   };
 }
 
@@ -226,6 +293,8 @@ document.getElementById("m3").onclick = ()=>{ speechSynthesis.cancel(); micArmed
 document.getElementById("m4").onclick = ()=>{ speechSynthesis.cancel(); micArmed=false; post({type:"set_mode",mode:"altar"}); };
 document.getElementById("m5").onclick = ()=>{ speechSynthesis.cancel(); micArmed=false; post({type:"set_mode",mode:"catalog"}); };
 document.getElementById("ctxsel").onchange = e=>post({type:"set_context",context:e.target.value});
+for(const [id,mode] of [["m6","rpg_battle"],["m7","escape"],["m8","edu_quiz"]])
+  document.getElementById(id).onclick = ()=>{ speechSynthesis.cancel(); micArmed=false; post({type:"set_mode",mode}); };
 document.getElementById("reset").onclick = ()=>{ speechSynthesis.cancel(); post({type:"reset"}); };
 draw({screen:"idle"});
 

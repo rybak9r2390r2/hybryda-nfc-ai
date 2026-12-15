@@ -8,7 +8,7 @@ Zasada: 100% Simulation-First. Brak zakupów i sprzętu, dopóki symulator nie d
 |------|--------|--------|
 | 1A | Symulator w przeglądarce, 4 karty, JSON, TTS, tryb „Skaner i Ładowanie” | GOTOWE (zweryfikowane w przeglądarce) |
 | 1B | Mini-gry, Bot-Tester, symulowane czujniki | GOTOWE (do weryfikacji wyglądu w przeglądarce) |
-| 2A | 12 kart i pełne tryby | W TRAKCIE: katalog 12 kart gotowy; zasady trybów czekają na decyzje |
+| 2A | 12 kart i pełne tryby | GOTOWE (do weryfikacji wyglądu w przeglądarce) |
 | 2B | Narrator AI i Pilot MG | Plan |
 | 2C | MikroNauka | Plan |
 | 2D | Symulacja terenowa, test serwera mobilnego | Plan |
@@ -41,9 +41,12 @@ Poza zakresem 1A: sloty 5–12, AI, Pilot MG, MikroNauka, czujniki.
 - Uwaga: symulator wysyła odczyty co 500 ms, więc log szybko rośnie. Do rozważenia przed 2D: wysyłanie tylko przy zmianie plus sygnał podtrzymujący.
 
 ## Etap 2A: stan
-- Gotowe: `CARD_CATALOG` (12 kart, symbole, nazwy, kolory, role w 4 kontekstach: RPG, edukacja, teren, escape room), tryb `catalog` z komunikatem `set_context`. Starsze tryby nadal akceptują tylko sloty 1–4.
-- Do zatwierdzenia: kolory kart 5–12 (propozycja robocza), zasady mechaniczne dla każdej roli (np. co dokładnie robi „Unik” albo „Tarcza” w RPG), wybór pierwszego pełnego trybu na 12 kartach.
-- Zostaje: pierwszy pełny tryb RPG na 12 kartach po zatwierdzeniu zasad.
+Kolory kart 5–12 zatwierdzone w obecnej postaci. Moduł `server/modes_full.py`.
+- **Katalog 12 kart** (`catalog`): rola każdej karty w 4 kontekstach.
+- **Walka RPG** (`rpg_battle`): bohater i potwór po 10 HP, mana 0–5, tarcza do 6. Ogień 4 obrażeń za 1 manę, Woda +3 HP, Natura +1 HP i regeneracja na 3 tury, Wiatr unik, Tarcza +3 pochłaniania, Energia (potwór pomija turę, następna karta też), Księżyc skradanie (potwór pudłuje; po Energii daje podwojenie obrażeń), Słońce 2 obrażenia i oślepienie, Kryształ +2 many, Klucz +3 do następnego ataku, Smok towarzysz (1 obrażenie na turę, jeden raz), Zwój podpowiedź bez zużycia tury.
+- **Escape room** (`escape`): tajna kolejność run 1–4 (z seeda), potem Zasilanie, Noc, Dzień, Artefakt, Ochrona, Klucz. Błąd w runach zeruje runy, błąd później nie ma kary. Zwój podpowiada następną kartę.
+- **Quiz słówek** (`edu_quiz`): 5 pytań z talii roboczej (docelowo MikroNauka). Karty 1–4 to odpowiedzi A–D. Po 2 błędach jedna zła odpowiedź odpada. Tarcza podpowiada, Energia daje podwójne punkty, Księżyc powtarza, Słońce czyta słowo po angielsku, Kryształ pokazuje wynik, Klucz przechodzi dalej, Smok uczy się słowa, Zwój to instrukcja.
+- Zostaje: sprawdzenie wyglądu w prawdziwej przeglądarce, strojenie balansu RPG po pierwszych grach.
 
 ## Decyzje otwarte (przed sprzętem)
 Serwer w terenie (Termux/PWA), wariant ESP32 CYD i piny, makieta obudowy, biblioteka ikon bitmapowych, wyciszanie głośnika podczas testu ciszy, zakłócenia Halla od planszy.

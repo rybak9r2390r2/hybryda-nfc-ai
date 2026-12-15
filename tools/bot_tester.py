@@ -19,7 +19,7 @@ def random_msg(rng: random.Random, holding: int | None) -> dict:
     if holding is not None:
         if r < 0.8:
             return {"type": "card_hold_end", "slot": holding, "duration_ms": rng.randint(0, 3000)}
-    slot = rng.choice([1, 2, 3, 4, 4, 5, 12, 0])  # także sloty spoza 1A
+    slot = rng.choice([1, 2, 3, 4, 4, 5, 6, 7, 8, 9, 10, 11, 12, 12, 0, 13])  # także sloty spoza zakresu
     if r < 0.55:
         return {"type": "card_tap", "slot": slot}
     if r < 0.8:
@@ -51,12 +51,34 @@ def good_reading(sensor: str) -> dict:
     return {"type": "sensor", "sensor": sensor, "value": value}
 
 
+def check_full(s: dict) -> None:
+    r = s.get("rpg")
+    if r and s["mode"] == "rpg_battle":
+        assert 0 <= r["hero_hp"] <= 10 and 0 <= r["monster_hp"] <= 10, "HP poza zakresem"
+        assert 0 <= r["mana"] <= 5 and 0 <= r["shield"] <= 6, "mana/tarcza poza zakresem"
+        assert (r["status"] == "won") == (r["monster_hp"] == 0), "status wygranej"
+        assert (r["status"] == "lost") == (r["hero_hp"] == 0 and r["monster_hp"] > 0), "status porażki"
+    e = s.get("escape")
+    if e and s["mode"] == "escape":
+        assert sorted(e["steps"][:4]) == [1, 2, 3, 4] and e["steps"][4:] == [6, 7, 8, 9, 5, 10]
+        assert 0 <= e["idx"] <= len(e["steps"])
+        assert (e["status"] == "won") == (e["idx"] == len(e["steps"]))
+        assert ("artifact" in s["inventory"]) == (e["idx"] > e["steps"].index(9))
+    q = s.get("edu")
+    if q and s["mode"] == "edu_quiz":
+        assert 0 <= q["q"] < 5 and q["score"] >= 0 and q["dragon_xp"] >= 0
+        assert len(q["options"]) == 4 and len(set(q["options"])) == 4
+        assert 1 <= q["answer_slot"] <= 4 and q["answer_slot"] not in q["eliminated"]
+        assert len(q["eliminated"]) <= 2, "za dużo odrzuconych odpowiedzi"
+
+
 def check(g: Game, prev_scene: int) -> None:
     s = g.state
     assert g.scene_id >= prev_scene, "scene_id zmalał"
     assert s["mode"] in MODES, "zły tryb"
     for k, v in s["charge"].items():
         assert 0 <= v <= CHARGE_MAX, f"ładunek poza zakresem: {k}={v}"
+    check_full(s)
     if s["mode"] == "catalog":
         assert s["catalog"]["context"] in CONTEXTS, "zły kontekst"
     a = s.get("altar")
@@ -90,6 +112,13 @@ def run_session(seed: int, steps: int) -> None:
         if g.state["mode"] == "dragon" and d and d["status"] == "playing" and \
                 g.holding.get(DEV) is None and rng.random() < 0.85:
             msg = {"device": DEV, "type": "card_tap", "slot": d["goal_slot"]}  # gracz „mądry”
+        elif g.state["mode"] == "escape" and g.state["escape"]["status"] == "playing" and rng.random() < 0.85:
+            e = g.state["escape"]
+            msg = {"device": DEV, "type": "card_tap", "slot": e["steps"][e["idx"]]}
+        elif g.state["mode"] == "edu_quiz" and g.state["edu"]["status"] == "playing" and rng.random() < 0.6:
+            q = g.state["edu"]
+            slot = 10 if q["answered"] else q["answer_slot"]
+            msg = {"device": DEV, "type": "card_tap", "slot": slot}
         elif g.state["mode"] == "altar" and g.holding.get(DEV) is None and rng.random() < 0.85:
             a = g.state["altar"]
             nxt = a["sequence"][len(a["input"])] if len(a["input"]) < len(a["sequence"]) else 1

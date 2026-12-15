@@ -290,3 +290,145 @@ def test_catalog_hold_is_ignored():
     g = _catalog()
     assert g.handle({"type": "card_hold_start", "device": "sim_web", "slot": 3}, 2) == []
     assert g.handle({"type": "card_hold_end", "device": "sim_web", "slot": 3, "duration_ms": 900}, 3) == []
+
+
+def _mode(name, seed=1):
+    g = Game(seed=seed)
+    hello(g)
+    g.handle({"type": "set_mode", "device": "sim_web", "mode": name}, 1)
+    return g
+
+
+# ---- RPG
+def test_rpg_fire_costs_mana_and_damages():
+    g = _mode("rpg_battle")
+    mana = g.state["rpg"]["mana"]
+    tap(g, 1)
+    assert g.state["rpg"]["mana"] == mana - 1 and g.state["rpg"]["monster_hp"] == 6
+
+
+def test_rpg_fire_without_mana_uses_no_turn():
+    g = _mode("rpg_battle")
+    g.state["rpg"]["mana"] = 0
+    out = tap(g, 1)
+    assert g.state["rpg"]["turn"] == 0 and "Brak many" in out[1]["text"]
+
+
+def test_rpg_dodge_blocks_attack():
+    g = _mode("rpg_battle")
+    tap(g, 4)
+    assert g.state["rpg"]["hero_hp"] == 10 and g.state["rpg"]["dodge"] is False
+
+
+def test_rpg_hint_free_and_stealth_doubles_damage():
+    g = _mode("rpg_battle")
+    tap(g, 12)
+    assert g.state["rpg"]["turn"] == 0
+    tap(g, 6)       # Energia: potwór traci turę, a następna karta też nie wywoła ataku
+    tap(g, 7)       # Skradanie nie zostaje zużyte przez atak potwora
+    tap(g, 8)       # Światło 2 x2 = 4 (atak z ukrycia)
+    assert g.state["rpg"]["monster_hp"] == 6
+
+
+def test_rpg_win_and_restart():
+    g = _mode("rpg_battle")
+    g.state["rpg"]["monster_hp"] = 3
+    out = tap(g, 1)
+    assert out[0]["screen"] == "rpg_win"
+    assert tap(g, 1)[0]["screen"] == "rpg" and g.state["rpg"]["monster_hp"] == 10
+
+
+def test_rpg_lose():
+    g = _mode("rpg_battle")
+    g.state["rpg"]["hero_hp"] = 1
+    out = tap(g, 9)   # Kryształ: potwór atakuje
+    assert out[0]["screen"] == "rpg_lost"
+
+
+def test_rpg_haste_skips_two_monster_attacks():
+    g = _mode("rpg_battle")
+    tap(g, 6)
+    tap(g, 9)
+    assert g.state["rpg"]["hero_hp"] == 10
+
+
+# ---- Escape
+def test_escape_solvable_and_wins():
+    g = _mode("escape", seed=4)
+    steps = list(g.state["escape"]["steps"])
+    for s in steps:
+        out = tap(g, s)
+    assert out[0]["screen"] == "escape_win" and "artifact" in g.state["inventory"]
+
+
+def test_escape_wrong_rune_resets_runes_only():
+    g = _mode("escape", seed=4)
+    steps = g.state["escape"]["steps"]
+    tap(g, steps[0])
+    tap(g, steps[2])   # zła kolejność
+    assert g.state["escape"]["idx"] == 0 and g.state["escape"]["mistakes"] == 1
+    for s in steps[:4]:
+        tap(g, s)
+    tap(g, 3 if steps[4] != 3 else 1)   # zła karta po runach: bez kary
+    assert g.state["escape"]["idx"] == 4 and g.state["escape"]["mistakes"] == 1
+
+
+def test_escape_hint_reveals_next_card():
+    g = _mode("escape", seed=4)
+    nxt = g.state["escape"]["steps"][0]
+    out = tap(g, 12)
+    assert CARD_ESC[nxt] in out[1]["text"] and g.state["escape"]["hints"] == 1
+
+
+CARD_ESC = {1: "Runa I", 2: "Runa II", 3: "Runa III", 4: "Runa IV"}
+
+
+# ---- Edu
+def test_edu_correct_wrong_and_auto_elimination():
+    g = _mode("edu_quiz")
+    e = g.state["edu"]
+    wrong = [s for s in range(1, 5) if s != e["answer_slot"]]
+    tap(g, wrong[0])
+    out = tap(g, wrong[1])
+    assert "odpada" in out[1]["text"] and len(e["eliminated"]) == 1
+    tap(g, e["answer_slot"])
+    assert e["answered"] and e["score"] == 1       # 3 - 2 błędy
+
+
+def test_edu_bonus_doubles_and_hint_reduces():
+    g = _mode("edu_quiz")
+    tap(g, 6)
+    tap(g, 5)
+    e = g.state["edu"]
+    tap(g, e["answer_slot"])
+    assert e["score"] == 4                          # (3 - 1 podpowiedź) x 2
+
+
+def test_edu_full_run_finishes():
+    g = _mode("edu_quiz")
+    for _ in range(5):
+        tap(g, g.state["edu"]["answer_slot"])
+        tap(g, 11)
+        out = tap(g, 10)
+    assert out[0]["screen"] == "edu_done" and g.state["edu"]["score"] == 15
+    assert g.state["edu"]["dragon_xp"] == 5
+
+
+def test_edu_listen_uses_english_and_hides_answer():
+    g = _mode("edu_quiz")
+    out = tap(g, 8)
+    assert out[1]["lang"] == "en-US"
+    assert "correct_slot" not in out[0]
+
+
+def test_full_modes_replay_deterministic():
+    for name in ("rpg_battle", "escape", "edu_quiz"):
+        g = _mode(name, seed=11)
+        for slot in (1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12):
+            tap(g, slot)
+        assert Game.replay(g.log, seed=11).state == g.state
+
+
+def test_full_modes_render_includes_12_cards():
+    g = _mode("rpg_battle")
+    assert len(tap(g, 12)[0]["catalog_cards"]) == 12

@@ -100,3 +100,91 @@ def test_dragon_hold_counts_as_noise():
 def test_dragon_same_seed_same_goals():
     a, b = _dragon(5), _dragon(5)
     assert a.state["dragon"]["goal_slot"] == b.state["dragon"]["goal_slot"]
+
+
+GREEN = {"r": 20, "g": 200, "b": 30}
+RED = {"r": 200, "g": 20, "b": 30}
+
+
+def _forest():
+    g = Game()
+    hello(g)
+    g.handle({"type": "set_mode", "device": "sim_web", "mode": "forest_quest"}, 0)
+    return g
+
+
+def sensor(g, name, value, ts):
+    return g.handle({"type": "sensor", "device": "sim_web", "sensor": name, "value": value}, ts)
+
+
+def test_forest_color_needs_sustained_green():
+    g = _forest()
+    sensor(g, "color", GREEN, 100)
+    sensor(g, "color", RED, 600)          # przerwanie zeruje odliczanie
+    sensor(g, "color", GREEN, 700)
+    assert sensor(g, "color", GREEN, 1500) == [] or "crystal_nature" not in g.state["inventory"]
+    out = sensor(g, "color", GREEN, 1800)  # 1100 ms od 700
+    assert "crystal_nature" in g.state["inventory"]
+    assert g.state["forest"]["task"] == 1
+    assert any(m["type"] == "narrate" for m in out)
+
+
+def test_forest_wrong_sensor_ignored():
+    g = _forest()
+    assert sensor(g, "light", 0, 100) == []
+    assert g.state["inventory"] == []
+
+
+def test_forest_bad_value_rejected():
+    g = _forest()
+    assert sensor(g, "light", 500, 1)[0]["code"] == "bad_value"
+    assert sensor(g, "color", {"r": 1}, 1)[0]["code"] == "bad_value"
+    assert sensor(g, "nope", 1, 1)[0]["code"] == "bad_value"
+
+
+def _finish_first_three(g):
+    t = 0
+    for i, (name, good) in enumerate((("color", GREEN), ("motion", 5), ("light", 5))):
+        while g.state["forest"]["task"] == i:
+            t += 100
+            sensor(g, name, good, t)
+    return t
+
+
+def test_forest_silence_has_grace_and_mutes_narrator():
+    g = _forest()
+    t = _finish_first_three(g)
+    assert g.state["forest"]["task"] == 3
+    # w czasie karencji cisza nie jest liczona
+    assert sensor(g, "sound", 0, t + 500) == []
+    assert g.state["forest"]["armed"] is False
+    # po karencji pierwszy odczyt uzbraja mikrofon i wycisza narratora
+    out = sensor(g, "sound", 0, t + 4500)
+    assert out[0]["muted"] is True and all(m["type"] != "narrate" for m in out)
+    sensor(g, "sound", 0, t + 4600)
+    out = sensor(g, "sound", 0, t + 7700)
+    assert out[0]["screen"] == "forest_win"
+    assert g.state["inventory"] == ["crystal_nature", "crystal_balance", "spell_shadow", "skill_stealth"]
+
+
+def test_forest_noise_breaks_silence():
+    g = _forest()
+    t = _finish_first_three(g)
+    sensor(g, "sound", 0, t + 4500)
+    sensor(g, "sound", 0, t + 6000)
+    sensor(g, "sound", 80, t + 6100)      # hałas zeruje
+    sensor(g, "sound", 0, t + 6200)
+    sensor(g, "sound", 0, t + 8000)
+    assert "skill_stealth" not in g.state["inventory"]
+
+
+def test_sensors_ignored_outside_forest_mode():
+    g = Game()
+    hello(g)
+    assert sensor(g, "light", 0, 1) == []
+
+
+def test_forest_replay_reproduces_state():
+    g = _forest()
+    _finish_first_three(g)
+    assert Game.replay(g.log).state == g.state

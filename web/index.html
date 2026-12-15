@@ -21,10 +21,19 @@
 <div id="status">łączenie…</div>
 <canvas id="screen" width="320" height="240"></canvas>
 <div id="cards"></div>
+<div id="sensors" style="display:none;margin:10px auto;max-width:340px;text-align:left;font-size:13px">
+  <b>Symulowane czujniki</b> (tryb Strażnicy lasu)<br>
+  Kolor (TCS34725): <input type="color" id="s_color" value="#c83c3c"><br>
+  Ruch / drżenie (MPU6050): <input type="range" id="s_motion" min="0" max="100" value="60"><br>
+  Światło (LDR): <input type="range" id="s_light" min="0" max="100" value="80"><br>
+  Dźwięk (mikrofon): <input type="range" id="s_sound" min="0" max="100" value="50"><br>
+  <small>Zielony kolor, ruch ≤15, światło ≤20 lub dźwięk ≤10 przez wymagany czas zalicza zadanie.</small>
+</div>
 <div>
   Skaner: klik = skan, przytrzymanie = ładowanie. Smok: klik właściwej karty = cicho, zła karta lub przytrzymanie = hałas.<br>
   <button id="m1">Skaner i Ładowanie</button>
   <button id="m2">Nie obudź smoka!</button>
+  <button id="m3">Strażnicy lasu</button>
   <button id="reset">Reset</button>
   <label><input type="checkbox" id="mute"> Wycisz narratora</label>
 </div>
@@ -37,6 +46,7 @@ const CARDS = {
   4:{name:"Wiatr",color:"#90a4ae",symbol:"wind"}};
 const cv = document.getElementById("screen"), g = cv.getContext("2d");
 let currentScene = 0;
+let micArmed = false;   // true = test ciszy trwa, narrator nie może mówić
 
 function post(msg){
   return fetch("/api/msg",{method:"POST",headers:{"Content-Type":"application/json"},
@@ -58,6 +68,7 @@ function draw(m){
   g.textAlign="center"; g.fillStyle="#fff"; g.font="16px sans-serif";
   if(m.screen==="idle"){ g.fillText("Przyłóż kartę",160,125); return; }
   if(m.screen.startsWith("dragon")){ drawDragon(m); return; }
+  if(m.screen.startsWith("forest")){ drawForest(m); return; }
   const c = m.card;
   icon(c.symbol,160,90,40,c.color);
   g.fillStyle="#fff"; g.font="bold 20px sans-serif"; g.fillText(c.name,160,160);
@@ -66,6 +77,23 @@ function draw(m){
   g.fillStyle="#fff"; g.font="12px sans-serif";
   const label = {scan:"SKAN",charging:"ŁADOWANIE…",charged:"NAŁADOWANO",full:"PEŁNA MOC!"}[m.screen]||"";
   g.fillText(label+" "+(m.charge||0)+"%",160,228);
+}
+
+function drawForest(m){
+  g.textAlign="center"; g.fillStyle="#fff"; g.font="bold 18px sans-serif";
+  if(m.screen==="forest_win"){
+    g.fillStyle="#43a047"; g.fillText("WSZYSTKIE SKARBY LASU!",160,60);
+  } else {
+    g.fillText(m.label,160,50);
+    g.font="12px sans-serif"; g.fillStyle="#aaa";
+    g.fillText("Zadanie "+m.task_no+"/"+m.task_total+" • czujnik: "+m.sensor,160,75);
+    g.strokeStyle="#fff"; g.lineWidth=2; g.strokeRect(40,95,240,22);
+    g.fillStyle="#43a047"; g.fillRect(41,96,238*m.progress/100,20);
+    if(m.muted){ g.fillStyle="#ffb300"; g.fillText("[CISZA] narrator wyciszony",160,140); }
+  }
+  g.font="12px sans-serif"; g.fillStyle="#fff";
+  const names={crystal_nature:"Natura",crystal_balance:"Równowaga",spell_shadow:"Cień",skill_stealth:"Skradanie"};
+  g.fillText("Zdobyte: "+(m.inventory.map(i=>names[i]).join(", ")||"nic"),160,215);
 }
 
 function drawDragon(m){
@@ -102,8 +130,12 @@ function connect(){
     const m = JSON.parse(e.data);
     if(m.scene_id < currentScene) return;       // nieaktualne
     currentScene = m.scene_id;
-    if(m.type==="render") draw(m);
-    else if(m.type==="narrate") speak(m.text, m.scene_id);
+    if(m.type==="render"){
+      micArmed = !!m.muted;
+      if(micArmed) speechSynthesis.cancel();
+      draw(m);
+    }
+    else if(m.type==="narrate" && !micArmed) speak(m.text, m.scene_id);
   };
 }
 
@@ -126,8 +158,24 @@ for(const [slot,c] of Object.entries(CARDS)){
 }
 document.getElementById("m1").onclick = ()=>{ speechSynthesis.cancel(); post({type:"set_mode",mode:"scan_and_charge"}); };
 document.getElementById("m2").onclick = ()=>{ speechSynthesis.cancel(); post({type:"set_mode",mode:"dragon"}); };
+document.getElementById("m3").onclick = ()=>{ speechSynthesis.cancel(); micArmed=false; post({type:"set_mode",mode:"forest_quest"}); };
 document.getElementById("reset").onclick = ()=>{ speechSynthesis.cancel(); post({type:"reset"}); };
 draw({screen:"idle"});
+
+// Czujniki: wysyłamy aktualne odczyty co 500 ms, tylko w trybie lasu.
+function hexToRgb(h){ return {r:parseInt(h.slice(1,3),16),g:parseInt(h.slice(3,5),16),b:parseInt(h.slice(5,7),16)}; }
+let forestMode=false;
+const origDraw = draw;
+draw = function(m){ forestMode = !!m.screen && m.screen.startsWith("forest");
+  document.getElementById("sensors").style.display = forestMode ? "block" : "none"; origDraw(m); };
+setInterval(()=>{
+  if(!forestMode) return;
+  const v = id=>+document.getElementById(id).value;
+  post({type:"sensor",sensor:"color",value:hexToRgb(document.getElementById("s_color").value)});
+  post({type:"sensor",sensor:"motion",value:v("s_motion")});
+  post({type:"sensor",sensor:"light",value:v("s_light")});
+  post({type:"sensor",sensor:"sound",value:v("s_sound")});
+},500);
 connect();
 </script>
 </body>

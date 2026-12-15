@@ -7,7 +7,7 @@ Zasada: 100% Simulation-First. Brak zakupów i sprzętu, dopóki symulator nie d
 | Etap | Zakres | Status |
 |------|--------|--------|
 | 1A | Symulator w przeglądarce, 4 karty, JSON, TTS, tryb „Skaner i Ładowanie” | GOTOWE (zweryfikowane w przeglądarce) |
-| 1B | Mini-gry, Bot-Tester, symulowane czujniki | W TRAKCIE: „Nie obudź smoka!” i Bot-Tester gotowe; czujniki do zrobienia |
+| 1B | Mini-gry, Bot-Tester, symulowane czujniki | W TRAKCIE: smok, Bot-Tester i czujniki gotowe; zostaje sekwencja żywiołów |
 | 2A | 12 kart i pełne tryby | Plan |
 | 2B | Narrator AI i Pilot MG | Plan |
 | 2C | MikroNauka | Plan |
@@ -36,7 +36,9 @@ Poza zakresem 1A: sloty 5–12, AI, Pilot MG, MikroNauka, czujniki.
 
 ## Etap 1B: stan
 - Gotowe: tryb `dragon` („Nie obudź smoka!”, deterministyczny z seedem), przełącznik trybów `set_mode`, `tools/bot_tester.py` (`python3 -m tools.bot_tester`).
-- Zostaje: symulowane czujniki (kolor, ruch, światło, cisza) jako zdarzenia w symulatorze, mini-gra sekwencji żywiołów.
+- Gotowe: tryb `forest_quest` („Strażnicy lasu”) z symulowanymi czujnikami: kolor, ruch, światło, cisza. Komunikat `sensor` (`sensor`, `value`), warunek musi trwać zadany czas (liczony ze znaczników czasu, więc powtórka jest deterministyczna). Test ciszy ma 4 s karencji na dokończenie narracji, potem narrator jest wyciszany.
+- Zostaje: mini-gra sekwencji żywiołów (Ołtarz czterech żywiołów).
+- Uwaga: symulator wysyła odczyty co 500 ms, więc log szybko rośnie. Do rozważenia przed 2D: wysyłanie tylko przy zmianie plus sygnał podtrzymujący.
 
 ## Decyzje otwarte (przed sprzętem)
 Serwer w terenie (Termux/PWA), wariant ESP32 CYD i piny, makieta obudowy, biblioteka ikon bitmapowych, wyciszanie głośnika podczas testu ciszy, zakłócenia Halla od planszy.

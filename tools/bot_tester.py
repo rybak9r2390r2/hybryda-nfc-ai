@@ -8,7 +8,8 @@ from __future__ import annotations
 import random
 import sys
 
-from server.core import CARDS, CHARGE_MAX, DRAGON_GOAL, DRAGON_MAX_NOISE, MODES, Game
+from server.core import (CARDS, CHARGE_MAX, DRAGON_GOAL, DRAGON_MAX_NOISE, FOREST_TASKS,
+                         MODES, Game)
 
 DEV = "sim_web"
 
@@ -25,11 +26,27 @@ def random_msg(rng: random.Random, holding: int | None) -> dict:
         return {"type": "card_hold_start", "slot": slot}
     if r < 0.88:
         return {"type": "card_hold_end", "slot": slot, "duration_ms": rng.randint(0, 3000)}
-    if r < 0.93:
+    if r < 0.91:
         return {"type": "reset"}
+    if r < 0.93:
+        return random_sensor(rng)
     if r < 0.97:
         return {"type": "set_mode", "mode": rng.choice(list(MODES) + ["nieznany"])}
     return {"type": "bogus"}
+
+
+def random_sensor(rng: random.Random) -> dict:
+    name = rng.choice(["color", "motion", "light", "sound", "xyz"])
+    if name == "color" and rng.random() < 0.9:
+        value = {"r": rng.randint(0, 255), "g": rng.randint(0, 255), "b": rng.randint(0, 255)}
+    else:
+        value = rng.choice([rng.randint(-5, 120), None, "x", {"r": 1}])
+    return {"type": "sensor", "sensor": name, "value": value}
+
+
+def good_reading(sensor: str) -> dict:
+    value = {"color": {"r": 10, "g": 200, "b": 10}, "motion": 0, "light": 0, "sound": 0}[sensor]
+    return {"type": "sensor", "sensor": sensor, "value": value}
 
 
 def check(g: Game, prev_scene: int) -> None:
@@ -38,6 +55,12 @@ def check(g: Game, prev_scene: int) -> None:
     assert s["mode"] in MODES, "zły tryb"
     for k, v in s["charge"].items():
         assert 0 <= v <= CHARGE_MAX, f"ładunek poza zakresem: {k}={v}"
+    f = s.get("forest")
+    if f:
+        assert 0 <= f["task"] <= len(FOREST_TASKS), "zły numer zadania"
+        expected = [t["reward"] for t in FOREST_TASKS[: f["task"]]]
+        assert s["inventory"] == expected, "ekwipunek nie zgadza się z ukończonymi zadaniami"
+        assert (f["status"] == "won") == (f["task"] == len(FOREST_TASKS))
     d = s.get("dragon")
     if d:
         assert 0 <= d["progress"] <= DRAGON_GOAL, "postęp poza zakresem"
@@ -56,10 +79,13 @@ def run_session(seed: int, steps: int) -> None:
         if g.state["mode"] == "dragon" and d and d["status"] == "playing" and \
                 g.holding.get(DEV) is None and rng.random() < 0.85:
             msg = {"device": DEV, "type": "card_tap", "slot": d["goal_slot"]}  # gracz „mądry”
+        elif g.state["mode"] == "forest_quest" and g.state["forest"]["status"] == "playing" \
+                and rng.random() < 0.85:
+            msg = {"device": DEV, **good_reading(FOREST_TASKS[g.state["forest"]["task"]]["sensor"])}
         else:
             msg = {"device": DEV, **random_msg(rng, g.holding.get(DEV))}
         prev = g.scene_id
-        out = g.handle(msg, i * 10)
+        out = g.handle(msg, i * 100)
         check(g, prev)
         for m in out:
             assert m["to"] == DEV, "wiadomość do złego urządzenia"

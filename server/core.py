@@ -8,7 +8,7 @@ from __future__ import annotations
 import random
 from typing import Any
 
-RULES_VERSION = "1B.0"
+RULES_VERSION = "1B.1"
 
 # Sloty 1-4 (Etap 1A). Pozostałe sloty dojdą w Etapie 2A.
 CARDS = {
@@ -20,7 +20,50 @@ CARDS = {
 
 MODE = "scan_and_charge"
 MODE_DRAGON = "dragon"
-MODES = (MODE, MODE_DRAGON)
+MODE_FOREST = "forest_quest"
+MODES = (MODE, MODE_DRAGON, MODE_FOREST)
+
+# "Strażnicy lasu": zadania terenowe z symulowanymi czujnikami.
+# Warunek musi być spełniony nieprzerwanie przez hold_ms (liczone ze znaczników czasu).
+SILENT_GRACE_MS = 4000  # czas na dokończenie wypowiedzi, zanim mikrofon zacznie liczyć ciszę
+FOREST_TASKS = [
+    {"id": "color", "sensor": "color", "hold_ms": 1000, "reward": "crystal_nature",
+     "reward_name": "Kryształ natury", "label": "Znajdź zielony liść", "silent": False,
+     "say": "Znajdź zielony liść i pokaż go czujnikowi koloru."},
+    {"id": "motion", "sensor": "motion", "hold_ms": 3000, "reward": "crystal_balance",
+     "reward_name": "Kryształ równowagi", "label": "Trzymaj nieruchomo", "silent": False,
+     "say": "Trzymaj konsolę nieruchomo."},
+    {"id": "light", "sensor": "light", "hold_ms": 1500, "reward": "spell_shadow",
+     "reward_name": "Zaklęcie cienia", "label": "Znajdź cień", "silent": False,
+     "say": "Znajdź zacienione miejsce."},
+    {"id": "sound", "sensor": "sound", "hold_ms": 3000, "reward": "skill_stealth",
+     "reward_name": "Umiejętność skradania", "label": "Cisza...", "silent": True,
+     "say": "Zachowaj ciszę."},
+]
+
+
+def _num(v: Any, lo: float, hi: float) -> bool:
+    return isinstance(v, (int, float)) and not isinstance(v, bool) and lo <= v <= hi
+
+
+def valid_reading(sensor: Any, value: Any) -> bool:
+    if sensor == "color":
+        return (isinstance(value, dict) and set(value) == {"r", "g", "b"}
+                and all(_num(value[k], 0, 255) for k in "rgb"))
+    if sensor in ("motion", "light", "sound"):
+        return _num(value, 0, 100)
+    return False
+
+
+def condition_met(sensor: str, value: Any) -> bool:
+    if sensor == "color":
+        r, g, b = value["r"], value["g"], value["b"]
+        return g > 80 and g > 1.3 * max(r, b)
+    if sensor == "motion":
+        return value <= 15   # 0 = nieruchomo, 100 = mocne potrząsanie
+    if sensor == "light":
+        return value <= 20   # 0 = ciemno
+    return value <= 10       # sound: 0 = cisza
 
 # "Nie obudź smoka!": smok śni o wybranym żywiole, trzeba podać właściwą kartę.
 # Zły slot albo przytrzymanie (hałas) zwiększa hałas. Pełny hałas budzi smoka.
@@ -40,6 +83,7 @@ class Game:
         self.holding: dict[str, int | None] = {}  # device -> slot w trakcie hold
         self.state: dict[str, Any] = self._fresh_state(session_id)
         self.log: list[dict[str, Any]] = []
+        self.now = 0
 
     def _fresh_state(self, session_id: str) -> dict[str, Any]:
         return {
@@ -62,6 +106,7 @@ class Game:
     def handle(self, msg: dict[str, Any], ts: int) -> list[dict[str, Any]]:
         """Przetwarza jeden komunikat. `ts` = znacznik czasu w ms (dostarcza wywołujący)."""
         self.log.append({"ts": ts, "msg": msg})
+        self.now = ts
         return self._dispatch(msg, ts)
 
     def snapshot(self) -> dict[str, Any]:
@@ -90,6 +135,10 @@ class Game:
             return self._reset(dev)
         if kind == "set_mode":
             return self._set_mode(dev, msg.get("mode"))
+        if kind == "sensor":
+            return self._sensor(dev, msg.get("sensor"), msg.get("value"))
+        if kind in ("card_tap", "card_hold_start", "card_hold_end") and self.state["mode"] == MODE_FOREST:
+            return []  # w trybie terenowym karty nie mają jeszcze funkcji
         if kind in ("card_tap", "card_hold_start", "card_hold_end"):
             slot = msg.get("slot")
             if slot not in CARDS:
@@ -114,6 +163,10 @@ class Game:
             self.state["mode"] = MODE_DRAGON
             self._dragon_new()
             return self._dragon_view(dev, "Zaczynamy od nowa.")
+        if mode == MODE_FOREST:
+            self.state["mode"] = MODE_FOREST
+            self._forest_new()
+            return self._forest_view(dev, "Zaczynamy od nowa. " + FOREST_TASKS[0]["say"])
         return [self._render(dev, "idle"), self._narrate(dev, "Zaczynamy od nowa.")]
 
     def _set_mode(self, dev: str, mode: Any) -> list[dict[str, Any]]:
@@ -126,7 +179,82 @@ class Game:
         if mode == MODE_DRAGON:
             self._dragon_new()
             return self._dragon_view(dev, "Smok śpi. Nie obudź go!")
+        if mode == MODE_FOREST:
+            self._forest_new()
+            return self._forest_view(dev, "Strażnik lasu potrzebuje pomocy. " + FOREST_TASKS[0]["say"])
         return [self._render(dev, "idle"), self._narrate(dev, "Przyłóż kartę do czytnika.")]
+
+    # --------------------------------------------------------- Strażnicy lasu
+    def _forest_new(self) -> None:
+        self.state["forest"] = {"task": 0, "since": None, "start": self.now,
+                                "bucket": 0, "armed": False, "status": "playing"}
+        self.state["sensors"] = {}
+
+    def _forest_view(self, dev: str, text: str | None = None, screen: str = "forest",
+                     progress: int = 0) -> list[dict[str, Any]]:
+        f = self.state["forest"]
+        task = FOREST_TASKS[min(f["task"], len(FOREST_TASKS) - 1)]
+        muted = task["silent"] and f["armed"] and f["status"] == "playing"
+        if text is not None:
+            self.scene_id += 1
+        out = {"to": dev, "type": "render", "screen": screen, "scene_id": self.scene_id,
+               "label": task["label"], "sensor": task["sensor"], "task_no": min(f["task"] + 1, len(FOREST_TASKS)),
+               "task_total": len(FOREST_TASKS), "progress": progress, "muted": muted,
+               "inventory": list(self.state["inventory"])}
+        msgs = [out]
+        if text is not None and not muted:
+            msgs.append(self._narrate(dev, text))
+        return msgs
+
+    def _sensor(self, dev: str, sensor: Any, value: Any) -> list[dict[str, Any]]:
+        if self.state["mode"] != MODE_FOREST:
+            return []
+        if not valid_reading(sensor, value):
+            return [self._err(dev, "bad_value")]
+        f = self.state["forest"]
+        if f["status"] != "playing":
+            return []
+        self.state["sensors"][sensor] = value
+        task = FOREST_TASKS[f["task"]]
+        if sensor != task["sensor"]:
+            return []
+        if task["silent"] and not f["armed"]:
+            if self.now - f["start"] < SILENT_GRACE_MS:
+                return []
+            f["armed"] = True  # od teraz narrator milczy, a mikrofon liczy ciszę
+            f["since"] = None
+            return self._forest_view(dev)
+        if not condition_met(sensor, value):
+            f["since"] = None
+            if f["bucket"] != 0:
+                f["bucket"] = 0
+                return self._forest_view(dev)
+            return []
+        if f["since"] is None:
+            f["since"] = self.now
+        elapsed = self.now - f["since"]
+        if elapsed >= task["hold_ms"]:
+            return self._forest_complete(dev, task)
+        progress = elapsed * 100 // task["hold_ms"]
+        if progress // 25 != f["bucket"]:
+            f["bucket"] = progress // 25
+            return self._forest_view(dev, progress=progress)
+        return []
+
+    def _forest_complete(self, dev: str, task: dict[str, Any]) -> list[dict[str, Any]]:
+        f = self.state["forest"]
+        if task["reward"] not in self.state["inventory"]:
+            self.state["inventory"].append(task["reward"])
+        self.state["score_history"].append({"action": "forest_task", "task": task["id"]})
+        self.state["round"] += 1
+        f.update(task=f["task"] + 1, since=None, bucket=0, armed=False, start=self.now)
+        if f["task"] >= len(FOREST_TASKS):
+            f["status"] = "won"
+            self.state["world_flags"]["forest_complete"] = True
+            return self._forest_view(dev, f"Zdobyto: {task['reward_name']}. Wszystkie skarby lasu zebrane!",
+                                     "forest_win", 100)
+        nxt = FOREST_TASKS[f["task"]]
+        return self._forest_view(dev, f"Zdobyto: {task['reward_name']}. {nxt['say']}")
 
     # -------------------------------------------------------- Nie obudź smoka
     def _dragon_new(self) -> None:

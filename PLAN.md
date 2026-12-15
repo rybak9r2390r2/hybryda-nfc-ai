@@ -56,6 +56,14 @@ Kolory kart 5–12 zatwierdzone w obecnej postaci. Moduł `server/modes_full.py`
 - Uwaga: rola `gm` nie jest uwierzytelniona (każde urządzenie może się tak przedstawić). Wystarczy w sieci domowej, do zmiany przed użyciem w terenie.
 - Zostaje: Narrator AI (wymaga wyboru modelu/usługi), kolejka i przerywanie wypowiedzi po stronie serwera.
 
+## Etap 2C: stan
+- `server/microlearn.py`: talia (`data/decks/basics_en_pl.json`, 24 słówka), harmonogram w stylu SM-2 (oceny 0–5), trudność słówka (łatwość i odsetek błędów), wybór rundy (zaległe, trudniejsze wcześniej, potem nowe).
+- Quiz słówek korzysta z profilu: ocena z liczby błędów, podpowiedzi i czasu odpowiedzi; trudne słówko wraca w tej samej rundzie (maks. 2 razy); dla trudnych podpowiedź podaje pierwszą literę; część pytań to pytania na słuch (słówko ukryte, czytane po angielsku).
+- Zapis tylko rzeczywistych powtórek: próba odpowiedzi jest wymagana (samo pominięcie nie zapisuje nic; pominięcie po pomyłce zapisuje nieudaną powtórkę). Cofnięcie przez MG usuwa też powtórkę.
+- Profil: `data/profile.json` (poza repozytorium, zapis atomowy). Log sesji: `logs/session-*.jsonl` z nagłówkiem (seed, wersja reguł, profil początkowy); `python3 -m tools.replay <plik>` odtwarza sesję.
+- Eksport: `python3 -m tools.export_reviews --scale sm2_0_5|anki_1_4`. **Skala jest wymagana celowo**: trzeba potwierdzić, jakiej używa baza MikroNauki, zanim cokolwiek tam trafi.
+- Zostaje: preferencje rodzajów zadań (na razie tylko tłumaczenie i słuch), import talii z MikroNauki, wiele graczy i profili, przeniesienie słówek do pozostałych trybów (RPG, escape room, plansza), aktualizacja dokumentu `PLAN.md` o decyzję w sprawie skali.
+
 ## Decyzje otwarte (przed sprzętem)
 Serwer w terenie (Termux/PWA), wariant ESP32 CYD i piny, makieta obudowy, biblioteka ikon bitmapowych, wyciszanie głośnika podczas testu ciszy, zakłócenia Halla od planszy.
 

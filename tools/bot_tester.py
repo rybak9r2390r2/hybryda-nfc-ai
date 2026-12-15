@@ -79,14 +79,24 @@ def check_full(s: dict) -> None:
         assert ("artifact" in s["inventory"]) == (e["idx"] > e["steps"].index(9))
     q = s.get("edu")
     if q and s["mode"] == "edu_quiz":
-        assert 0 <= q["q"] < 5 and q["score"] >= 0 and q["dragon_xp"] >= 0
+        assert 0 <= q["q"] < len(q["queue"]) <= 5 + 2 and q["score"] >= 0 and q["dragon_xp"] >= 0
         assert len(q["options"]) == 4 and len(set(q["options"])) == 4
         assert 1 <= q["answer_slot"] <= 4 and q["answer_slot"] not in q["eliminated"]
         assert len(q["eliminated"]) <= 2, "za dużo odrzuconych odpowiedzi"
 
 
+def check_learner(s: dict) -> None:
+    L = s["learner"]
+    assert sum(c["seen"] for c in L["cards"].values()) == len(L["reviews"]), "powtórki nie zgadzają się z profilem"
+    for c in L["cards"].values():
+        assert c["ease"] >= 1.3 and c["interval"] >= 0 and c["reps"] >= 0 and c["seen"] > 0
+    for r in L["reviews"]:
+        assert 0 <= r["grade"] <= 5 and r["attempts"] >= 1 and r["ms"] >= 0
+
+
 def check(g: Game, prev_scene: int) -> None:
     s = g.state
+    check_learner(s)
     assert 0.5 <= s["gm"]["rate"] <= 1.5 and len(s["gm"]["history"]) <= 200
     assert g.scene_id >= prev_scene, "scene_id zmalał"
     assert s["mode"] in MODES, "zły tryb"

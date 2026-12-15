@@ -1,0 +1,128 @@
+{
+ "id": "basics_en_pl",
+ "name": "Podstawy angielskiego (przygoda)",
+ "front_lang": "en-US",
+ "back_lang": "pl-PL",
+ "cards": [
+  {
+   "id": "bridge",
+   "front": "bridge",
+   "back": "most"
+  },
+  {
+   "id": "river",
+   "front": "river",
+   "back": "rzeka"
+  },
+  {
+   "id": "forest",
+   "front": "forest",
+   "back": "las"
+  },
+  {
+   "id": "dragon",
+   "front": "dragon",
+   "back": "smok"
+  },
+  {
+   "id": "key",
+   "front": "key",
+   "back": "klucz"
+  },
+  {
+   "id": "castle",
+   "front": "castle",
+   "back": "zamek"
+  },
+  {
+   "id": "moon",
+   "front": "moon",
+   "back": "księżyc"
+  },
+  {
+   "id": "sword",
+   "front": "sword",
+   "back": "miecz"
+  },
+  {
+   "id": "shield",
+   "front": "shield",
+   "back": "tarcza"
+  },
+  {
+   "id": "door",
+   "front": "door",
+   "back": "drzwi"
+  },
+  {
+   "id": "tree",
+   "front": "tree",
+   "back": "drzewo"
+  },
+  {
+   "id": "stone",
+   "front": "stone",
+   "back": "kamień"
+  },
+  {
+   "id": "fire",
+   "front": "fire",
+   "back": "ogień"
+  },
+  {
+   "id": "water",
+   "front": "water",
+   "back": "woda"
+  },
+  {
+   "id": "wind",
+   "front": "wind",
+   "back": "wiatr"
+  },
+  {
+   "id": "sun",
+   "front": "sun",
+   "back": "słońce"
+  },
+  {
+   "id": "star",
+   "front": "star",
+   "back": "gwiazda"
+  },
+  {
+   "id": "cave",
+   "front": "cave",
+   "back": "jaskinia"
+  },
+  {
+   "id": "mountain",
+   "front": "mountain",
+   "back": "góra"
+  },
+  {
+   "id": "road",
+   "front": "road",
+   "back": "droga"
+  },
+  {
+   "id": "treasure",
+   "front": "treasure",
+   "back": "skarb"
+  },
+  {
+   "id": "king",
+   "front": "king",
+   "back": "król"
+  },
+  {
+   "id": "night",
+   "front": "night",
+   "back": "noc"
+  },
+  {
+   "id": "path",
+   "front": "path",
+   "back": "ścieżka"
+  }
+ ]
+}

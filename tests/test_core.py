@@ -557,3 +557,129 @@ def test_replay_with_undo_and_gm_is_deterministic():
     gm(g, "pause"); gm(g, "pause")
     r = Game.replay(g.log, seed=5)
     assert r.state == g.state
+
+
+# ---- MikroNauka (2C)
+from server import microlearn as ml
+
+
+def _edu_wrong_slots(g):
+    e = g.state["edu"]
+    return [s for s in range(1, 5) if s != e["answer_slot"]]
+
+
+def test_review_recorded_only_after_real_attempt():
+    g = _mode("edu_quiz")
+    assert g.state["learner"]["reviews"] == []
+    tap(g, 10)                                    # pominięcie bez próby: brak powtórki
+    assert g.state["learner"]["reviews"] == []
+    tap(g, _edu_wrong_slots(g)[0])
+    tap(g, 10)                                    # była pomyłka, potem pominięcie: nieudana powtórka
+    r = g.state["learner"]["reviews"]
+    assert len(r) == 1 and r[0]["grade"] == 1 and r[0]["solved"] is False
+
+
+def test_grades_fast_slow_hint_and_wrong():
+    assert ml.grade_for(0, False, 1000, True) == 5
+    assert ml.grade_for(0, False, 9000, True) == 4
+    assert ml.grade_for(0, True, 1000, True) == 3
+    assert ml.grade_for(1, False, 1000, True) == 3
+    assert ml.grade_for(2, False, 1000, True) == 2
+
+
+def test_good_answers_space_out_and_bad_reset():
+    L = ml.new_learner()
+    ml.record_review(L, "key", 0, 5, 1, 0, 1000)
+    ml.record_review(L, "key", 1, 5, 1, 0, 1000)
+    c = L["cards"]["key"]
+    assert c["reps"] == 2 and c["interval"] == 3 and c["due"] == 1 + 3 * ml.DAY_MS
+    ml.record_review(L, "key", 2, 1, 1, 0, 1000, solved=False)
+    assert c["reps"] == 0 and c["due"] == 2 + ml.RELEARN_MS and c["ease"] < 2.5
+
+
+def test_queue_prefers_hard_due_cards_then_new():
+    import random
+    deck = ml.load_deck("basics_en_pl")
+    L = ml.new_learner()
+    for _ in range(3):
+        ml.record_review(L, "bridge", 0, 1, 1, 0, 1000, solved=False)   # trudne
+    ml.record_review(L, "river", 0, 5, 1, 0, 1000)                      # łatwe, ale nie zaległe
+    q = ml.pick_queue(L, deck, ml.RELEARN_MS + 1, random.Random(1))
+    assert q[0] == "bridge" and "river" not in q and len(q) == 5
+    assert ml.is_hard(L, "bridge") and not ml.is_hard(L, "river")
+
+
+def test_hard_word_returns_later_in_session():
+    g = _mode("edu_quiz")
+    e = g.state["edu"]
+    first = e["card"]
+    wrong = _edu_wrong_slots(g)
+    tap(g, wrong[0]); tap(g, wrong[1])
+    out = tap(g, e["answer_slot"])                 # po 2 błędach: ocena 2, wraca później
+    assert "Wrócimy" in out[1]["text"]
+    assert g.state["edu"]["queue"][-1] == first and len(g.state["edu"]["queue"]) == 6
+
+
+def test_hard_card_gets_first_letter_hint():
+    g = _mode("edu_quiz")
+    cid = g.state["edu"]["card"]
+    for _ in range(3):
+        ml.record_review(g.state["learner"], cid, 0, 1, 1, 0, 1000, solved=False)
+    out = tap(g, 5)
+    assert "Zaczyna się na literę" in out[1]["text"]
+
+
+def test_listen_question_hides_word_until_answered():
+    g = _mode("edu_quiz", seed=3)
+    for cid in list(g.state["learner"]["cards"]) + g.state["edu"]["queue"]:
+        g.state["learner"]["cards"][cid] = {**{"reps": 3, "ease": 2.5, "interval": 3, "due": 0, "seen": 3,
+                                              "correct": 3, "wrong": 0, "hints": 0, "avg_ms": 0}}
+    for _ in range(40):                            # po ustawieniu doświadczenia pojawi się pytanie na słuch
+        g.handle({"type": "set_mode", "device": "sim_web", "mode": "edu_quiz"}, 100)
+        if g.state["edu"]["qtype"] == "listen":
+            break
+    assert g.state["edu"]["qtype"] == "listen"
+    out = tap(g, 7)
+    assert out[0]["listen"] is True and out[0]["word"] is None and out[1]["lang"] == "en-US"
+    tap(g, g.state["edu"]["answer_slot"])
+    assert tap(g, 12)[0]["word"] == g.state["edu"]["word"]
+
+
+def test_profile_survives_mode_change_and_reset():
+    g = _mode("edu_quiz")
+    tap(g, g.state["edu"]["answer_slot"])
+    assert len(g.state["learner"]["reviews"]) == 1
+    g.handle({"type": "set_mode", "device": "sim_web", "mode": "dragon"}, 5)
+    g.handle({"type": "reset", "device": "sim_web"}, 6)
+    assert len(g.state["learner"]["reviews"]) == 1
+
+
+def test_undo_removes_the_review():
+    g = _gm_game("edu_quiz")
+    tap(g, g.state["edu"]["answer_slot"])
+    assert len(g.state["learner"]["reviews"]) == 1
+    gm(g, "undo")
+    assert g.state["learner"]["reviews"] == [] and g.state["learner"]["cards"] == {}
+
+
+def test_preloaded_profile_used_in_replay_and_undo():
+    L = ml.new_learner()
+    ml.record_review(L, "dragon", 0, 4, 1, 0, 1000)
+    g = Game(seed=2, learner=L)
+    hello(g)
+    g.handle({"type": "device_hello", "device": "gm_pilot", "role": "gm"}, 0)
+    g.handle({"type": "set_mode", "device": "sim_web", "mode": "edu_quiz"}, 1)
+    tap(g, g.state["edu"]["answer_slot"], 2)
+    gm(g, "undo")
+    assert len(g.state["learner"]["reviews"]) == 1          # wstępny wpis zachowany
+    assert Game.replay(g.log, seed=2, learner=L).state == g.state
+
+
+def test_export_requires_known_scale():
+    import pytest
+    L = ml.new_learner()
+    ml.record_review(L, "key", 0, 5, 1, 0, 800)
+    assert ml.export_reviews(L, "anki_1_4")[0]["grade"] == 4
+    assert ml.export_reviews(L, "sm2_0_5")[0]["grade"] == 5
+    with pytest.raises(ValueError):
+        ml.export_reviews(L, "nieznana")

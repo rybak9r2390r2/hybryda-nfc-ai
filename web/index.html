@@ -176,7 +176,9 @@ function drawEdu(m){
   }
   g.fillStyle="#aaa"; g.font="12px sans-serif";
   g.fillText("Pytanie "+m.q_no+"/"+m.q_total+"   Punkty "+m.score+(m.bonus?"   x2":""),160,18);
-  g.fillStyle="#fff"; g.font="bold 24px sans-serif"; g.fillText(m.word,160,55);
+  g.fillStyle="#fff"; g.font="bold 24px sans-serif";
+  g.fillText(m.listen ? "Posłuchaj…" : m.word, 160, 55);
+  if(m.hard){ g.font="11px sans-serif"; g.fillStyle="#ffb300"; g.textAlign="right"; g.fillText("trudne",312,18); g.textAlign="center"; }
   m.options.forEach((o,i)=>{
     const y=75+i*32;
     const right = m.answered && m.correct_slot===i+1;
@@ -186,7 +188,7 @@ function drawEdu(m){
     g.fillText(o.letter+":  "+o.text,40,y+18); g.textAlign="center";
   });
   g.fillStyle="#888"; g.font="11px sans-serif";
-  g.fillText(m.answered?"Klucz = dalej":"Tarcza = podpowiedź",160,226);
+  g.fillText(m.answered?"Klucz = dalej":m.listen?"Słońce/Księżyc = posłuchaj ponownie":"Tarcza = podpowiedź",160,226);
 }
 
 function drawCatalog(m){

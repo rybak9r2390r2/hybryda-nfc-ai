@@ -2,3 +2,5 @@
 logs/
 __pycache__/
 .pytest_cache/
+data/profile.json
+data/*.tmp

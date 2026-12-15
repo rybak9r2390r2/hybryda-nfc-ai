@@ -9,13 +9,50 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
-from .core import Game
+from .core import RULES_VERSION, Game
 
 ROOT = Path(__file__).resolve().parent.parent
 WEB = ROOT / "web"
-LOG_PATH = ROOT / "logs" / "session.jsonl"
+LOG_DIR = ROOT / "logs"
+PROFILE_PATH = ROOT / "data" / "profile.json"   # trwały profil ucznia (MikroNauka), poza repozytorium
+SEED = 1
 
-game = Game(seed=1)
+
+def load_profile() -> dict | None:
+    try:
+        p = json.loads(PROFILE_PATH.read_text(encoding="utf-8"))
+        if isinstance(p, dict) and {"deck", "cards", "reviews"} <= set(p):
+            return p
+    except (OSError, ValueError):
+        pass
+    return None
+
+
+def save_profile(learner: dict) -> None:
+    PROFILE_PATH.parent.mkdir(exist_ok=True)
+    tmp = PROFILE_PATH.with_suffix(".tmp")
+    tmp.write_text(json.dumps(learner, ensure_ascii=False), encoding="utf-8")
+    tmp.replace(PROFILE_PATH)   # zapis atomowy: awaria w trakcie nie psuje profilu
+
+
+_profile = load_profile()
+game = Game(seed=SEED, learner=_profile)
+# Jeden plik logu na uruchomienie. Nagłówek ma wszystko, czego potrzeba do wiernego odtworzenia sesji.
+LOG_PATH = LOG_DIR / time.strftime("session-%Y%m%d-%H%M%S.jsonl")
+_saved_sig = None
+
+
+def _sig(learner: dict):
+    r = learner["reviews"]
+    return (len(r), r[-1]["ts"] if r else None, r[-1]["grade"] if r else None)
+
+
+def start_log() -> None:
+    LOG_DIR.mkdir(exist_ok=True)
+    header = {"header": {"seed": SEED, "rules_version": RULES_VERSION, "learner": game.initial_learner}}
+    LOG_PATH.write_text(json.dumps(header, ensure_ascii=False) + "\n", encoding="utf-8")
+
+
 lock = threading.Lock()
 outboxes: dict[str, list[queue.Queue]] = {}  # device -> kolejki połączeń SSE
 
@@ -27,12 +64,16 @@ def deliver(messages: list[dict]) -> None:
 
 
 def process(msg: dict) -> None:
+    global _saved_sig
     ts = int(time.time() * 1000)
     with lock:
-        LOG_PATH.parent.mkdir(exist_ok=True)
         with LOG_PATH.open("a", encoding="utf-8") as f:
             f.write(json.dumps({"ts": ts, "msg": msg}, ensure_ascii=False) + "\n")
         out = game.handle(msg, ts)
+        sig = _sig(game.state["learner"])
+        if sig != _saved_sig:                 # zapis profilu tylko po zmianie powtórek (także po cofnięciu)
+            save_profile(game.state["learner"])
+            _saved_sig = sig
     deliver(out)
 
 
@@ -104,6 +145,9 @@ class Handler(BaseHTTPRequestHandler):
 
 
 def main(port: int = 8000) -> None:
+    start_log()
+    global _saved_sig
+    _saved_sig = _sig(game.state["learner"])
     srv = ThreadingHTTPServer(("127.0.0.1", port), Handler)
     srv.daemon_threads = True
     print(f"Symulator: http://localhost:{port}")

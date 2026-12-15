@@ -5,11 +5,12 @@ do urządzeń. Każde wejście trafia do logu zdarzeń, z którego można odtwor
 """
 from __future__ import annotations
 
+import copy
 import json
 import random
 from typing import Any
 
-RULES_VERSION = "2B.0"
+RULES_VERSION = "2C.0"
 
 # Sloty 1-4 (Etap 1A). Pozostałe sloty dojdą w Etapie 2A.
 CARDS = {
@@ -141,8 +142,10 @@ MIN_HOLD_MS = 300  # krócej niż to = nie jest przytrzymaniem
 
 
 class Game:
-    def __init__(self, seed: int = 0, session_id: str = "adventure_001"):
+    def __init__(self, seed: int = 0, session_id: str = "adventure_001", learner: dict[str, Any] | None = None):
+        from . import microlearn
         self.seed = seed
+        self.initial_learner = copy.deepcopy(learner) if learner else microlearn.new_learner()
         self.rng = random.Random(seed)
         self.scene_id = 0
         self.devices: dict[str, dict[str, Any]] = {}
@@ -159,6 +162,7 @@ class Game:
             "paused": False, "weather": "sunny", "rate": 1.0, "rewards": 0, "history": []}
         return {
             "gm": gm,
+            "learner": prev["learner"] if prev and "learner" in prev else copy.deepcopy(self.initial_learner),
             "session_id": session_id,
             "mode": MODE,
             "round": 0,
@@ -199,7 +203,8 @@ class Game:
 
     def _fingerprint(self) -> str:
         """Stan bez szumu (odczyty czujników, liczniki czasu, historia GM), do wykrywania zmian."""
-        s = {k: v for k, v in self.state.items() if k != "sensors"}
+        s = {k: v for k, v in self.state.items() if k not in ("sensors", "learner")}
+        s["reviews"] = len(self.state["learner"]["reviews"])
         gm = dict(s["gm"])
         gm.pop("history", None)
         s["gm"] = gm
@@ -228,8 +233,8 @@ class Game:
         return {"scene_id": self.scene_id, "state": self.state, "devices": sorted(self.devices)}
 
     @classmethod
-    def replay(cls, log: list[dict[str, Any]], seed: int = 0) -> "Game":
-        g = cls(seed=seed)
+    def replay(cls, log: list[dict[str, Any]], seed: int = 0, learner: dict[str, Any] | None = None) -> "Game":
+        g = cls(seed=seed, learner=learner)
         for entry in log:
             g.handle(entry["msg"], entry["ts"])
         return g
@@ -331,8 +336,11 @@ class Game:
         mf = _mf()
         new, view, intro = _FULL_START[mode]
         getattr(mf, new)(self)
-        if intro is None:  # quiz: wprowadzenie to samo pierwsze pytanie
-            intro = mf._edu_prompt(self.state["edu"])
+        if intro is None:  # quiz: wprowadzeniem jest pierwsze pytanie
+            text, lang = mf._edu_say(self.state["edu"])
+            if lang:
+                return getattr(mf, view)(self, dev, text, lang)
+            intro = text
         return getattr(mf, view)(self, dev, f"{prefix} {intro}" if prefix else intro)
 
     # ------------------------------------------------------------ Pilot MG
@@ -463,7 +471,7 @@ class Game:
         self.undone.add(idx)
         undone_msg = self.log[idx]["msg"]
         old_history = self.state["gm"]["history"]
-        g = Game(seed=self.seed, session_id=self.state["session_id"])
+        g = Game(seed=self.seed, session_id=self.state["session_id"], learner=self.initial_learner)
         for i, e in enumerate(self.log):
             m = e["msg"]
             if i in self.undone or (m.get("type") == "gm_action" and m.get("action") == "undo"):
@@ -485,7 +493,7 @@ class Game:
                     ["Potwór HP", f"{r['monster_hp']}/10"], ["Tura", str(r["turn"])]]
         elif m == MODE_EDU:
             e = st["edu"]
-            rows = [["Pytanie", f"{e['q'] + 1}/5"], ["Punkty", str(e["score"])], ["Smok", str(e["dragon_xp"])]]
+            rows = [["Pytanie", f"{e['q'] + 1}/{len(e['queue'])}"], ["Punkty", str(e["score"])], ["Smok", str(e["dragon_xp"])]]
         elif m == MODE_ESCAPE:
             e = st["escape"]
             rows = [["Krok", f"{e['idx']}/{len(e['steps'])}"], ["Błędy run", str(e["mistakes"])],
@@ -508,7 +516,13 @@ class Game:
                 "inventory": list(st["inventory"]), "world_flags": dict(st["world_flags"]),
                 "devices": [{"id": d, "role": v["role"]} for d, v in sorted(self.devices.items())],
                 "history": st["gm"]["history"][-30:], "can_undo": bool(self.changed),
-                "rpg": dict(st["rpg"]) if m == MODE_RPG else None}
+                "rpg": dict(st["rpg"]) if m == MODE_RPG else None,
+                "edu": self._edu_stats()}
+
+    def _edu_stats(self) -> dict[str, Any]:
+        from . import microlearn as ml
+        learner = self.state["learner"]
+        return ml.stats(learner, ml.load_deck(learner["deck"]), self.now)
 
     # ------------------------------------------------------- Katalog 12 kart
     def _set_context(self, dev: str, context: Any) -> list[dict[str, Any]]:

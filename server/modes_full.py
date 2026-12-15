@@ -7,6 +7,7 @@ from __future__ import annotations
 
 from typing import Any
 
+from . import microlearn as ml
 from .core import CARD_CATALOG
 
 
@@ -208,35 +209,60 @@ def escape_tap(g, dev: str, slot: int):
     return escape_view(g, dev, "Nic się nie dzieje.")
 
 
-# ============================================================ Quiz edukacyjny
-# Talia robocza. Docelowo karty będą pochodzić z MikroNauki.
-EDU_WORDS = [("bridge", "most"), ("river", "rzeka"), ("forest", "las"), ("dragon", "smok"),
-             ("key", "klucz"), ("castle", "zamek"), ("moon", "księżyc"), ("sword", "miecz")]
-EDU_QUESTIONS = 5
+# ============================================================ Quiz edukacyjny (MikroNauka)
+EDU_QUESTIONS = 5          # liczba słówek w rundzie (trudne mogą wrócić, patrz EDU_MAX_REINSERTS)
+EDU_MAX_REINSERTS = 2
 EDU_LETTERS = "ABCD"
 EDU_HELP = ("Dotknij A, B, C lub D, żeby odpowiedzieć. Tarcza podpowiada, Energia daje podwójne punkty, "
             "Księżyc powtarza pytanie, Słońce czyta słowo, Klucz przechodzi dalej.")
 
 
+def _deck(g) -> dict:
+    return ml.load_deck(g.state["learner"]["deck"])
+
+
+def _card(g, cid: str) -> dict:
+    return ml.deck_card(_deck(g), cid)
+
+
 def _edu_question(g) -> None:
     e = g.state["edu"]
-    word, correct = EDU_WORDS[e["order"][e["q"]]]
-    others = [pl for en, pl in EDU_WORDS if pl != correct]
-    options = g.rng.sample(others, 3) + [correct]
+    learner = g.state["learner"]
+    cid = e["queue"][e["q"]]
+    card = _card(g, cid)
+    others = sorted({c["back"] for c in _deck(g)["cards"] if c["back"] != card["back"]})
+    options = g.rng.sample(others, 3) + [card["back"]]
     g.rng.shuffle(options)
-    e.update(word=word, options=options, answer_slot=options.index(correct) + 1, answered=False,
-             wrong=0, hinted=False, eliminated=[], taught=False)
+    seen = learner["cards"].get(cid, {}).get("reps", 0)
+    qtype = "listen" if seen >= 2 and g.rng.random() < 0.5 else "translate"
+    e.update(card=cid, word=card["front"], qtype=qtype, options=options,
+             answer_slot=options.index(card["back"]) + 1, answered=False, wrong=0, hinted=False, hints=0,
+             eliminated=[], taught=False, recorded=False, start_ts=g.now)
 
 
 def edu_new(g) -> None:
-    order = g.rng.sample(range(len(EDU_WORDS)), EDU_QUESTIONS)
-    g.state["edu"] = {"order": order, "q": 0, "score": 0, "dragon_xp": 0, "bonus": False, "status": "playing"}
+    learner = g.state["learner"]
+    queue = ml.pick_queue(learner, _deck(g), g.now, g.rng, EDU_QUESTIONS)
+    g.state["edu"] = {"queue": queue, "q": 0, "score": 0, "dragon_xp": 0, "bonus": False,
+                      "reinserts": 0, "status": "playing"}
     _edu_question(g)
 
 
-def _edu_prompt(e: dict) -> str:
+def _edu_say(e: dict) -> tuple[str, str | None]:
+    """Treść pytania i język jej wypowiedzenia (None = polski)."""
+    if e["qtype"] == "listen":
+        return e["word"], "en-US"
     opts = ". ".join(f"{EDU_LETTERS[i]}: {o}" for i, o in enumerate(e["options"]) if i + 1 not in e["eliminated"])
-    return f"Co znaczy {e['word']}? {opts}."
+    return f"Co znaczy {e['word']}? {opts}.", None
+
+
+def _edu_prompt(e: dict) -> str:
+    return _edu_say(e)[0]
+
+
+def _say_question(g, dev: str, e: dict, prefix: str = ""):
+    text, lang = _edu_say(e)
+    return edu_view(g, dev, text if lang else prefix + text, lang)
 
 
 def edu_view(g, dev: str, text: str | None, lang: str | None = None):
@@ -244,9 +270,11 @@ def edu_view(g, dev: str, text: str | None, lang: str | None = None):
     screen = "edu_done" if e["status"] == "done" else "edu"
     opts = [{"letter": EDU_LETTERS[i], "text": o, "eliminated": (i + 1) in e["eliminated"]}
             for i, o in enumerate(e["options"])]
-    f: dict[str, Any] = dict(word=e["word"], options=opts, q_no=min(e["q"] + 1, EDU_QUESTIONS),
-                             q_total=EDU_QUESTIONS, score=e["score"], dragon_xp=e["dragon_xp"],
-                             bonus=e["bonus"], answered=e["answered"])
+    hidden = e["qtype"] == "listen" and not e["answered"]
+    f: dict[str, Any] = dict(word=None if hidden else e["word"], listen=hidden, options=opts,
+                             q_no=min(e["q"] + 1, len(e["queue"])), q_total=len(e["queue"]),
+                             score=e["score"], dragon_xp=e["dragon_xp"], bonus=e["bonus"],
+                             answered=e["answered"], hard=ml.is_hard(g.state["learner"], e["card"]))
     if e["answered"]:
         f["correct_slot"] = e["answer_slot"]
     return _out(g, dev, screen, text, lang, **f)
@@ -260,11 +288,27 @@ def _edu_eliminate(g, e: dict) -> bool:
     return True
 
 
+def _edu_record(g, e: dict, solved: bool) -> int:
+    """Zapisuje powtórkę (tylko jeśli była próba odpowiedzi). Zwraca ocenę."""
+    ms = max(0, g.now - e["start_ts"])
+    attempts = e["wrong"] + (1 if solved else 0)
+    grade = ml.grade_for(e["wrong"], e["hinted"], ms, solved)
+    ml.record_review(g.state["learner"], e["card"], g.now, grade, attempts, e["hints"], ms, solved)
+    e["recorded"] = True
+    return grade
+
+
+def _hard_hint(g, e: dict) -> str:
+    if ml.is_hard(g.state["learner"], e["card"]):
+        return f" Zaczyna się na literę {e['options'][e['answer_slot'] - 1][0].upper()}."
+    return ""
+
+
 def edu_tap(g, dev: str, slot: int):
     e = g.state["edu"]
     if e["status"] != "playing":
         edu_new(g)
-        return edu_view(g, dev, "Nowa runda. " + _edu_prompt(g.state["edu"]))
+        return _say_question(g, dev, g.state["edu"], "Nowa runda. ")
     if slot <= 4:
         if e["answered"]:
             return edu_view(g, dev, "Już odpowiedziałeś. Dotknij Klucz, żeby iść dalej.")
@@ -278,38 +322,48 @@ def edu_tap(g, dev: str, slot: int):
             e["score"] += pts
             e["answered"] = True
             g.state["round"] += 1
+            grade = _edu_record(g, e, True)
             g.state["score_history"].append({"action": "edu_correct", "word": e["word"], "points": pts})
-            return edu_view(g, dev, f"Dobrze! Plus {pts}.")
+            text = f"Dobrze! Plus {pts}."
+            if grade < 4 and e["reinserts"] < EDU_MAX_REINSERTS:
+                e["queue"].append(e["card"])     # trudne słówko dostaje kolejną okazję
+                e["reinserts"] += 1
+                text += " Wrócimy do tego słówka."
+            return edu_view(g, dev, text)
         e["wrong"] += 1
         g.state["score_history"].append({"action": "edu_wrong", "word": e["word"]})
         extra = ""
         if e["wrong"] == 2 and _edu_eliminate(g, e):
-            extra = " Jedna odpowiedź odpada."
+            extra = " Jedna odpowiedź odpada." + _hard_hint(g, e)
         return edu_view(g, dev, "Spróbuj jeszcze raz." + extra)
     if slot == 5:   # Podpowiedź
         if e["answered"]:
             return edu_view(g, dev, "Już odpowiedziałeś.")
         e["hinted"] = True
+        e["hints"] += 1
         ok = _edu_eliminate(g, e)
-        return edu_view(g, dev, "Jedna odpowiedź odpada." if ok else "Zostały dwie odpowiedzi, wybierz.")
+        text = ("Jedna odpowiedź odpada." if ok else "Zostały dwie odpowiedzi, wybierz.") + _hard_hint(g, e)
+        return edu_view(g, dev, text)
     if slot == 6:   # Bonus
         e["bonus"] = True
         return edu_view(g, dev, "Następna poprawna odpowiedź da podwójnie.")
     if slot == 7:   # Powtórka
-        return edu_view(g, dev, _edu_prompt(e))
+        return _say_question(g, dev, e)
     if slot == 8:   # Odsłuch
         return edu_view(g, dev, e["word"], lang="en-US")
     if slot == 9:   # Nagroda
         return edu_view(g, dev, f"Masz {e['score']} punktów. Smok zdobył {e['dragon_xp']}.")
     if slot == 10:  # Kolejny etap
+        if not e["answered"] and not e["recorded"] and e["wrong"] > 0:
+            _edu_record(g, e, False)             # była próba, więc to prawdziwa (nieudana) powtórka
         e["q"] += 1
-        if e["q"] >= EDU_QUESTIONS:
+        if e["q"] >= len(e["queue"]):
             e["status"] = "done"
-            e["q"] = EDU_QUESTIONS - 1
+            e["q"] = len(e["queue"]) - 1
             g.state["world_flags"]["edu_complete"] = True
             return edu_view(g, dev, f"Koniec rundy. Zdobyłeś {e['score']} punktów.")
         _edu_question(g)
-        return edu_view(g, dev, _edu_prompt(e))
+        return _say_question(g, dev, e)
     if slot == 11:  # Nauka smoka
         if not e["answered"]:
             return edu_view(g, dev, "Najpierw odpowiedz na pytanie.")
@@ -317,6 +371,5 @@ def edu_tap(g, dev: str, slot: int):
             return edu_view(g, dev, "Smok już to umie.")
         e["taught"] = True
         e["dragon_xp"] += 1
-        pl = e["options"][e["answer_slot"] - 1]
-        return edu_view(g, dev, f"Uczysz smoka: {e['word']} to {pl}.")
+        return edu_view(g, dev, f"Uczysz smoka: {e['word']} to {e['options'][e['answer_slot'] - 1]}.")
     return edu_view(g, dev, EDU_HELP)    # 12: Instrukcja

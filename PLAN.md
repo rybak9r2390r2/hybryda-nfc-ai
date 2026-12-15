@@ -6,8 +6,8 @@ Zasada: 100% Simulation-First. Brak zakupów i sprzętu, dopóki symulator nie d
 
 | Etap | Zakres | Status |
 |------|--------|--------|
-| 1A | Symulator w przeglądarce, 4 karty, JSON, TTS, tryb „Skaner i Ładowanie” | W TRAKCIE (rdzeń + symulator gotowe) |
-| 1B | Mini-gry, Bot-Tester, symulowane czujniki | Następny |
+| 1A | Symulator w przeglądarce, 4 karty, JSON, TTS, tryb „Skaner i Ładowanie” | GOTOWE (zweryfikowane w przeglądarce) |
+| 1B | Mini-gry, Bot-Tester, symulowane czujniki | W TRAKCIE: „Nie obudź smoka!” i Bot-Tester gotowe; czujniki do zrobienia |
 | 2A | 12 kart i pełne tryby | Plan |
 | 2B | Narrator AI i Pilot MG | Plan |
 | 2C | MikroNauka | Plan |
@@ -33,6 +33,10 @@ Poza zakresem 1A: sloty 5–12, AI, Pilot MG, MikroNauka, czujniki.
 - Mini-gry na tym samym rdzeniu (np. „Nie obudź smoka!”, sekwencje żywiołów).
 - Bot-Tester: skrypt generujący losowe, ale seedowane sesje i sprawdzający niezmienniki.
 - Symulowane czujniki (kolor, ruch, światło, cisza) jako zdarzenia w symulatorze.
+
+## Etap 1B: stan
+- Gotowe: tryb `dragon` („Nie obudź smoka!”, deterministyczny z seedem), przełącznik trybów `set_mode`, `tools/bot_tester.py` (`python3 -m tools.bot_tester`).
+- Zostaje: symulowane czujniki (kolor, ruch, światło, cisza) jako zdarzenia w symulatorze, mini-gra sekwencji żywiołów.
 
 ## Decyzje otwarte (przed sprzętem)
 Serwer w terenie (Termux/PWA), wariant ESP32 CYD i piny, makieta obudowy, biblioteka ikon bitmapowych, wyciszanie głośnika podczas testu ciszy, zakłócenia Halla od planszy.

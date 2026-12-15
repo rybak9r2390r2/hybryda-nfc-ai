@@ -8,7 +8,7 @@ from __future__ import annotations
 import random
 from typing import Any
 
-RULES_VERSION = "1A.0"
+RULES_VERSION = "1B.0"
 
 # Sloty 1-4 (Etap 1A). Pozostałe sloty dojdą w Etapie 2A.
 CARDS = {
@@ -19,6 +19,13 @@ CARDS = {
 }
 
 MODE = "scan_and_charge"
+MODE_DRAGON = "dragon"
+MODES = (MODE, MODE_DRAGON)
+
+# "Nie obudź smoka!": smok śni o wybranym żywiole, trzeba podać właściwą kartę.
+# Zły slot albo przytrzymanie (hałas) zwiększa hałas. Pełny hałas budzi smoka.
+DRAGON_GOAL = 5
+DRAGON_MAX_NOISE = 3
 CHARGE_MAX = 100
 CHARGE_PER_100MS = 5
 MIN_HOLD_MS = 300  # krócej niż to = nie jest przytrzymaniem
@@ -81,6 +88,8 @@ class Game:
             return [self._err(dev, "unknown_device")]
         if kind == "reset":
             return self._reset(dev)
+        if kind == "set_mode":
+            return self._set_mode(dev, msg.get("mode"))
         if kind in ("card_tap", "card_hold_start", "card_hold_end"):
             slot = msg.get("slot")
             if slot not in CARDS:
@@ -97,15 +106,74 @@ class Game:
         return [self._render(dev, "idle"), self._narrate(dev, "Przyłóż kartę do czytnika.")]
 
     def _reset(self, dev: str) -> list[dict[str, Any]]:
-        sid = self.state["session_id"]
-        self.state = self._fresh_state(sid)
+        mode = self.state["mode"]
+        self.state = self._fresh_state(self.state["session_id"])
         self.holding = {d: None for d in self.devices}
         self.scene_id += 1  # unieważnia kolejkę narratora
+        if mode == MODE_DRAGON:
+            self.state["mode"] = MODE_DRAGON
+            self._dragon_new()
+            return self._dragon_view(dev, "Zaczynamy od nowa.")
         return [self._render(dev, "idle"), self._narrate(dev, "Zaczynamy od nowa.")]
+
+    def _set_mode(self, dev: str, mode: Any) -> list[dict[str, Any]]:
+        if mode not in MODES:
+            return [self._err(dev, "unknown_mode")]
+        self.state = self._fresh_state(self.state["session_id"])
+        self.state["mode"] = mode
+        self.holding = {d: None for d in self.devices}
+        self.scene_id += 1
+        if mode == MODE_DRAGON:
+            self._dragon_new()
+            return self._dragon_view(dev, "Smok śpi. Nie obudź go!")
+        return [self._render(dev, "idle"), self._narrate(dev, "Przyłóż kartę do czytnika.")]
+
+    # -------------------------------------------------------- Nie obudź smoka
+    def _dragon_new(self) -> None:
+        self.state["dragon"] = {
+            "progress": 0, "noise": 0, "status": "playing",
+            "goal_slot": self.rng.choice(sorted(CARDS)),
+        }
+
+    def _dragon_view(self, dev: str, text: str, screen: str = "dragon") -> list[dict[str, Any]]:
+        d = self.state["dragon"]
+        out = self._render(dev, screen, slot=d["goal_slot"])
+        out.update(progress=d["progress"], goal=DRAGON_GOAL, noise=d["noise"], max_noise=DRAGON_MAX_NOISE)
+        return [out, self._narrate(dev, text)]
+
+    def _dragon_tap(self, dev: str, slot: int) -> list[dict[str, Any]]:
+        d = self.state["dragon"]
+        self.scene_id += 1
+        if d["status"] != "playing":
+            self._dragon_new()
+            return self._dragon_view(dev, "Nowa gra. Smok znów śpi.")
+        self.state["round"] += 1
+        if slot != d["goal_slot"]:
+            return self._dragon_noise(dev, "To nie to, czego chce smok!")
+        d["progress"] += 1
+        self.state["score_history"].append({"action": "dragon_ok", "slot": slot})
+        if d["progress"] >= DRAGON_GOAL:
+            d["status"] = "won"
+            return self._dragon_view(dev, "Smok uśmiecha się przez sen. Wygrałeś!", "dragon_win")
+        d["goal_slot"] = self.rng.choice(sorted(CARDS))
+        return self._dragon_view(dev, f"Cicho. Smok śni o: {CARDS[d['goal_slot']]['name']}.")
+
+    def _dragon_noise(self, dev: str, text: str) -> list[dict[str, Any]]:
+        d = self.state["dragon"]
+        if d["status"] != "playing":
+            return []
+        d["noise"] += 1
+        self.state["score_history"].append({"action": "dragon_noise"})
+        if d["noise"] >= DRAGON_MAX_NOISE:
+            d["status"] = "lost"
+            return self._dragon_view(dev, "Smok się obudził! Koniec gry.", "dragon_lost")
+        return self._dragon_view(dev, text)
 
     def _tap(self, dev: str, slot: int) -> list[dict[str, Any]]:
         if self.holding.get(dev) is not None:
             return []  # trwa hold: tap nie generuje drugiej akcji
+        if self.state["mode"] == MODE_DRAGON:
+            return self._dragon_tap(dev, slot)
         self.scene_id += 1
         self.state["round"] += 1
         c = CARDS[slot]
@@ -121,6 +189,8 @@ class Game:
             return []
         self.holding[dev] = slot
         self.scene_id += 1
+        if self.state["mode"] == MODE_DRAGON:
+            return []  # w grze smoka przytrzymanie liczy się dopiero po puszczeniu
         return [self._render(dev, "charging", slot=slot, charge=self.state["charge"][str(slot)])]
 
     def _hold_end(self, dev: str, slot: int, duration_ms: int) -> list[dict[str, Any]]:
@@ -128,6 +198,8 @@ class Game:
             return []
         self.holding[dev] = None
         self.scene_id += 1
+        if self.state["mode"] == MODE_DRAGON:
+            return self._dragon_noise(dev, "Za głośno!")
         if duration_ms < MIN_HOLD_MS:
             return [self._render(dev, "idle")]
         key = str(slot)

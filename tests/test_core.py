@@ -62,3 +62,41 @@ def test_replay_reproduces_state():
     g.handle({"type": "card_tap", "device": "sim_web", "slot": 4}, 3)
     r = Game.replay(g.log, seed=7)
     assert r.state == g.state
+
+
+def _dragon(seed=3):
+    g = Game(seed=seed)
+    hello(g)
+    g.handle({"type": "set_mode", "device": "sim_web", "mode": "dragon"}, 1)
+    return g
+
+
+def test_dragon_win_with_correct_cards():
+    g = _dragon()
+    for i in range(5):
+        goal = g.state["dragon"]["goal_slot"]
+        out = g.handle({"type": "card_tap", "device": "sim_web", "slot": goal}, 10 + i)
+    assert out[0]["screen"] == "dragon_win"
+    assert g.state["dragon"]["status"] == "won"
+
+
+def test_dragon_lose_after_three_noises():
+    g = _dragon()
+    for i in range(3):
+        goal = g.state["dragon"]["goal_slot"]
+        wrong = 1 if goal != 1 else 2
+        out = g.handle({"type": "card_tap", "device": "sim_web", "slot": wrong}, 10 + i)
+    assert out[0]["screen"] == "dragon_lost"
+
+
+def test_dragon_hold_counts_as_noise():
+    g = _dragon()
+    slot = g.state["dragon"]["goal_slot"]
+    assert g.handle({"type": "card_hold_start", "device": "sim_web", "slot": slot}, 1) == []
+    g.handle({"type": "card_hold_end", "device": "sim_web", "slot": slot, "duration_ms": 800}, 2)
+    assert g.state["dragon"]["noise"] == 1
+
+
+def test_dragon_same_seed_same_goals():
+    a, b = _dragon(5), _dragon(5)
+    assert a.state["dragon"]["goal_slot"] == b.state["dragon"]["goal_slot"]

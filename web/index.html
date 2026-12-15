@@ -22,7 +22,9 @@
 <canvas id="screen" width="320" height="240"></canvas>
 <div id="cards"></div>
 <div>
-  Krótkie kliknięcie = skan. Przytrzymanie = ładowanie.<br>
+  Skaner: klik = skan, przytrzymanie = ładowanie. Smok: klik właściwej karty = cicho, zła karta lub przytrzymanie = hałas.<br>
+  <button id="m1">Skaner i Ładowanie</button>
+  <button id="m2">Nie obudź smoka!</button>
   <button id="reset">Reset</button>
   <label><input type="checkbox" id="mute"> Wycisz narratora</label>
 </div>
@@ -55,6 +57,7 @@ function draw(m){
   g.fillStyle="#000"; g.fillRect(0,0,320,240);
   g.textAlign="center"; g.fillStyle="#fff"; g.font="16px sans-serif";
   if(m.screen==="idle"){ g.fillText("Przyłóż kartę",160,125); return; }
+  if(m.screen.startsWith("dragon")){ drawDragon(m); return; }
   const c = m.card;
   icon(c.symbol,160,90,40,c.color);
   g.fillStyle="#fff"; g.font="bold 20px sans-serif"; g.fillText(c.name,160,160);
@@ -63,6 +66,22 @@ function draw(m){
   g.fillStyle="#fff"; g.font="12px sans-serif";
   const label = {scan:"SKAN",charging:"ŁADOWANIE…",charged:"NAŁADOWANO",full:"PEŁNA MOC!"}[m.screen]||"";
   g.fillText(label+" "+(m.charge||0)+"%",160,228);
+}
+
+function drawDragon(m){
+  const c = m.card, over = m.screen!=="dragon";
+  g.textAlign="center";
+  g.fillStyle = m.screen==="dragon_lost" ? "#b71c1c" : "#2e7d32";
+  g.beginPath(); g.ellipse(160,70,48,30,0,0,7); g.fill();          // głowa smoka
+  g.fillStyle="#000";                                              // oczy
+  if(m.screen==="dragon_lost"){ g.fillRect(138,58,12,12); g.fillRect(170,58,12,12); }
+  else { g.fillRect(138,66,14,3); g.fillRect(168,66,14,3); }       // zamknięte
+  g.fillStyle="#fff"; g.font="bold 16px sans-serif";
+  if(m.screen==="dragon_win") g.fillText("WYGRANA! Dotknij kartę",160,140);
+  else if(m.screen==="dragon_lost") g.fillText("SMOK SIĘ OBUDZIŁ",160,140);
+  else { g.fillText("Smok śni o:",160,125); icon(c.symbol,160,165,22,c.color); }
+  g.font="12px sans-serif"; g.fillStyle="#fff";
+  g.fillText("Postęp "+m.progress+"/"+m.goal+"   Hałas "+m.noise+"/"+m.max_noise,160,228);
 }
 
 function speak(text, scene){
@@ -105,6 +124,8 @@ for(const [slot,c] of Object.entries(CARDS)){
   el.onpointerup = up; el.onpointerleave = up; el.onpointercancel = up;
   box.appendChild(el);
 }
+document.getElementById("m1").onclick = ()=>{ speechSynthesis.cancel(); post({type:"set_mode",mode:"scan_and_charge"}); };
+document.getElementById("m2").onclick = ()=>{ speechSynthesis.cancel(); post({type:"set_mode",mode:"dragon"}); };
 document.getElementById("reset").onclick = ()=>{ speechSynthesis.cancel(); post({type:"reset"}); };
 draw({screen:"idle"});
 connect();

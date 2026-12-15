@@ -9,7 +9,7 @@ Zasada: 100% Simulation-First. Brak zakupów i sprzętu, dopóki symulator nie d
 | 1A | Symulator w przeglądarce, 4 karty, JSON, TTS, tryb „Skaner i Ładowanie” | GOTOWE (zweryfikowane w przeglądarce) |
 | 1B | Mini-gry, Bot-Tester, symulowane czujniki | GOTOWE (do weryfikacji wyglądu w przeglądarce) |
 | 2A | 12 kart i pełne tryby | GOTOWE (do weryfikacji wyglądu w przeglądarce) |
-| 2B | Narrator AI i Pilot MG | Plan |
+| 2B | Narrator AI i Pilot MG | W TRAKCIE: Pilot MG gotowy (5 z 8 zakładek); Narrator AI czeka na wybór modelu |
 | 2C | MikroNauka | Plan |
 | 2D | Symulacja terenowa, test serwera mobilnego | Plan |
 | 3A–4C | Sprzęt, montaż, testy terenowe | Później |
@@ -48,6 +48,14 @@ Kolory kart 5–12 zatwierdzone w obecnej postaci. Moduł `server/modes_full.py`
 - **Quiz słówek** (`edu_quiz`): 5 pytań z talii roboczej (docelowo MikroNauka). Karty 1–4 to odpowiedzi A–D. Po 2 błędach jedna zła odpowiedź odpada. Tarcza podpowiada, Energia daje podwójne punkty, Księżyc powtarza, Słońce czyta słowo po angielsku, Kryształ pokazuje wynik, Klucz przechodzi dalej, Smok uczy się słowa, Zwój to instrukcja.
 - Zostaje: sprawdzenie wyglądu w prawdziwej przeglądarce, strojenie balansu RPG po pierwszych grach.
 
+## Etap 2B: stan
+- **Pilot MG** (`/gm`, urządzenie `gm_pilot`, rola `gm` w `device_hello`): 10 szybkich interwencji (nagroda, wskazówka, smok, pogoda, przejście, kroki, instrukcja, energia, pauza, cofnięcie), zmiana trybu, edycja HP/many/HP potwora w walce RPG, tempo narratora. Każda interwencja trafia do `state["gm"]["history"]` i do logu, więc powtórka jest identyczna.
+- **Cofanie** odtwarza log bez ostatniej akcji, która zmieniła stan (szum czujników i same podpowiedzi nie liczą się). Opiera się na determinizmie rdzenia.
+- **Pauza** blokuje karty i czujniki z konsol, ale nie zmianę trybu ani reset.
+- Zakładki Świat, Wydarzenia, Edukacja są wyłączone do czasu etapów 5, 7 i 2C.
+- Uwaga: rola `gm` nie jest uwierzytelniona (każde urządzenie może się tak przedstawić). Wystarczy w sieci domowej, do zmiany przed użyciem w terenie.
+- Zostaje: Narrator AI (wymaga wyboru modelu/usługi), kolejka i przerywanie wypowiedzi po stronie serwera.
+
 ## Decyzje otwarte (przed sprzętem)
 Serwer w terenie (Termux/PWA), wariant ESP32 CYD i piny, makieta obudowy, biblioteka ikon bitmapowych, wyciszanie głośnika podczas testu ciszy, zakłócenia Halla od planszy.
 
@@ -56,6 +64,6 @@ Etap 1A używa HTTP + SSE (biblioteka standardowa, brak dostępu do pip w środo
 
 ## Uruchomienie
 ```
-python3 -m server.app          # http://localhost:8000
+python3 -m server.app          # symulator: http://localhost:8000, Pilot MG: http://localhost:8000/gm
 python3 -m pytest -q
 ```

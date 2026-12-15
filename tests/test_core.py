@@ -432,3 +432,128 @@ def test_full_modes_replay_deterministic():
 def test_full_modes_render_includes_12_cards():
     g = _mode("rpg_battle")
     assert len(tap(g, 12)[0]["catalog_cards"]) == 12
+
+
+# ---- Pilot MG
+def _gm_game(mode=None, seed=1):
+    g = Game(seed=seed)
+    hello(g)
+    g.handle({"type": "device_hello", "device": "gm_pilot", "role": "gm"}, 0)
+    if mode:
+        g.handle({"type": "set_mode", "device": "sim_web", "mode": mode}, 1)
+    return g
+
+
+def gm(g, action, ts=50, **kw):
+    return g.handle({"type": "gm_action", "device": "gm_pilot", "action": action, **kw}, ts)
+
+
+def test_gm_actions_require_gm_role():
+    g = _gm_game()
+    out = g.handle({"type": "gm_action", "device": "sim_web", "action": "reward"}, 5)
+    assert out[0]["code"] == "not_gm"
+    assert gm(g, "nonsense")[0]["code"] == "unknown_action"
+
+
+def test_gm_intervention_goes_to_console_and_history():
+    g = _gm_game()
+    out = gm(g, "hint")
+    narr = [m for m in out if m["type"] == "narrate"]
+    assert narr and narr[0]["to"] == "sim_web"
+    state_msg = [m for m in out if m["type"] == "gm_state"][0]
+    assert state_msg["to"] == "gm_pilot" and state_msg["history"][-1]["action"] == "hint"
+
+
+def test_gm_hint_matches_mode():
+    g = _gm_game("dragon")
+    goal = CARDS_NAME[g.state["dragon"]["goal_slot"]]
+    out = gm(g, "hint")
+    assert goal in [m for m in out if m["type"] == "narrate"][0]["text"]
+
+
+CARDS_NAME = {1: "Ogień", 2: "Woda", 3: "Natura", 4: "Wiatr"}
+
+
+def test_gm_pause_blocks_cards_and_resumes():
+    g = _gm_game("dragon")
+    out = gm(g, "pause")
+    assert [m for m in out if m["type"] == "render"][0]["screen"] == "paused"
+    assert tap(g, 1) == [] and g.state["round"] == 0
+    gm(g, "pause")
+    assert tap(g, g.state["dragon"]["goal_slot"])[0]["type"] == "render"
+
+
+def test_gm_restore_energy_and_set_stat_rpg():
+    g = _gm_game("rpg_battle")
+    g.state["rpg"]["hero_hp"], g.state["rpg"]["mana"] = 2, 0
+    gm(g, "restore_energy")
+    assert g.state["rpg"]["hero_hp"] == 10 and g.state["rpg"]["mana"] == 5
+    gm(g, "set_stat", stat="monster_hp", value=3)
+    assert g.state["rpg"]["monster_hp"] == 3
+    assert gm(g, "set_stat", stat="hero_hp", value=99)[0]["code"] == "bad_stat"
+    assert gm(g, "set_stat", stat="hero_hp", value=2.5)[0]["code"] == "bad_stat"
+
+
+def test_gm_set_mode_reaches_console():
+    g = _gm_game()
+    out = g.handle({"type": "set_mode", "device": "gm_pilot", "mode": "dragon"}, 5)
+    assert any(m["type"] == "render" and m["to"] == "sim_web" for m in out)
+    assert g.state["mode"] == "dragon"
+
+
+def test_gm_rate_applies_to_narration():
+    g = _gm_game()
+    gm(g, "set_rate", rate=0.7)
+    out = gm(g, "read_instructions")
+    assert [m for m in out if m["type"] == "narrate"][0]["rate"] == 0.7
+    assert gm(g, "set_rate", rate=3)[0]["code"] == "bad_rate"
+
+
+def test_gm_settings_survive_mode_change():
+    g = _gm_game()
+    gm(g, "change_weather", weather="storm")
+    g.handle({"type": "set_mode", "device": "sim_web", "mode": "altar"}, 60)
+    assert g.state["gm"]["weather"] == "storm" and g.state["gm"]["history"]
+
+
+def test_undo_reverts_last_card():
+    g = _gm_game("dragon")
+    goal = g.state["dragon"]["goal_slot"]
+    tap(g, goal)
+    assert g.state["dragon"]["progress"] == 1
+    out = gm(g, "undo")
+    assert g.state["dragon"]["progress"] == 0 and g.state["dragon"]["goal_slot"] == goal
+    assert g.state["gm"]["history"][-1]["action"] == "undo"
+    assert [m for m in out if m["type"] == "render"][0]["to"] == "sim_web"
+
+
+def test_undo_twice_and_nothing_left():
+    g = _gm_game("dragon")
+    start = g.state["dragon"]["goal_slot"]
+    tap(g, start)
+    tap(g, g.state["dragon"]["goal_slot"])
+    gm(g, "undo")
+    gm(g, "undo")
+    assert g.state["dragon"]["progress"] == 0
+    gm(g, "undo")   # cofnij zmianę trybu
+    assert g.state["mode"] == "scan_and_charge"
+    assert gm(g, "undo")[0]["code"] == "nothing_to_undo"
+
+
+def test_undo_ignores_sensor_noise_and_hints():
+    g = _gm_game("forest_quest")
+    g.handle({"type": "sensor", "device": "sim_web", "sensor": "light", "value": 50}, 5)
+    gm(g, "hint")
+    gm(g, "undo")       # cofa set_mode, nie odczyt czujnika ani podpowiedź
+    assert g.state["mode"] == "scan_and_charge"
+
+
+def test_replay_with_undo_and_gm_is_deterministic():
+    g = _gm_game("rpg_battle", seed=5)
+    tap(g, 1); tap(g, 9)
+    gm(g, "restore_energy")
+    gm(g, "undo")
+    tap(g, 2)
+    gm(g, "pause"); gm(g, "pause")
+    r = Game.replay(g.log, seed=5)
+    assert r.state == g.state

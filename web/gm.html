@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pilot MG</title>
+<style>
+  *{box-sizing:border-box}
+  body{font-family:sans-serif;background:#12121f;color:#eee;margin:0;padding:0 0 40px}
+  header{padding:10px 14px;background:#1f1f3a;display:flex;justify-content:space-between;align-items:center;font-size:14px}
+  #tabs{display:flex;flex-wrap:wrap;gap:4px;padding:8px}
+  #tabs button{flex:1 0 22%;padding:10px 4px;border:0;border-radius:6px;background:#2a2a4a;color:#eee;font-size:13px}
+  #tabs button.on{background:#5c6bc0}
+  #tabs button:disabled{opacity:.35}
+  section{display:none;padding:10px 14px}
+  section.on{display:block}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .grid button,.btn{padding:16px 6px;font-size:15px;border:0;border-radius:10px;background:#37474f;color:#fff}
+  .grid button:active,.btn:active{background:#5c6bc0}
+  .warn{background:#8d3a3a!important}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  td{padding:6px 4px;border-bottom:1px solid #2a2a4a}
+  select,input[type=range]{width:100%;margin:6px 0}
+  .tag{display:inline-block;padding:2px 8px;border-radius:10px;background:#2a2a4a;margin:2px;font-size:12px}
+  #conn{font-size:12px;opacity:.7}
+  h3{margin:14px 0 6px;font-size:14px;color:#9fa8da}
+</style>
+</head>
+<body>
+<header><b>Pilot Mistrza Gry</b><span id="conn">łączenie…</span></header>
+<div id="tabs"></div>
+
+<section id="t_pulpit">
+  <div id="status"></div>
+  <h3>Tryb gry</h3>
+  <select id="mode"></select>
+  <h3>Szybkie interwencje</h3>
+  <div class="grid" id="quick"></div>
+</section>
+
+<section id="t_gracze">
+  <h3>Stan graczy</h3>
+  <table id="summary"></table>
+  <div id="rpgctl"></div>
+  <h3>Ekwipunek i flagi</h3>
+  <div id="inv"></div>
+</section>
+
+<section id="t_narrator">
+  <h3>Tempo mowy: <span id="ratev">1.0</span></h3>
+  <input type="range" id="rate" min="0.5" max="1.5" step="0.1" value="1">
+  <p style="font-size:13px;opacity:.7">Dotyczy kolejnych wypowiedzi narratora.</p>
+</section>
+
+<section id="t_urzadzenia">
+  <h3>Połączone urządzenia</h3>
+  <table id="devs"></table>
+</section>
+
+<section id="t_kampania">
+  <button class="btn warn" id="undo" style="width:100%">↩️ Cofnij ostatnią akcję</button>
+  <h3>Historia interwencji</h3>
+  <table id="hist"></table>
+</section>
+
+<section id="t_swiat"><p>Mapa, figurki i pomieszczenia będą dostępne razem z Magiczną Planszą (etap 5).</p></section>
+<section id="t_wydarzenia"><p>Przygotowane niespodzianki pojawią się razem z edytorem scenariuszy JSON (etap 7).</p></section>
+<section id="t_edukacja"><p>Talie, powtórki i trudność pojawią się razem z MikroNauką (etap 2C).</p></section>
+
+<script>
+const DEVICE="gm_pilot";
+const TABS=[["pulpit","Pulpit"],["gracze","Gracze"],["swiat","Świat",1],["narrator","Narrator"],
+            ["wydarzenia","Wydarzenia",1],["edukacja","Edukacja",1],["urzadzenia","Urządzenia"],["kampania","Kampania"]];
+const QUICK=[["reward","🎁 Przyznaj nagrodę"],["hint","💡 Podrzuć wskazówkę"],["summon_dragon","🐉 Przywołaj smoka"],
+  ["change_weather","🌧️ Zmień pogodę"],["open_passage","🚪 Otwórz przejście"],["mystery_steps","👣 Tajemnicze kroki"],
+  ["read_instructions","📖 Przeczytaj instrukcję"],["restore_energy","❤️ Przywróć energię"],
+  ["pause","⏸️ Pauza / wznów"],["undo","↩️ Cofnij ostatnią akcję"]];
+const MODE_NAMES={scan_and_charge:"Skaner i Ładowanie",dragon:"Nie obudź smoka!",forest_quest:"Strażnicy lasu",
+  altar:"Ołtarz żywiołów",catalog:"Katalog 12 kart",rpg_battle:"Walka RPG",escape:"Escape room",edu_quiz:"Quiz słówek"};
+const WEATHER={sunny:"słonecznie",rain:"deszcz",storm:"burza",fog:"mgła"};
+const ACTION_NAMES=Object.fromEntries(QUICK.map(([a,l])=>[a,l.replace(/^\S+\s/,"")]));
+Object.assign(ACTION_NAMES,{set_stat:"Zmiana statystyk",set_rate:"Tempo narratora"});
+
+const $=id=>document.getElementById(id);
+function post(msg){ return fetch("/api/msg",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({device:DEVICE,...msg})}); }
+const act=(action,extra={})=>post({type:"gm_action",action,...extra});
+
+// zakładki
+TABS.forEach(([id,label,off],i)=>{
+  const b=document.createElement("button"); b.textContent=label; b.disabled=!!off;
+  b.onclick=()=>show(id); b.dataset.id=id; $("tabs").appendChild(b);
+});
+function show(id){ document.querySelectorAll("section").forEach(s=>s.classList.toggle("on",s.id==="t_"+id));
+  document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("on",b.dataset.id===id)); }
+show("pulpit");
+
+QUICK.forEach(([a,l])=>{ const b=document.createElement("button"); b.textContent=l; b.onclick=()=>act(a);
+  if(a==="undo") b.classList.add("warn"); $("quick").appendChild(b); });
+$("undo").onclick=()=>act("undo");
+$("mode").onchange=e=>post({type:"set_mode",mode:e.target.value});
+$("rate").oninput=e=>{ $("ratev").textContent=(+e.target.value).toFixed(1); };
+$("rate").onchange=e=>act("set_rate",{rate:+e.target.value});
+
+function time(ts){ return new Date(ts).toLocaleTimeString("pl-PL"); }
+function row(cells){ return "<tr>"+cells.map(c=>"<td>"+c+"</td>").join("")+"</tr>"; }
+
+function render(m){
+  if($("mode").options.length===0) m.modes.forEach(x=>{ const o=document.createElement("option"); o.value=x; o.textContent=MODE_NAMES[x]||x; $("mode").appendChild(o); });
+  $("mode").value=m.mode;
+  $("status").innerHTML=`<span class="tag">${MODE_NAMES[m.mode]}</span><span class="tag">runda ${m.round}</span>`+
+    `<span class="tag">pogoda: ${WEATHER[m.weather]}</span><span class="tag">nagrody MG: ${m.rewards}</span>`+
+    (m.paused?'<span class="tag" style="background:#8d3a3a">PAUZA</span>':"");
+  $("summary").innerHTML=m.summary.map(r=>row(r)).join("");
+  $("rpgctl").innerHTML="";
+  if(m.rpg && m.rpg.status==="playing"){
+    const box=$("rpgctl"); box.innerHTML="<h3>Szybka edycja</h3>";
+    [["hero_hp","HP bohatera",1,10],["mana","Mana",0,5],["monster_hp","HP potwora",1,10]].forEach(([k,l,lo,hi])=>{
+      const d=document.createElement("div"); d.style.margin="6px 0"; d.append(l+": ");
+      [-1,1].forEach(delta=>{ const b=document.createElement("button"); b.className="btn"; b.style.cssText="padding:8px 16px;margin:0 4px";
+        b.textContent=delta<0?"−":"+"; b.onclick=()=>act("set_stat",{stat:k,value:Math.min(hi,Math.max(lo,m.rpg[k]+delta))}); d.append(b); });
+      d.append(" "+m.rpg[k]); box.appendChild(d); });
+  }
+  $("inv").innerHTML=m.inventory.map(i=>`<span class="tag">${i}</span>`).join("")+
+    Object.entries(m.world_flags).map(([k,v])=>`<span class="tag">${k}: ${v}</span>`).join("")||"brak";
+  $("devs").innerHTML=m.devices.map(d=>row([d.id,d.role==="gm"?"Pilot MG":"konsola"])).join("");
+  $("hist").innerHTML=[...m.history].reverse().map(h=>row([time(h.ts),(ACTION_NAMES[h.action]||h.action)+(h.undid?": "+h.undid:""),MODE_NAMES[h.mode]||h.mode])).join("")||row(["brak interwencji"]);
+  $("undo").disabled=!m.can_undo;
+  document.querySelectorAll("#quick button").forEach(b=>{ if(b.textContent.includes("Cofnij")) b.disabled=!m.can_undo; });
+}
+
+const es=new EventSource("/api/stream?device="+DEVICE);
+es.onopen=()=>{ $("conn").textContent="połączono"; post({type:"device_hello",role:"gm"}); };
+es.onerror=()=>{ $("conn").textContent="rozłączono, ponawiam…"; };
+es.onmessage=e=>{ const m=JSON.parse(e.data); if(m.type==="gm_state") render(m); };
+</script>
+</body>
+</html>

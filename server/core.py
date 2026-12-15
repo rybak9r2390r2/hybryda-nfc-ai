@@ -5,10 +5,11 @@ do urządzeń. Każde wejście trafia do logu zdarzeń, z którego można odtwor
 """
 from __future__ import annotations
 
+import json
 import random
 from typing import Any
 
-RULES_VERSION = "2A.1"
+RULES_VERSION = "2B.0"
 
 # Sloty 1-4 (Etap 1A). Pozostałe sloty dojdą w Etapie 2A.
 CARDS = {
@@ -34,6 +35,25 @@ _FULL_START = {  # tryb -> (nazwa funkcji tworzącej stan, nazwa funkcji widoku,
     MODE_EDU: ("edu_new", "edu_view", None),
 }
 _FULL_TAP = {MODE_RPG: "rpg_tap", MODE_ESCAPE: "escape_tap", MODE_EDU: "edu_tap"}
+
+
+# Etap 2B: Pilot Mistrza Gry. Interwencje trafiają do state["gm"]["history"].
+GM_ACTIONS = ("reward", "hint", "summon_dragon", "change_weather", "open_passage", "mystery_steps",
+              "read_instructions", "restore_energy", "pause", "undo", "set_stat", "set_rate")
+WEATHER = ["sunny", "rain", "storm", "fog"]
+WEATHER_SAY = {"sunny": "Wychodzi słońce.", "rain": "Zaczyna padać deszcz.",
+               "storm": "Nadciąga burza.", "fog": "Opada gęsta mgła."}
+RPG_STATS = {"hero_hp": (1, 10), "mana": (0, 5), "monster_hp": (1, 10)}
+MODE_HELP = {
+    MODE: "Przyłóż kartę, by ją zeskanować. Przytrzymaj, by ją naładować.",
+    MODE_DRAGON: "Smok śpi. Dotknij karty, o której śni. Zła karta albo przytrzymanie robi hałas.",
+    MODE_FOREST: "Wykonuj zadania w terenie. Kolor, ruch, światło i cisza dają nagrody.",
+    MODE_ALTAR: "Zapamiętaj kolejność kart i powtórz ją.",
+    MODE_CATALOG: "Przyłóż dowolną kartę, a usłyszysz jej rolę.",
+    MODE_RPG: "Walcz z potworem kartami. Zwój podpowiada.",
+    MODE_ESCAPE: "Odkryj kolejność run, a potem otwórz bramę. Zwój podpowiada.",
+    MODE_EDU: "Odpowiadaj kartami A, B, C i D. Zwój czyta instrukcję.",
+}
 
 
 def _mf():
@@ -130,9 +150,15 @@ class Game:
         self.state: dict[str, Any] = self._fresh_state(session_id)
         self.log: list[dict[str, Any]] = []
         self.now = 0
+        self.changed: list[int] = []   # indeksy wpisów logu, które zmieniły stan (cele cofania)
+        self.undone: set[int] = set()
 
     def _fresh_state(self, session_id: str) -> dict[str, Any]:
+        prev = getattr(self, "state", None)
+        gm = prev["gm"] if prev and "gm" in prev else {
+            "paused": False, "weather": "sunny", "rate": 1.0, "rewards": 0, "history": []}
         return {
+            "gm": gm,
             "session_id": session_id,
             "mode": MODE,
             "round": 0,
@@ -153,7 +179,16 @@ class Game:
         """Przetwarza jeden komunikat. `ts` = znacznik czasu w ms (dostarcza wywołujący)."""
         self.log.append({"ts": ts, "msg": msg})
         self.now = ts
+        before = self._fingerprint()
         out = self._dispatch(msg, ts)
+        after = self._fingerprint()
+        kind = msg.get("type")
+        is_undo = kind == "gm_action" and msg.get("action") == "undo"
+        if after != before and kind != "device_hello" and not is_undo:
+            self.changed.append(len(self.log) - 1)
+        out = self._route_from_gm(msg, out)
+        if kind in ("device_hello", "gm_action") or after != before:
+            out += [self._gm_state(d) for d, v in self.devices.items() if v["role"] == "gm"]
         if self.state["mode"] in FULL_MODES:
             meta = {str(k): {"symbol": v["symbol"], "name": v["name"], "color": v["color"]}
                     for k, v in CARD_CATALOG.items()}
@@ -161,6 +196,33 @@ class Game:
                 if m.get("type") == "render":
                     m["catalog_cards"] = meta
         return out
+
+    def _fingerprint(self) -> str:
+        """Stan bez szumu (odczyty czujników, liczniki czasu, historia GM), do wykrywania zmian."""
+        s = {k: v for k, v in self.state.items() if k != "sensors"}
+        gm = dict(s["gm"])
+        gm.pop("history", None)
+        s["gm"] = gm
+        f = s.get("forest")
+        if f:
+            s["forest"] = {"task": f["task"], "status": f["status"], "armed": f["armed"]}
+        return json.dumps(s, sort_keys=True)
+
+    def _consoles(self) -> list[str]:
+        return [d for d, v in self.devices.items() if v["role"] != "gm"]
+
+    def _route_from_gm(self, msg: dict[str, Any], out: list[dict[str, Any]]) -> list[dict[str, Any]]:
+        """Odpowiedzi na polecenia Pilota MG (zmiana trybu, reset) trafiają do konsol, nie do telefonu."""
+        dev = msg.get("device")
+        if self.devices.get(dev, {}).get("role") != "gm":
+            return out
+        res = []
+        for m in out:
+            if m.get("to") == dev and m.get("type") in ("render", "narrate", "sound"):
+                res += [{**m, "to": c} for c in self._consoles()]
+            else:
+                res.append(m)
+        return res
 
     def snapshot(self) -> dict[str, Any]:
         return {"scene_id": self.scene_id, "state": self.state, "devices": sorted(self.devices)}
@@ -179,11 +241,17 @@ class Game:
         if kind == "device_hello":
             if not isinstance(dev, str) or not dev:
                 return []
-            self.devices[dev] = {"role": msg.get("role", "console"), "since": ts}
+            role = msg.get("role", "console")
+            self.devices[dev] = {"role": role if isinstance(role, str) else "console", "since": ts}
             self.holding[dev] = None
-            return self._welcome(dev)
+            return [] if role == "gm" else self._welcome(dev)
         if dev not in self.devices:
             return [self._err(dev, "unknown_device")]
+        if kind == "gm_action":
+            return self._gm_action(dev, msg)
+        if (self.state["gm"]["paused"] and self.devices[dev]["role"] != "gm"
+                and kind in ("sensor", "card_tap", "card_hold_start", "card_hold_end")):
+            return []  # pauza: konsole nie wpływają na grę
         if kind == "reset":
             return self._reset(dev)
         if kind == "set_mode":
@@ -266,6 +334,181 @@ class Game:
         if intro is None:  # quiz: wprowadzenie to samo pierwsze pytanie
             intro = mf._edu_prompt(self.state["edu"])
         return getattr(mf, view)(self, dev, f"{prefix} {intro}" if prefix else intro)
+
+    # ------------------------------------------------------------ Pilot MG
+    def _say_all(self, text: str, lang: str | None = None) -> list[dict[str, Any]]:
+        self.scene_id += 1
+        return [self._narrate(d, text, lang) for d in self._consoles()]
+
+    def _view_all(self, text: str) -> list[dict[str, Any]]:
+        out: list[dict[str, Any]] = []
+        for d in self._consoles():
+            self.scene_id += 1
+            out += self._current_view(d, text)
+        return out
+
+    def _current_view(self, d: str, text: str) -> list[dict[str, Any]]:
+        m = self.state["mode"]
+        if m == MODE_DRAGON:
+            return self._dragon_view(d, text)
+        if m == MODE_ALTAR:
+            return self._altar_view(d, text)
+        if m == MODE_FOREST:
+            return self._forest_view(d, text)
+        if m == MODE_CATALOG:
+            return self._catalog_view(d, text)
+        if m in _FULL_START:
+            return getattr(_mf(), _FULL_START[m][1])(self, d, text)
+        return [self._render(d, "idle"), self._narrate(d, text)]
+
+    def _gm_hint(self) -> str:
+        st, m = self.state, self.state["mode"]
+        if m == MODE_DRAGON and st["dragon"]["status"] == "playing":
+            return f"Smok śni o: {CARDS[st['dragon']['goal_slot']]['name']}."
+        if m == MODE_ALTAR and st["altar"]["status"] == "playing":
+            a = st["altar"]
+            return f"Następna karta: {CARDS[a['sequence'][len(a['input'])]]['name']}."
+        if m == MODE_ESCAPE and st["escape"]["status"] == "playing":
+            e = st["escape"]
+            return f"Wskazówka: {CARD_CATALOG[e['steps'][e['idx']]]['roles']['escape']}."
+        if m == MODE_RPG and st["rpg"]["status"] == "playing":
+            r = st["rpg"]
+            best = 2 if r["hero_hp"] <= 4 else 9 if r["mana"] == 0 else 1
+            return f"Spróbuj: {CARD_CATALOG[best]['name']}."
+        if m == MODE_EDU and st["edu"]["status"] == "playing":
+            e = st["edu"]
+            return f"Podpowiedź: to odpowiedź {_mf().EDU_LETTERS[e['answer_slot'] - 1]}."
+        if m == MODE_FOREST and st["forest"]["status"] == "playing":
+            return FOREST_TASKS[st["forest"]["task"]]["say"]
+        return "Spróbuj przyłożyć kartę."
+
+    def _gm_action(self, dev: str, msg: dict[str, Any]) -> list[dict[str, Any]]:
+        if self.devices[dev]["role"] != "gm":
+            return [self._err(dev, "not_gm")]
+        a = msg.get("action")
+        if a not in GM_ACTIONS:
+            return [self._err(dev, "unknown_action")]
+        if a == "undo":
+            return self._undo(dev)
+        gm, st = self.state["gm"], self.state
+        out: list[dict[str, Any]]
+        if a == "reward":
+            gm["rewards"] += 1
+            out = self._say_all("Mistrz Gry przyznaje nagrodę!")
+        elif a == "hint":
+            out = self._say_all(self._gm_hint())
+        elif a == "summon_dragon":
+            st["world_flags"]["dragon_called"] = True
+            if st["mode"] == MODE_RPG and not st["rpg"]["companion"]:
+                st["rpg"]["companion"] = True
+                out = self._view_all("Smok Iskierka przybywa i dołącza do walki!")
+            else:
+                out = self._say_all("Smok Iskierka przybywa!")
+        elif a == "change_weather":
+            w = msg.get("weather")
+            if w not in WEATHER:
+                w = WEATHER[(WEATHER.index(gm["weather"]) + 1) % len(WEATHER)]
+            gm["weather"] = st["world_flags"]["weather"] = w
+            out = self._say_all(WEATHER_SAY[w])
+        elif a == "open_passage":
+            st["world_flags"]["passage_open"] = True
+            out = self._say_all("Przejście się otwiera.")
+        elif a == "mystery_steps":
+            out = [{"to": d, "type": "sound", "sound": "footsteps", "scene_id": self.scene_id}
+                   for d in self._consoles()]
+            out += self._say_all("Słychać tajemnicze kroki.")
+        elif a == "read_instructions":
+            out = self._say_all(MODE_HELP[st["mode"]])
+        elif a == "restore_energy":
+            if st["mode"] == MODE_RPG and st["rpg"]["status"] == "playing":
+                st["rpg"]["hero_hp"], st["rpg"]["mana"] = 10, RPG_STATS["mana"][1]
+                out = self._view_all("Energia wraca do bohatera.")
+            elif st["mode"] == MODE_DRAGON and st["dragon"]["status"] == "playing":
+                st["dragon"]["noise"] = 0
+                out = self._view_all("Smok uspokaja się.")
+            else:
+                out = self._say_all("Energia wraca.")
+        elif a == "pause":
+            gm["paused"] = not gm["paused"]
+            if gm["paused"]:
+                self.scene_id += 1
+                out = [{"to": d, "type": "render", "screen": "paused", "scene_id": self.scene_id}
+                       for d in self._consoles()] + [self._narrate(d, "Pauza.") for d in self._consoles()]
+            else:
+                out = self._view_all("Wznawiamy grę.")
+        elif a == "set_stat":
+            stat, val = msg.get("stat"), msg.get("value")
+            if st["mode"] != MODE_RPG or st["rpg"]["status"] != "playing" or stat not in RPG_STATS:
+                return [self._err(dev, "bad_stat")]
+            lo, hi = RPG_STATS[stat]
+            if not _num(val, lo, hi) or int(val) != val:
+                return [self._err(dev, "bad_stat")]
+            st["rpg"][stat] = int(val)
+            out = self._view_all("Mistrz Gry zmienia statystyki.")
+        else:  # set_rate
+            rate = msg.get("rate")
+            if not _num(rate, 0.5, 1.5):
+                return [self._err(dev, "bad_rate")]
+            gm["rate"] = float(rate)
+            out = []
+        gm["history"].append({"ts": self.now, "action": a, "mode": st["mode"]})
+        del gm["history"][:-200]
+        return out
+
+    def _undo(self, dev: str) -> list[dict[str, Any]]:
+        """Cofa ostatnią akcję przez odtworzenie logu bez niej (rdzeń jest deterministyczny)."""
+        if not self.changed:
+            return [self._err(dev, "nothing_to_undo")]
+        idx = self.changed.pop()
+        self.undone.add(idx)
+        undone_msg = self.log[idx]["msg"]
+        old_history = self.state["gm"]["history"]
+        g = Game(seed=self.seed, session_id=self.state["session_id"])
+        for i, e in enumerate(self.log):
+            m = e["msg"]
+            if i in self.undone or (m.get("type") == "gm_action" and m.get("action") == "undo"):
+                continue
+            g.handle(m, e["ts"])
+        self.state, self.rng, self.holding = g.state, g.rng, g.holding
+        what = undone_msg.get("action") or undone_msg.get("mode") or undone_msg.get("slot") or ""
+        self.state["gm"]["history"] = old_history + [
+            {"ts": self.now, "action": "undo", "undid": f"{undone_msg.get('type')} {what}".strip(),
+             "mode": self.state["mode"]}]
+        return self._view_all("Cofnięto ostatnią akcję.")
+
+    def _gm_state(self, dev: str) -> dict[str, Any]:
+        st, m = self.state, self.state["mode"]
+        rows: list[list[str]] = []
+        if m == MODE_RPG:
+            r = st["rpg"]
+            rows = [["Bohater HP", f"{r['hero_hp']}/10"], ["Mana", f"{r['mana']}/5"],
+                    ["Potwór HP", f"{r['monster_hp']}/10"], ["Tura", str(r["turn"])]]
+        elif m == MODE_EDU:
+            e = st["edu"]
+            rows = [["Pytanie", f"{e['q'] + 1}/5"], ["Punkty", str(e["score"])], ["Smok", str(e["dragon_xp"])]]
+        elif m == MODE_ESCAPE:
+            e = st["escape"]
+            rows = [["Krok", f"{e['idx']}/{len(e['steps'])}"], ["Błędy run", str(e["mistakes"])],
+                    ["Wskazówki", str(e["hints"])]]
+        elif m == MODE_DRAGON:
+            d = st["dragon"]
+            rows = [["Postęp", f"{d['progress']}/{DRAGON_GOAL}"], ["Hałas", f"{d['noise']}/{DRAGON_MAX_NOISE}"]]
+        elif m == MODE_ALTAR:
+            a = st["altar"]
+            rows = [["Runda", f"{a['round']}/{ALTAR_ROUNDS}"], ["Błędy", str(a["mistakes"])]]
+        elif m == MODE_FOREST:
+            rows = [["Zadanie", f"{min(st['forest']['task'] + 1, len(FOREST_TASKS))}/{len(FOREST_TASKS)}"]]
+        elif m == MODE_CATALOG:
+            rows = [["Kontekst", CONTEXTS[st["catalog"]["context"]]]]
+        else:
+            rows = [["Runda", str(st["round"])]]
+        return {"to": dev, "type": "gm_state", "mode": m, "modes": list(MODES),
+                "paused": st["gm"]["paused"], "weather": st["gm"]["weather"], "rate": st["gm"]["rate"],
+                "rewards": st["gm"]["rewards"], "round": st["round"], "summary": rows,
+                "inventory": list(st["inventory"]), "world_flags": dict(st["world_flags"]),
+                "devices": [{"id": d, "role": v["role"]} for d, v in sorted(self.devices.items())],
+                "history": st["gm"]["history"][-30:], "can_undo": bool(self.changed),
+                "rpg": dict(st["rpg"]) if m == MODE_RPG else None}
 
     # ------------------------------------------------------- Katalog 12 kart
     def _set_context(self, dev: str, context: Any) -> list[dict[str, Any]]:
@@ -529,6 +772,8 @@ class Game:
         out = {"to": dev, "type": "narrate", "text": text, "scene_id": self.scene_id}
         if lang:
             out["lang"] = lang
+        if self.state["gm"]["rate"] != 1.0:
+            out["rate"] = self.state["gm"]["rate"]
         return out
 
     def _err(self, dev: Any, code: str) -> dict[str, Any]:

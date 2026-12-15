@@ -83,6 +83,7 @@ function draw(m){
   g.fillStyle="#000"; g.fillRect(0,0,320,240);
   g.textAlign="center"; g.fillStyle="#fff"; g.font="16px sans-serif";
   if(m.screen==="idle"){ g.fillText("Przyłóż kartę",160,125); return; }
+  if(m.screen==="paused"){ g.textAlign="center"; g.fillStyle="#ffb300"; g.font="bold 28px sans-serif"; g.fillText("PAUZA",160,125); return; }
   if(m.screen.startsWith("dragon")){ drawDragon(m); return; }
   if(m.screen.startsWith("forest")){ drawForest(m); return; }
   if(m.screen.startsWith("altar")){ drawAltar(m); return; }
@@ -231,10 +232,23 @@ function drawDragon(m){
   g.fillText("Postęp "+m.progress+"/"+m.goal+"   Hałas "+m.noise+"/"+m.max_noise,160,228);
 }
 
-function speak(text, scene, lang){
+// Prosty dźwięk: kroki to seria krótkich niskich tonów (WebAudio, bez plików audio).
+function beep(kind){
+  if(document.getElementById("mute").checked || micArmed) return;
+  const ac = new (window.AudioContext||window.webkitAudioContext)();
+  const n = kind==="footsteps" ? 4 : 1;
+  for(let i=0;i<n;i++){
+    const o=ac.createOscillator(), gn=ac.createGain();
+    o.frequency.value = 90; o.connect(gn); gn.connect(ac.destination);
+    gn.gain.setValueAtTime(0.25, ac.currentTime+i*0.45); gn.gain.exponentialRampToValueAtTime(0.001, ac.currentTime+i*0.45+0.2);
+    o.start(ac.currentTime+i*0.45); o.stop(ac.currentTime+i*0.45+0.25);
+  }
+}
+
+function speak(text, scene, lang, rate){
   if(document.getElementById("mute").checked) return;
   speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(text); u.lang=lang||"pl-PL";
+  const u = new SpeechSynthesisUtterance(text); u.lang=lang||"pl-PL"; u.rate=rate||1;
   // pomiń nieaktualne wypowiedzi po zmianie sceny
   u.onstart = ()=>{ if(scene < currentScene) speechSynthesis.cancel(); };
   speechSynthesis.speak(u);
@@ -260,7 +274,8 @@ function connect(){
       if(micArmed) speechSynthesis.cancel();
       draw(m);
     }
-    else if(m.type==="narrate" && !micArmed) speak(m.text, m.scene_id, m.lang);
+    else if(m.type==="sound") beep(m.sound);
+    else if(m.type==="narrate" && !micArmed) speak(m.text, m.scene_id, m.lang, m.rate);
   };
 }
 

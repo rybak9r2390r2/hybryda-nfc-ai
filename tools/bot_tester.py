@@ -8,10 +8,11 @@ from __future__ import annotations
 import random
 import sys
 
-from server.core import (ALTAR_ROUNDS, CARDS, CONTEXTS, CHARGE_MAX, DRAGON_GOAL, DRAGON_MAX_NOISE, FOREST_TASKS,
+from server.core import (ALTAR_ROUNDS, CARDS, CONTEXTS, GM_ACTIONS, CHARGE_MAX, DRAGON_GOAL, DRAGON_MAX_NOISE, FOREST_TASKS,
                          MODES, Game)
 
 DEV = "sim_web"
+GM = "gm_pilot"
 
 
 def random_msg(rng: random.Random, holding: int | None) -> dict:
@@ -46,6 +47,18 @@ def random_sensor(rng: random.Random) -> dict:
     return {"type": "sensor", "sensor": name, "value": value}
 
 
+def random_gm(rng: random.Random) -> dict:
+    action = rng.choice(list(GM_ACTIONS) + ["zly"])
+    msg: dict = {"type": "gm_action", "action": action}
+    if action == "set_stat":
+        msg.update(stat=rng.choice(["hero_hp", "mana", "monster_hp", "xyz"]), value=rng.choice([0, 1, 5, 10, 11, 2.5, "x"]))
+    elif action == "set_rate":
+        msg["rate"] = rng.choice([0.5, 1.0, 1.5, 2.0, "x"])
+    elif action == "change_weather":
+        msg["weather"] = rng.choice(["rain", "storm", "xyz", None])
+    return msg
+
+
 def good_reading(sensor: str) -> dict:
     value = {"color": {"r": 10, "g": 200, "b": 10}, "motion": 0, "light": 0, "sound": 0}[sensor]
     return {"type": "sensor", "sensor": sensor, "value": value}
@@ -74,6 +87,7 @@ def check_full(s: dict) -> None:
 
 def check(g: Game, prev_scene: int) -> None:
     s = g.state
+    assert 0.5 <= s["gm"]["rate"] <= 1.5 and len(s["gm"]["history"]) <= 200
     assert g.scene_id >= prev_scene, "scene_id zmalał"
     assert s["mode"] in MODES, "zły tryb"
     for k, v in s["charge"].items():
@@ -107,9 +121,12 @@ def run_session(seed: int, steps: int) -> None:
     rng = random.Random(seed)
     g = Game(seed=seed)
     g.handle({"type": "device_hello", "device": DEV}, 0)
+    g.handle({"type": "device_hello", "device": GM, "role": "gm"}, 0)
     for i in range(1, steps + 1):
         d = g.state.get("dragon")
-        if g.state["mode"] == "dragon" and d and d["status"] == "playing" and \
+        if rng.random() < 0.05:
+            msg = {"device": GM, **random_gm(rng)}
+        elif g.state["mode"] == "dragon" and d and d["status"] == "playing" and \
                 g.holding.get(DEV) is None and rng.random() < 0.85:
             msg = {"device": DEV, "type": "card_tap", "slot": d["goal_slot"]}  # gracz „mądry”
         elif g.state["mode"] == "escape" and g.state["escape"]["status"] == "playing" and rng.random() < 0.85:
@@ -132,7 +149,12 @@ def run_session(seed: int, steps: int) -> None:
         out = g.handle(msg, i * 100)
         check(g, prev)
         for m in out:
-            assert m["to"] == DEV, "wiadomość do złego urządzenia"
+            if m["type"] == "gm_state":
+                assert m["to"] == GM
+            elif msg["device"] == GM and m["type"] == "error":
+                assert m["to"] == GM
+            else:
+                assert m["to"] == DEV, "wiadomość do złego urządzenia"
         # hold nie może dać więcej niż jednej akcji końcowej na komunikat
         assert sum(m["type"] == "render" for m in out) <= 1
     replayed = Game.replay(g.log, seed=seed)

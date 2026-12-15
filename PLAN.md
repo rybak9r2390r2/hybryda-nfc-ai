@@ -8,7 +8,7 @@ Zasada: 100% Simulation-First. Brak zakupów i sprzętu, dopóki symulator nie d
 |------|--------|--------|
 | 1A | Symulator w przeglądarce, 4 karty, JSON, TTS, tryb „Skaner i Ładowanie” | GOTOWE (zweryfikowane w przeglądarce) |
 | 1B | Mini-gry, Bot-Tester, symulowane czujniki | GOTOWE (do weryfikacji wyglądu w przeglądarce) |
-| 2A | 12 kart i pełne tryby | Plan |
+| 2A | 12 kart i pełne tryby | W TRAKCIE: katalog 12 kart gotowy; zasady trybów czekają na decyzje |
 | 2B | Narrator AI i Pilot MG | Plan |
 | 2C | MikroNauka | Plan |
 | 2D | Symulacja terenowa, test serwera mobilnego | Plan |
@@ -39,6 +39,11 @@ Poza zakresem 1A: sloty 5–12, AI, Pilot MG, MikroNauka, czujniki.
 - Gotowe: tryb `forest_quest` („Strażnicy lasu”) z symulowanymi czujnikami: kolor, ruch, światło, cisza. Komunikat `sensor` (`sensor`, `value`), warunek musi trwać zadany czas (liczony ze znaczników czasu, więc powtórka jest deterministyczna). Test ciszy ma 4 s karencji na dokończenie narracji, potem narrator jest wyciszany.
 - Gotowe: tryb `altar` („Ołtarz czterech żywiołów”): 5 rund, kolejność o jedną kartę dłuższa w każdej rundzie, bez przegranej (powtórka po błędzie, podpowiedź słowna po trzecim błędzie w rundzie). Animacja pokazu jest po stronie symulatora; serwer przyjmuje karty w dowolnym momencie.
 - Uwaga: symulator wysyła odczyty co 500 ms, więc log szybko rośnie. Do rozważenia przed 2D: wysyłanie tylko przy zmianie plus sygnał podtrzymujący.
+
+## Etap 2A: stan
+- Gotowe: `CARD_CATALOG` (12 kart, symbole, nazwy, kolory, role w 4 kontekstach: RPG, edukacja, teren, escape room), tryb `catalog` z komunikatem `set_context`. Starsze tryby nadal akceptują tylko sloty 1–4.
+- Do zatwierdzenia: kolory kart 5–12 (propozycja robocza), zasady mechaniczne dla każdej roli (np. co dokładnie robi „Unik” albo „Tarcza” w RPG), wybór pierwszego pełnego trybu na 12 kartach.
+- Zostaje: pierwszy pełny tryb RPG na 12 kartach po zatwierdzeniu zasad.
 
 ## Decyzje otwarte (przed sprzętem)
 Serwer w terenie (Termux/PWA), wariant ESP32 CYD i piny, makieta obudowy, biblioteka ikon bitmapowych, wyciszanie głośnika podczas testu ciszy, zakłócenia Halla od planszy.

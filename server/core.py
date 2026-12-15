@@ -8,7 +8,7 @@ from __future__ import annotations
 import random
 from typing import Any
 
-RULES_VERSION = "1B.2"
+RULES_VERSION = "2A.0"
 
 # Sloty 1-4 (Etap 1A). Pozostałe sloty dojdą w Etapie 2A.
 CARDS = {
@@ -22,7 +22,31 @@ MODE = "scan_and_charge"
 MODE_DRAGON = "dragon"
 MODE_FOREST = "forest_quest"
 MODE_ALTAR = "altar"
-MODES = (MODE, MODE_DRAGON, MODE_FOREST, MODE_ALTAR)
+MODE_CATALOG = "catalog"
+MODES = (MODE, MODE_DRAGON, MODE_FOREST, MODE_ALTAR, MODE_CATALOG)
+
+# Etap 2A: pełny katalog 12 kart uniwersalnych (tabela z wizji, pkt 4).
+# Role: rpg / edu / field (teren) / escape. Kolory są propozycją do zatwierdzenia.
+CONTEXTS = {"rpg": "RPG", "edu": "Edukacja", "field": "Teren", "escape": "Escape room"}
+_ROWS = [
+    (1, "fire", "Ogień", "#e53935", "Zaklęcie", "A", "Czerwony", "Runa I"),
+    (2, "water", "Woda", "#1e88e5", "Leczenie", "B", "Niebieski", "Runa II"),
+    (3, "nature", "Natura", "#43a047", "Regeneracja", "C", "Zielony", "Runa III"),
+    (4, "wind", "Wiatr", "#90a4ae", "Unik", "D", "Ruch", "Runa IV"),
+    (5, "shield", "Tarcza", "#8d6e63", "Obrona", "Podpowiedź", "Bezruch", "Ochrona"),
+    (6, "energy", "Energia", "#fdd835", "Przyspieszenie", "Bonus", "Ładowanie", "Zasilanie"),
+    (7, "moon", "Księżyc", "#5c6bc0", "Skradanie", "Powtórka", "Cień", "Noc"),
+    (8, "sun", "Słońce", "#ffb300", "Światło", "Odsłuch", "Jasność", "Dzień"),
+    (9, "crystal", "Kryształ", "#26c6da", "Mana", "Nagroda", "Kolor", "Artefakt"),
+    (10, "key", "Klucz", "#bdbdbd", "Otwarcie", "Kolejny etap", "Poszukiwanie", "Klucz"),
+    (11, "dragon", "Smok", "#8e24aa", "Towarzysz", "Nauka smoka", "Misja", "Strażnik"),
+    (12, "scroll", "Zwój", "#d7ccc8", "Pomoc", "Instrukcja", "Mapa", "Wskazówka"),
+]
+CARD_CATALOG = {
+    r[0]: {"symbol": r[1], "name": r[2], "color": r[3],
+           "roles": {"rpg": r[4], "edu": r[5], "field": r[6], "escape": r[7]}}
+    for r in _ROWS
+}
 
 # "Ołtarz czterech żywiołów": zapamiętaj i powtórz kolejność kart.
 # Runda r ma r+1 kart. Brak przegranej: po błędzie kolejność pokazuje się ponownie,
@@ -142,13 +166,16 @@ class Game:
             return self._reset(dev)
         if kind == "set_mode":
             return self._set_mode(dev, msg.get("mode"))
+        if kind == "set_context":
+            return self._set_context(dev, msg.get("context"))
         if kind == "sensor":
             return self._sensor(dev, msg.get("sensor"), msg.get("value"))
         if kind in ("card_tap", "card_hold_start", "card_hold_end") and self.state["mode"] == MODE_FOREST:
             return []  # w trybie terenowym karty nie mają jeszcze funkcji
         if kind in ("card_tap", "card_hold_start", "card_hold_end"):
             slot = msg.get("slot")
-            if slot not in CARDS:
+            active = CARD_CATALOG if self.state["mode"] == MODE_CATALOG else CARDS
+            if slot not in active:
                 return [self._err(dev, "slot_not_available")]
             if kind == "card_tap":
                 return self._tap(dev, slot)
@@ -170,6 +197,10 @@ class Game:
             self.state["mode"] = MODE_DRAGON
             self._dragon_new()
             return self._dragon_view(dev, "Zaczynamy od nowa.")
+        if mode == MODE_CATALOG:
+            self.state["mode"] = MODE_CATALOG
+            self.state["catalog"] = {"context": "rpg"}
+            return self._catalog_view(dev, "Zaczynamy od nowa. Przyłóż kartę.")
         if mode == MODE_ALTAR:
             self.state["mode"] = MODE_ALTAR
             self._altar_new()
@@ -190,6 +221,9 @@ class Game:
         if mode == MODE_DRAGON:
             self._dragon_new()
             return self._dragon_view(dev, "Smok śpi. Nie obudź go!")
+        if mode == MODE_CATALOG:
+            self.state["catalog"] = {"context": "rpg"}
+            return self._catalog_view(dev, "Katalog dwunastu kart. Przyłóż kartę.")
         if mode == MODE_ALTAR:
             self._altar_new()
             return self._altar_view(dev, "Ołtarz żywiołów budzi się. Zapamiętaj kolejność.")
@@ -197,6 +231,35 @@ class Game:
             self._forest_new()
             return self._forest_view(dev, "Strażnik lasu potrzebuje pomocy. " + FOREST_TASKS[0]["say"])
         return [self._render(dev, "idle"), self._narrate(dev, "Przyłóż kartę do czytnika.")]
+
+    # ------------------------------------------------------- Katalog 12 kart
+    def _set_context(self, dev: str, context: Any) -> list[dict[str, Any]]:
+        if self.state["mode"] != MODE_CATALOG:
+            return []
+        if context not in CONTEXTS:
+            return [self._err(dev, "unknown_context")]
+        self.state["catalog"]["context"] = context
+        return self._catalog_view(dev, f"Kontekst: {CONTEXTS[context]}.")
+
+    def _catalog_view(self, dev: str, text: str, slot: int | None = None) -> list[dict[str, Any]]:
+        ctx = self.state["catalog"]["context"]
+        self.scene_id += 1
+        out = {"to": dev, "type": "render", "screen": "catalog", "scene_id": self.scene_id,
+               "context": ctx, "context_name": CONTEXTS[ctx],
+               "catalog_cards": {str(k): {"symbol": v["symbol"], "name": v["name"], "color": v["color"]}
+                                 for k, v in CARD_CATALOG.items()}}
+        if slot is not None:
+            c = CARD_CATALOG[slot]
+            out["card"] = {"slot": slot, "symbol": c["symbol"], "name": c["name"], "color": c["color"]}
+            out["role"] = c["roles"][ctx]
+        return [out, self._narrate(dev, text)]
+
+    def _catalog_tap(self, dev: str, slot: int) -> list[dict[str, Any]]:
+        ctx = self.state["catalog"]["context"]
+        c = CARD_CATALOG[slot]
+        self.state["round"] += 1
+        self.state["score_history"].append({"action": "catalog_scan", "slot": slot, "context": ctx})
+        return self._catalog_view(dev, f"{c['name']}. {c['roles'][ctx]}.", slot)
 
     # ------------------------------------------------------ Ołtarz żywiołów
     def _altar_new(self) -> None:
@@ -369,6 +432,8 @@ class Game:
             return self._dragon_tap(dev, slot)
         if self.state["mode"] == MODE_ALTAR:
             return self._altar_tap(dev, slot)
+        if self.state["mode"] == MODE_CATALOG:
+            return self._catalog_tap(dev, slot)
         self.scene_id += 1
         self.state["round"] += 1
         c = CARDS[slot]
@@ -384,7 +449,7 @@ class Game:
             return []
         self.holding[dev] = slot
         self.scene_id += 1
-        if self.state["mode"] in (MODE_DRAGON, MODE_ALTAR):
+        if self.state["mode"] in (MODE_DRAGON, MODE_ALTAR, MODE_CATALOG):
             return []  # w grze smoka przytrzymanie liczy się dopiero po puszczeniu
         return [self._render(dev, "charging", slot=slot, charge=self.state["charge"][str(slot)])]
 
@@ -395,8 +460,8 @@ class Game:
         self.scene_id += 1
         if self.state["mode"] == MODE_DRAGON:
             return self._dragon_noise(dev, "Za głośno!")
-        if self.state["mode"] == MODE_ALTAR:
-            return []  # przytrzymanie nie ma znaczenia w tej grze
+        if self.state["mode"] in (MODE_ALTAR, MODE_CATALOG):
+            return []  # przytrzymanie nie ma znaczenia w tym trybie
         if duration_ms < MIN_HOLD_MS:
             return [self._render(dev, "idle")]
         key = str(slot)

@@ -8,7 +8,7 @@ from __future__ import annotations
 import random
 import sys
 
-from server.core import (ALTAR_ROUNDS, CARDS, CHARGE_MAX, DRAGON_GOAL, DRAGON_MAX_NOISE, FOREST_TASKS,
+from server.core import (ALTAR_ROUNDS, CARDS, CONTEXTS, CHARGE_MAX, DRAGON_GOAL, DRAGON_MAX_NOISE, FOREST_TASKS,
                          MODES, Game)
 
 DEV = "sim_web"
@@ -32,6 +32,8 @@ def random_msg(rng: random.Random, holding: int | None) -> dict:
         return random_sensor(rng)
     if r < 0.97:
         return {"type": "set_mode", "mode": rng.choice(list(MODES) + ["nieznany"])}
+    if rng.random() < 0.5:
+        return {"type": "set_context", "context": rng.choice(list(CONTEXTS) + ["zly"])}
     return {"type": "bogus"}
 
 
@@ -55,6 +57,8 @@ def check(g: Game, prev_scene: int) -> None:
     assert s["mode"] in MODES, "zły tryb"
     for k, v in s["charge"].items():
         assert 0 <= v <= CHARGE_MAX, f"ładunek poza zakresem: {k}={v}"
+    if s["mode"] == "catalog":
+        assert s["catalog"]["context"] in CONTEXTS, "zły kontekst"
     a = s.get("altar")
     if a:
         assert 1 <= a["round"] <= ALTAR_ROUNDS, "zła runda ołtarza"

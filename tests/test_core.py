@@ -246,3 +246,47 @@ def test_altar_replay_deterministic():
     g = _altar(9)
     play_round(g)
     assert Game.replay(g.log, seed=9).state == g.state
+
+
+def _catalog():
+    g = Game()
+    hello(g)
+    g.handle({"type": "set_mode", "device": "sim_web", "mode": "catalog"}, 1)
+    return g
+
+
+def test_catalog_has_12_cards_with_four_roles():
+    from server.core import CARD_CATALOG
+    assert sorted(CARD_CATALOG) == list(range(1, 13))
+    assert all(set(c["roles"]) == {"rpg", "edu", "field", "escape"} for c in CARD_CATALOG.values())
+    assert len({c["color"] for c in CARD_CATALOG.values()}) == 12
+
+
+def test_catalog_scan_slot_12_in_each_context():
+    g = _catalog()
+    out = tap(g, 12)
+    assert out[0]["role"] == "Pomoc"
+    expected = {"edu": "Instrukcja", "field": "Mapa", "escape": "Wskazówka"}
+    for ctx, role in expected.items():
+        g.handle({"type": "set_context", "device": "sim_web", "context": ctx}, 5)
+        assert tap(g, 12)[0]["role"] == role
+
+
+def test_catalog_unknown_context_and_slot():
+    g = _catalog()
+    assert g.handle({"type": "set_context", "device": "sim_web", "context": "x"}, 2)[0]["code"] == "unknown_context"
+    assert tap(g, 13)[0]["code"] == "slot_not_available"
+
+
+def test_slots_5_to_12_still_rejected_in_older_modes():
+    g = Game()
+    hello(g)
+    assert tap(g, 9)[0]["code"] == "slot_not_available"
+    g.handle({"type": "set_mode", "device": "sim_web", "mode": "altar"}, 2)
+    assert tap(g, 9)[0]["code"] == "slot_not_available"
+
+
+def test_catalog_hold_is_ignored():
+    g = _catalog()
+    assert g.handle({"type": "card_hold_start", "device": "sim_web", "slot": 3}, 2) == []
+    assert g.handle({"type": "card_hold_end", "device": "sim_web", "slot": 3, "duration_ms": 900}, 3) == []

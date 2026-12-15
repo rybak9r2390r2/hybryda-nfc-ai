@@ -21,6 +21,9 @@
 <div id="status">łączenie…</div>
 <canvas id="screen" width="320" height="240"></canvas>
 <div id="cards"></div>
+<div id="ctx" style="display:none;margin:8px">Kontekst kart:
+  <select id="ctxsel"><option value="rpg">RPG</option><option value="edu">Edukacja</option>
+  <option value="field">Teren</option><option value="escape">Escape room</option></select></div>
 <div id="sensors" style="display:none;margin:10px auto;max-width:340px;text-align:left;font-size:13px">
   <b>Symulowane czujniki</b> (tryb Strażnicy lasu)<br>
   Kolor (TCS34725): <input type="color" id="s_color" value="#c83c3c"><br>
@@ -35,6 +38,7 @@
   <button id="m2">Nie obudź smoka!</button>
   <button id="m3">Strażnicy lasu</button>
   <button id="m4">Ołtarz żywiołów</button>
+  <button id="m5">Katalog 12 kart</button>
   <button id="reset">Reset</button>
   <label><input type="checkbox" id="mute"> Wycisz narratora</label>
 </div>
@@ -61,6 +65,14 @@ function icon(sym, x, y, s, col){
   if(sym==="fire"){g.moveTo(x,y-s);g.quadraticCurveTo(x+s,y,x,y+s);g.quadraticCurveTo(x-s,y,x,y-s);g.fill();}
   else if(sym==="water"){g.moveTo(x,y-s);g.quadraticCurveTo(x+s,y+s*.2,x,y+s);g.quadraticCurveTo(x-s,y+s*.2,x,y-s);g.fill();}
   else if(sym==="nature"){g.ellipse(x,y,s*.6,s,Math.PI/4,0,7);g.fill();}
+  else if(sym==="shield"){g.moveTo(x-s*.8,y-s);g.lineTo(x+s*.8,y-s);g.lineTo(x+s*.8,y);g.quadraticCurveTo(x+s*.8,y+s*.7,x,y+s);g.quadraticCurveTo(x-s*.8,y+s*.7,x-s*.8,y);g.closePath();g.fill();}
+  else if(sym==="energy"){g.moveTo(x+s*.2,y-s);g.lineTo(x-s*.6,y+s*.1);g.lineTo(x-s*.05,y+s*.1);g.lineTo(x-s*.2,y+s);g.lineTo(x+s*.6,y-s*.2);g.lineTo(x+s*.05,y-s*.2);g.closePath();g.fill();}
+  else if(sym==="moon"){g.arc(x,y,s,0,7);g.fill();g.fillStyle="#000";g.beginPath();g.arc(x+s*.45,y-s*.2,s*.85,0,7);g.fill();}
+  else if(sym==="sun"){g.arc(x,y,s*.5,0,7);g.fill();for(let i=0;i<8;i++){const a=i*Math.PI/4;g.beginPath();g.moveTo(x+Math.cos(a)*s*.7,y+Math.sin(a)*s*.7);g.lineTo(x+Math.cos(a)*s,y+Math.sin(a)*s);g.stroke();}}
+  else if(sym==="crystal"){g.moveTo(x,y-s);g.lineTo(x+s*.7,y-s*.2);g.lineTo(x,y+s);g.lineTo(x-s*.7,y-s*.2);g.closePath();g.fill();}
+  else if(sym==="key"){g.arc(x-s*.5,y,s*.4,0,7);g.stroke();g.beginPath();g.moveTo(x-s*.1,y);g.lineTo(x+s,y);g.moveTo(x+s*.6,y);g.lineTo(x+s*.6,y+s*.4);g.moveTo(x+s,y);g.lineTo(x+s,y+s*.4);g.stroke();}
+  else if(sym==="dragon"){g.ellipse(x,y+s*.1,s*.8,s*.55,0,0,7);g.fill();g.moveTo(x-s*.5,y-s*.3);g.lineTo(x-s*.7,y-s);g.lineTo(x-s*.1,y-s*.4);g.moveTo(x+s*.5,y-s*.3);g.lineTo(x+s*.7,y-s);g.lineTo(x+s*.1,y-s*.4);g.fill();g.fillStyle="#000";g.fillRect(x-s*.4,y-s*.1,s*.2,s*.15);g.fillRect(x+s*.2,y-s*.1,s*.2,s*.15);}
+  else if(sym==="scroll"){g.fillRect(x-s*.6,y-s*.8,s*1.2,s*1.6);g.fillStyle="#000";for(let i=-1;i<=1;i++)g.fillRect(x-s*.4,y+i*s*.4-2,s*.8,3);}
   else {for(let i=-1;i<=1;i++){g.moveTo(x-s,y+i*s*.6);g.bezierCurveTo(x,y+i*s*.6-s*.5,x+s*.5,y+i*s*.6+s*.5,x+s,y+i*s*.6);}g.stroke();}
 }
 
@@ -71,6 +83,7 @@ function draw(m){
   if(m.screen.startsWith("dragon")){ drawDragon(m); return; }
   if(m.screen.startsWith("forest")){ drawForest(m); return; }
   if(m.screen.startsWith("altar")){ drawAltar(m); return; }
+  if(m.screen==="catalog"){ drawCatalog(m); return; }
   const c = m.card;
   icon(c.symbol,160,90,40,c.color);
   g.fillStyle="#fff"; g.font="bold 20px sans-serif"; g.fillText(c.name,160,160);
@@ -107,6 +120,16 @@ function drawAltar(m){
     if(i<m.sequence.length){ frame(m.sequence[i],"Patrz uważnie… "+(i+1)+"/"+m.length); i++; setTimeout(()=>{ if(token===altarToken) frame(null,"Patrz uważnie…"); setTimeout(step,250); },650); }
     else frame(null,"Twoja kolej: 0/"+m.length+"   Błędy: "+m.mistakes);
   })();
+}
+
+function drawCatalog(m){
+  g.textAlign="center"; g.fillStyle="#aaa"; g.font="12px sans-serif";
+  g.fillText("Kontekst: "+m.context_name,160,20);
+  if(!m.card){ g.fillStyle="#fff"; g.font="16px sans-serif"; g.fillText("Przyłóż kartę",160,125); return; }
+  icon(m.card.symbol,160,85,38,m.card.color);
+  g.fillStyle="#fff"; g.font="bold 20px sans-serif"; g.fillText(m.card.name,160,150);
+  g.fillStyle=m.card.color; g.font="bold 18px sans-serif"; g.fillText(m.role,160,185);
+  g.fillStyle="#888"; g.font="12px sans-serif"; g.fillText("slot "+m.card.slot,160,225);
 }
 
 function drawForest(m){
@@ -162,6 +185,11 @@ function connect(){
     currentScene = m.scene_id;
     if(m.type==="render"){
       micArmed = !!m.muted;
+      const wantCatalog = m.screen==="catalog";
+      if(wantCatalog && cardSet!==12) buildCards(m.catalog_cards);
+      if(!wantCatalog && cardSet!==4) buildCards(CARDS);
+      document.getElementById("ctx").style.display = wantCatalog ? "block" : "none";
+      if(wantCatalog) document.getElementById("ctxsel").value = m.context;
       if(micArmed) speechSynthesis.cancel();
       draw(m);
     }
@@ -172,24 +200,32 @@ function connect(){
 // Karty: jedno przyłożenie = jedna akcja końcowa (tap albo hold, nigdy oba).
 const HOLD_MS = 400;
 const box = document.getElementById("cards");
-for(const [slot,c] of Object.entries(CARDS)){
-  const el = document.createElement("div");
-  el.className="card"; el.style.background=c.color;
-  el.innerHTML = `${c.name}<small>slot ${slot}</small>`;
-  let t0=0, timer=null, holding=false;
-  el.onpointerdown = ()=>{ t0=performance.now(); el.classList.add("down"); holding=false;
-    timer=setTimeout(()=>{holding=true; post({type:"card_hold_start",slot:+slot});},HOLD_MS); };
-  const up = ()=>{ if(!t0) return; clearTimeout(timer); el.classList.remove("down");
-    const d=Math.round(performance.now()-t0); t0=0;
-    if(holding) post({type:"card_hold_end",slot:+slot,duration_ms:d-HOLD_MS+300});
-    else post({type:"card_tap",slot:+slot}); };
-  el.onpointerup = up; el.onpointerleave = up; el.onpointercancel = up;
-  box.appendChild(el);
+let cardSet = 0;   // ile kart jest teraz na ekranie (4 albo 12)
+function buildCards(list){
+  box.innerHTML=""; cardSet = Object.keys(list).length;
+  for(const [slot,c] of Object.entries(list)){
+    const el = document.createElement("div");
+    el.className="card"; el.style.background=c.color;
+    if(cardSet>4) el.style.cssText += ";width:70px;height:90px;font-size:12px;color:#000";
+    el.innerHTML = `${c.name}<small>slot ${slot}</small>`;
+    let t0=0, timer=null, holding=false;
+    el.onpointerdown = ()=>{ t0=performance.now(); el.classList.add("down"); holding=false;
+      timer=setTimeout(()=>{holding=true; post({type:"card_hold_start",slot:+slot});},HOLD_MS); };
+    const up = ()=>{ if(!t0) return; clearTimeout(timer); el.classList.remove("down");
+      const d=Math.round(performance.now()-t0); t0=0;
+      if(holding) post({type:"card_hold_end",slot:+slot,duration_ms:d-HOLD_MS+300});
+      else post({type:"card_tap",slot:+slot}); };
+    el.onpointerup = up; el.onpointerleave = up; el.onpointercancel = up;
+    box.appendChild(el);
+  }
 }
+buildCards(CARDS);
 document.getElementById("m1").onclick = ()=>{ speechSynthesis.cancel(); post({type:"set_mode",mode:"scan_and_charge"}); };
 document.getElementById("m2").onclick = ()=>{ speechSynthesis.cancel(); post({type:"set_mode",mode:"dragon"}); };
 document.getElementById("m3").onclick = ()=>{ speechSynthesis.cancel(); micArmed=false; post({type:"set_mode",mode:"forest_quest"}); };
 document.getElementById("m4").onclick = ()=>{ speechSynthesis.cancel(); micArmed=false; post({type:"set_mode",mode:"altar"}); };
+document.getElementById("m5").onclick = ()=>{ speechSynthesis.cancel(); micArmed=false; post({type:"set_mode",mode:"catalog"}); };
+document.getElementById("ctxsel").onchange = e=>post({type:"set_context",context:e.target.value});
 document.getElementById("reset").onclick = ()=>{ speechSynthesis.cancel(); post({type:"reset"}); };
 draw({screen:"idle"});
 

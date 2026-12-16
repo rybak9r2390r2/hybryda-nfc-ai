@@ -50,6 +50,10 @@
   <h3>Tempo mowy: <span id="ratev">1.0</span></h3>
   <input type="range" id="rate" min="0.5" max="1.5" step="0.1" value="1">
   <p style="font-size:13px;opacity:.7">Dotyczy kolejnych wypowiedzi narratora.</p>
+  <h3>Towarzysz</h3>
+  <div id="comp"></div>
+  <h3>Wspomnienia</h3>
+  <table id="mems"></table>
 </section>
 
 <section id="t_urzadzenia">
@@ -162,6 +166,10 @@ function render(m){
     Object.entries(m.world_flags).map(([k,v])=>`<span class="tag">${k}: ${v}</span>`).join("")||"brak";
   $("devs").innerHTML=m.devices.map(d=>row([d.id,d.role==="gm"?"Pilot MG":"konsola"])).join("");
   $("hist").innerHTML=[...m.history].reverse().map(h=>row([time(h.ts),(ACTION_NAMES[h.action]||h.action)+(h.undid?": "+h.undid:""),MODE_NAMES[h.mode]||h.mode])).join("")||row(["brak interwencji"]);
+  const c=m.companion;
+  $("comp").innerHTML=`<span class="tag">${c.name}</span><span class="tag">poziom ${c.level}/10: ${c.level_name}</span>`+
+    `<span class="tag">doświadczenie: ${c.xp}${c.next_xp?" / "+c.next_xp:" (max)"}</span><span class="tag">umie: ${c.unlocked}</span>`;
+  $("mems").innerHTML=[...c.memories].reverse().map(t=>row([t])).join("")||row(["brak wspomnień"]);
   const ed=m.edu;
   $("edudeck").innerHTML=`<span class="tag">${ed.deck}</span><span class="tag">kart: ${ed.total}</span>`+
     `<span class="tag">nowe: ${ed.new}</span><span class="tag">do powtórki: ${ed.due}</span>`+

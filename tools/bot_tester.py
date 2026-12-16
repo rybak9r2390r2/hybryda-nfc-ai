@@ -103,6 +103,9 @@ def check(g: Game, prev_scene: int) -> None:
     for k, v in s["charge"].items():
         assert 0 <= v <= CHARGE_MAX, f"ładunek poza zakresem: {k}={v}"
     check_full(s)
+    c = s["learner"].get("companion")
+    if c:
+        assert c["xp"] >= 0 and len(c["memories"]) <= 30 and all(m["text"] for m in c["memories"])
     if s["mode"] == "catalog":
         assert s["catalog"]["context"] in CONTEXTS, "zły kontekst"
     a = s.get("altar")

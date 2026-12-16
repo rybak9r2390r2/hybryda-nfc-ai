@@ -759,3 +759,116 @@ def test_duplicates_do_not_return_after_undo():
     gm(g, "undo")                                  # cofa kliknięcie
     assert g.state["dragon"]["progress"] == 0      # dublet nie ożywa przy odtwarzaniu
     assert Game.replay(g.log, seed=1).state == g.state
+
+
+# ---- Narrator i towarzysz (2B)
+from server import narrator
+
+
+def test_variants_never_repeat_back_to_back():
+    import random
+    last, rng, seen = {}, random.Random(3), []
+    for _ in range(60):
+        seen.append(narrator.pick(rng, last, "dragon_wrong"))
+    assert all(a != b for a, b in zip(seen, seen[1:])) and len(set(seen)) == 3
+
+
+def test_all_templates_format_with_their_variables():
+    import random, re
+    for key, variants in narrator.TEMPLATES.items():
+        names = set().union(*(re.findall(r"{(\w+)}", v) for v in variants))
+        # każdy wariant używa tych samych zmiennych, więc podstawienie nie może się nie udać
+        assert all(set(re.findall(r"{(\w+)}", v)) == names for v in variants), key
+        narrator.pick(random.Random(1), {}, key, **{n: "x" for n in names})
+
+
+def test_dragon_levels_follow_the_table():
+    assert [narrator.level_of(x) for x in (0, 4, 5, 22, 159, 160, 999)] == [1, 1, 2, 4, 9, 10, 10]
+    assert len(narrator.LEVELS) == 10 and narrator.LEVELS[0][1] == "Jajko" and narrator.LEVELS[9][1] == "Pradawny smok"
+
+
+def test_remember_levels_up_and_caps_memories():
+    L = ml.new_learner()
+    assert narrator.remember(L, 0, "e", "x", 4) is None
+    assert narrator.remember(L, 1, "e", "y", 1) == "Mały smok"
+    for i in range(50):
+        narrator.remember(L, i, "e", f"m{i}", 0)
+    assert len(L["companion"]["memories"]) == narrator.MAX_MEMORIES
+    assert L["companion"]["memories"][-1]["text"] == "m49"
+
+
+def test_winning_grows_dragon_and_stores_memory():
+    g = _mode("dragon")
+    for _ in range(5):
+        tap(g, g.state["dragon"]["goal_slot"])
+    c = g.state["learner"]["companion"]
+    assert c["xp"] == 3 and c["memories"][0]["event"] == "dragon_win"
+
+
+def test_later_victory_can_recall_earlier_memory():
+    g = _mode("dragon", seed=2)
+    narrator.remember(g.state["learner"], 0, "forest_task", "znaleźliśmy Kryształ natury", 0)
+    g.nrng.random = lambda: 0.0                       # wymuś przywołanie wspomnienia
+    for _ in range(5):
+        out = tap(g, g.state["dragon"]["goal_slot"])
+    assert "Kryształ natury" in out[1]["text"]
+
+
+def test_levelup_is_announced():
+    g = _mode("dragon")
+    g.state["learner"]["companion"] = {"name": "Iskierka", "xp": 4, "memories": []}
+    for _ in range(5):
+        out = tap(g, g.state["dragon"]["goal_slot"])
+    assert "Mały smok" in out[1]["text"]
+
+
+def test_forest_tasks_feed_the_dragon():
+    g = _mode("forest_quest")
+    for t in range(0, 1300, 100):
+        sensor(g, "color", GREEN, t + 10)
+    assert g.state["learner"]["companion"]["memories"][0]["text"] == "znaleźliśmy: Kryształ natury"
+
+
+def test_narration_does_not_change_game_rules():
+    # różne ziarna narracji nie mogą zmienić przebiegu reguł (np. celów smoka)
+    a, b = _mode("dragon", seed=4), _mode("dragon", seed=4)
+    b.nrng.seed(12345)
+    for _ in range(4):
+        assert a.state["dragon"]["goal_slot"] == b.state["dragon"]["goal_slot"]
+        tap(a, a.state["dragon"]["goal_slot"]); tap(b, b.state["dragon"]["goal_slot"])
+
+
+def test_narration_context_has_no_secrets_and_is_json():
+    import json
+    for name in ("dragon", "altar", "escape", "edu_quiz", "rpg_battle"):
+        g = _mode(name)
+        text = json.dumps(narrator.narration_context(g.state), ensure_ascii=False)
+        assert "answer_slot" not in text and "goal_slot" not in text and "steps" not in text
+        assert len(text) < 1500
+        if name == "edu_quiz":
+            assert g.state["edu"]["options"][g.state["edu"]["answer_slot"] - 1] not in text
+
+
+def test_undo_rolls_back_companion():
+    g = _gm_game("dragon")
+    for _ in range(5):
+        tap(g, g.state["dragon"]["goal_slot"])
+    assert g.state["learner"]["companion"]["xp"] == 3
+    gm(g, "undo")
+    assert g.state["learner"]["companion"]["xp"] == 0 and g.state["learner"]["companion"]["memories"] == []
+
+
+def test_gm_state_reports_companion_and_hint_stays_undo_neutral():
+    g = _gm_game("dragon")
+    out = gm(g, "hint")
+    comp = [m for m in out if m["type"] == "gm_state"][0]["companion"]
+    assert comp["name"] == "Iskierka" and comp["level"] == 1 and comp["level_name"] == "Jajko"
+    gm(g, "undo")                                    # cofa set_mode, nie podpowiedź ani narrację
+    assert g.state["mode"] == "scan_and_charge"
+
+
+def test_replay_with_narration_is_identical():
+    g = _gm_game("altar", seed=6)
+    for _ in range(12):
+        g.handle({"type": "card_tap", "device": "sim_web", "slot": g.state["altar"]["sequence"][len(g.state["altar"]["input"])]}, 5)
+    assert Game.replay(g.log, seed=6).state == g.state

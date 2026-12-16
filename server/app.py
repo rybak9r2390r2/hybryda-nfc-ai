@@ -62,8 +62,9 @@ class GameServer:
         return None
 
     def _sig(self):
-        r = self.game.state["learner"]["reviews"]
-        return (len(r), r[-1]["ts"] if r else None, r[-1]["grade"] if r else None)
+        L = self.game.state["learner"]
+        r, c = L["reviews"], L.get("companion", {"xp": 0, "memories": []})
+        return (len(r), r[-1]["ts"] if r else None, r[-1]["grade"] if r else None, c["xp"], len(c["memories"]))
 
     def _save_profile(self) -> None:
         self.profile_path.parent.mkdir(parents=True, exist_ok=True)

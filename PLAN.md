@@ -9,7 +9,7 @@ Zasada: 100% Simulation-First. Brak zakupów i sprzętu, dopóki symulator nie d
 | 1A | Symulator w przeglądarce, 4 karty, JSON, TTS, tryb „Skaner i Ładowanie” | GOTOWE (zweryfikowane w przeglądarce) |
 | 1B | Mini-gry, Bot-Tester, symulowane czujniki | GOTOWE (do weryfikacji wyglądu w przeglądarce) |
 | 2A | 12 kart i pełne tryby | GOTOWE (do weryfikacji wyglądu w przeglądarce) |
-| 2B | Narrator AI i Pilot MG | W TRAKCIE: Pilot MG gotowy (5 z 8 zakładek); Narrator AI czeka na wybór modelu |
+| 2B | Narrator AI i Pilot MG | Pilot MG gotowy (6 z 8 zakładek); Narrator szablonowy z pamięcią smoka gotowy; model AI czeka na wybór |
 | 2C | MikroNauka | Plan |
 | 2D | Symulacja terenowa, test serwera mobilnego | GOTOWE w symulacji (test na prawdziwym telefonie czeka na urządzenie) |
 | 3A–4C | Sprzęt, montaż, testy terenowe | Później |
@@ -54,7 +54,10 @@ Kolory kart 5–12 zatwierdzone w obecnej postaci. Moduł `server/modes_full.py`
 - **Pauza** blokuje karty i czujniki z konsol, ale nie zmianę trybu ani reset.
 - Zakładki Świat, Wydarzenia, Edukacja są wyłączone do czasu etapów 5, 7 i 2C.
 - Uwaga: rola `gm` nie jest uwierzytelniona (każde urządzenie może się tak przedstawić). Wystarczy w sieci domowej, do zmiany przed użyciem w terenie.
-- Zostaje: Narrator AI (wymaga wyboru modelu/usługi), kolejka i przerywanie wypowiedzi po stronie serwera.
+- **Narrator szablonowy** (`server/narrator.py`): warianty wypowiedzi dla najczęstszych zdarzeń (nigdy ten sam wariant dwa razy z rzędu), osobny generator losowy, więc narracja nie zmienia przebiegu reguł. To jeszcze nie AI.
+- **Smok Iskierka**: 10 poziomów z tabeli wizji (Jajko ... Pradawny smok), doświadczenie za zwycięstwa, zadania terenowe i naukę słówek; pamięć 30 wspomnień. Przy wygranej narrator czasem przywołuje wcześniejsze wspomnienie („Pamiętasz, jak ...”) i ogłasza awans. Zapisywany w profilu (`data/profile.json`), więc wraca po restarcie. Cofnięcie przez MG cofa też doświadczenie.
+- **Punkt podłączenia AI**: `narrator.narration_context(state)` zwraca niewielki kontekst (tryb, towarzysz, ostatnie wspomnienia, ekwipunek) celowo bez tajnych wartości (odpowiedzi quizu, kolejność run, cele smoka). Wypowiedzi przechodzą przez `Game.say`, więc model AI zastępuje wybór szablonu w jednym miejscu.
+- Zostaje: Narrator AI (wymaga wyboru modelu/usługi, klucza i internetu albo mocniejszego sprzętu), pozostałe funkcje smoka z tabeli (np. misje terenowe prowadzone przez smoka), zakładka Świat i Wydarzenia w Pilocie (etapy 5 i 7).
 
 ## Etap 2C: stan
 - `server/microlearn.py`: talia (`data/decks/basics_en_pl.json`, 24 słówka), harmonogram w stylu SM-2 (oceny 0–5), trudność słówka (łatwość i odsetek błędów), wybór rundy (zaległe, trudniejsze wcześniej, potem nowe).

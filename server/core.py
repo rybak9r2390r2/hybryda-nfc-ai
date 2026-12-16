@@ -10,7 +10,9 @@ import json
 import random
 from typing import Any
 
-RULES_VERSION = "2D.0"
+from . import narrator
+
+RULES_VERSION = "2B.1"
 
 # Sloty 1-4 (Etap 1A). Pozostałe sloty dojdą w Etapie 2A.
 CARDS = {
@@ -147,6 +149,7 @@ class Game:
         self.seed = seed
         self.initial_learner = copy.deepcopy(learner) if learner else microlearn.new_learner()
         self.rng = random.Random(seed)
+        self.nrng = random.Random(seed * 7919 + 13)   # osobny generator: narracja nie zmienia przebiegu gry
         self.scene_id = 0
         self.devices: dict[str, dict[str, Any]] = {}
         self.holding: dict[str, int | None] = {}  # device -> slot w trakcie hold
@@ -164,6 +167,7 @@ class Game:
             "paused": False, "weather": "sunny", "rate": 1.0, "rewards": 0, "history": []}
         return {
             "gm": gm,
+            "narr_last": {},
             "learner": prev["learner"] if prev and "learner" in prev else copy.deepcopy(self.initial_learner),
             "session_id": session_id,
             "mode": MODE,
@@ -219,10 +223,28 @@ class Game:
         self.last_seq[key] = seq
         return False
 
+    # ------------------------------------------------------------ Narrator
+    def say(self, key: str, **kw: Any) -> str:
+        return narrator.pick(self.nrng, self.state["narr_last"], key, **kw)
+
+    def note(self, event: str, memory: str, xp: int, text: str) -> str:
+        """Zapisuje wspomnienie smoka. Dopisuje do `text` informację o awansie, jeśli nastąpił."""
+        lvl = narrator.remember(self.state["learner"], self.now, event, memory, xp)
+        return f"{text} {self.say('levelup', level=lvl)}" if lvl else text
+
+    def milestone(self, event: str, memory: str, xp: int, text: str) -> str:
+        """Ważne wydarzenie: tekst, czasem wspomnienie z przeszłości (przed zapisaniem tego), awans."""
+        recall = narrator.pick_memory(self.state["learner"], self.nrng)
+        if recall:
+            text = f"{text} {self.say('recall', mem=recall)}"
+        return self.note(event, memory, xp, text)
+
     def _fingerprint(self) -> str:
         """Stan bez szumu (odczyty czujników, liczniki czasu, historia GM), do wykrywania zmian."""
-        s = {k: v for k, v in self.state.items() if k not in ("sensors", "learner")}
+        s = {k: v for k, v in self.state.items() if k not in ("sensors", "learner", "narr_last")}
+        c = narrator.companion(self.state["learner"])
         s["reviews"] = len(self.state["learner"]["reviews"])
+        s["companion"] = [c["xp"], len(c["memories"])]
         gm = dict(s["gm"])
         gm.pop("history", None)
         s["gm"] = gm
@@ -523,7 +545,7 @@ class Game:
             if i in self.undone or i in self.dups or (m.get("type") == "gm_action" and m.get("action") == "undo"):
                 continue
             g.handle(m, e["ts"])
-        self.state, self.rng, self.holding = g.state, g.rng, g.holding
+        self.state, self.rng, self.nrng, self.holding = g.state, g.rng, g.nrng, g.holding
         what = undone_msg.get("action") or undone_msg.get("mode") or undone_msg.get("slot") or ""
         self.state["gm"]["history"] = old_history + [
             {"ts": self.now, "action": "undo", "undid": f"{undone_msg.get('type')} {what}".strip(),
@@ -563,7 +585,7 @@ class Game:
                 "devices": [{"id": d, "role": v["role"]} for d, v in sorted(self.devices.items())],
                 "history": st["gm"]["history"][-30:], "can_undo": bool(self.changed),
                 "rpg": dict(st["rpg"]) if m == MODE_RPG else None,
-                "edu": self._edu_stats()}
+                "edu": self._edu_stats(), "companion": narrator.summary(st["learner"])}
 
     def _edu_stats(self) -> dict[str, Any]:
         from . import microlearn as ml
@@ -628,7 +650,7 @@ class Game:
             a["round_mistakes"] += 1
             a["input"] = []
             self.state["score_history"].append({"action": "altar_miss", "slot": slot})
-            text = "Spróbuj jeszcze raz."
+            text = self.say("altar_miss")
             if a["round_mistakes"] % ALTAR_HINT_AFTER == 0:
                 names = ", ".join(CARDS[x]["name"] for x in a["sequence"])
                 text = f"Podpowiedź: {names}."
@@ -641,12 +663,12 @@ class Game:
         if a["round"] >= ALTAR_ROUNDS:
             a["status"] = "won"
             self.state["world_flags"]["altar_complete"] = True
-            return self._altar_view(dev, "Ołtarz rozbłysnął! Pokonałeś wszystkie rundy.", "altar_win")
+            return self._altar_view(dev, self.milestone("altar_win", "ułożyliśmy runy na ołtarzu", 4, self.say("altar_win")), "altar_win")
         a["round"] += 1
         a["sequence"].append(self.rng.choice(sorted(CARDS)))
         a["input"] = []
         a["round_mistakes"] = 0
-        return self._altar_view(dev, f"Dobrze! Runda {a['round']}. Zapamiętaj nową kolejność.")
+        return self._altar_view(dev, self.say("altar_round", n=a["round"]))
 
     # --------------------------------------------------------- Strażnicy lasu
     def _forest_new(self) -> None:
@@ -715,10 +737,13 @@ class Game:
         if f["task"] >= len(FOREST_TASKS):
             f["status"] = "won"
             self.state["world_flags"]["forest_complete"] = True
-            return self._forest_view(dev, f"Zdobyto: {task['reward_name']}. Wszystkie skarby lasu zebrane!",
-                                     "forest_win", 100)
+            text = self.milestone("forest_win", "zebraliśmy wszystkie skarby lasu", 5,
+                                  f"{self.say('forest_task', reward=task['reward_name'])} {self.say('forest_win')}")
+            return self._forest_view(dev, text, "forest_win", 100)
         nxt = FOREST_TASKS[f["task"]]
-        return self._forest_view(dev, f"Zdobyto: {task['reward_name']}. {nxt['say']}")
+        text = self.note("forest_task", f"znaleźliśmy: {task['reward_name']}", 2,
+                         f"{self.say('forest_task', reward=task['reward_name'])} {nxt['say']}")
+        return self._forest_view(dev, text)
 
     # -------------------------------------------------------- Nie obudź smoka
     def _dragon_new(self) -> None:
@@ -741,14 +766,14 @@ class Game:
             return self._dragon_view(dev, "Nowa gra. Smok znów śpi.")
         self.state["round"] += 1
         if slot != d["goal_slot"]:
-            return self._dragon_noise(dev, "To nie to, czego chce smok!")
+            return self._dragon_noise(dev, self.say("dragon_wrong"))
         d["progress"] += 1
         self.state["score_history"].append({"action": "dragon_ok", "slot": slot})
         if d["progress"] >= DRAGON_GOAL:
             d["status"] = "won"
-            return self._dragon_view(dev, "Smok uśmiecha się przez sen. Wygrałeś!", "dragon_win")
+            return self._dragon_view(dev, self.milestone("dragon_win", "uśpiliśmy smoka bez hałasu", 3, self.say("dragon_win")), "dragon_win")
         d["goal_slot"] = self.rng.choice(sorted(CARDS))
-        return self._dragon_view(dev, f"Cicho. Smok śni o: {CARDS[d['goal_slot']]['name']}.")
+        return self._dragon_view(dev, self.say("dragon_ok", name=CARDS[d["goal_slot"]]["name"]))
 
     def _dragon_noise(self, dev: str, text: str) -> list[dict[str, Any]]:
         d = self.state["dragon"]
@@ -797,7 +822,7 @@ class Game:
         self.holding[dev] = None
         self.scene_id += 1
         if self.state["mode"] == MODE_DRAGON:
-            return self._dragon_noise(dev, "Za głośno!")
+            return self._dragon_noise(dev, self.say("dragon_loud"))
         if self.state["mode"] in (MODE_ALTAR,) + FULL_MODES:
             return []  # przytrzymanie nie ma znaczenia w tym trybie
         if duration_ms < MIN_HOLD_MS:

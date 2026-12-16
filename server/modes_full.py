@@ -127,7 +127,7 @@ def rpg_tap(g, dev: str, slot: int):
     if r["monster_hp"] <= 0:
         r["status"] = "won"
         g.state["world_flags"]["rpg_victory"] = True
-        say.append("Potwór pokonany!")
+        say.append(g.milestone("rpg_win", "pokonaliśmy potwora", 4, g.say("rpg_win")))
         return rpg_view(g, dev, " ".join(say))
     if r["regen"] > 0:
         r["regen"] -= 1
@@ -149,7 +149,7 @@ def rpg_tap(g, dev: str, slot: int):
             absorbed = min(r["shield"], dmg)
             r["shield"] -= absorbed
             r["hero_hp"] = max(0, r["hero_hp"] - (dmg - absorbed))
-            say.append(f"Potwór uderza za {dmg - absorbed}.")
+            say.append(g.say("rpg_hit", n=dmg - absorbed))
         if r["hero_hp"] <= 0:
             r["status"] = "lost"
             say.append("Padłeś. Dotknij kartę, by spróbować ponownie.")
@@ -197,8 +197,8 @@ def escape_tap(g, dev: str, slot: int):
         if e["idx"] >= len(e["steps"]):
             e["status"] = "won"
             g.state["world_flags"]["escape_complete"] = True
-            return escape_view(g, dev, f"{role}. Drzwi się otwierają. Uciekłeś!")
-        return escape_view(g, dev, f"{role}. Coś się zmieniło.")
+            return escape_view(g, dev, g.milestone("escape_win", "uciekliśmy z zamkniętego pokoju", 5, g.say("escape_win", role=role)))
+        return escape_view(g, dev, g.say("escape_step", role=role))
     if e["idx"] < ESCAPE_RUNES:
         e["mistakes"] += 1
         e["idx"] = 0
@@ -324,7 +324,7 @@ def edu_tap(g, dev: str, slot: int):
             g.state["round"] += 1
             grade = _edu_record(g, e, True)
             g.state["score_history"].append({"action": "edu_correct", "word": e["word"], "points": pts})
-            text = f"Dobrze! Plus {pts}."
+            text = g.say("edu_correct", pts=pts)
             if grade < 4 and e["reinserts"] < EDU_MAX_REINSERTS:
                 e["queue"].append(e["card"])     # trudne słówko dostaje kolejną okazję
                 e["reinserts"] += 1
@@ -335,7 +335,7 @@ def edu_tap(g, dev: str, slot: int):
         extra = ""
         if e["wrong"] == 2 and _edu_eliminate(g, e):
             extra = " Jedna odpowiedź odpada." + _hard_hint(g, e)
-        return edu_view(g, dev, "Spróbuj jeszcze raz." + extra)
+        return edu_view(g, dev, g.say("edu_retry") + extra)
     if slot == 5:   # Podpowiedź
         if e["answered"]:
             return edu_view(g, dev, "Już odpowiedziałeś.")
@@ -361,7 +361,7 @@ def edu_tap(g, dev: str, slot: int):
             e["status"] = "done"
             e["q"] = len(e["queue"]) - 1
             g.state["world_flags"]["edu_complete"] = True
-            return edu_view(g, dev, f"Koniec rundy. Zdobyłeś {e['score']} punktów.")
+            return edu_view(g, dev, g.milestone("edu_done", "skończyliśmy rundę słówek", 3, g.say("edu_done", score=e["score"])))
         _edu_question(g)
         return _say_question(g, dev, e)
     if slot == 11:  # Nauka smoka
@@ -371,5 +371,6 @@ def edu_tap(g, dev: str, slot: int):
             return edu_view(g, dev, "Smok już to umie.")
         e["taught"] = True
         e["dragon_xp"] += 1
-        return edu_view(g, dev, f"Uczysz smoka: {e['word']} to {e['options'][e['answer_slot'] - 1]}.")
+        return edu_view(g, dev, g.note("edu_taught", f"nauczyliśmy się słowa {e['word']}", 1,
+                                       f"Uczysz smoka: {e['word']} to {e['options'][e['answer_slot'] - 1]}."))
     return edu_view(g, dev, EDU_HELP)    # 12: Instrukcja

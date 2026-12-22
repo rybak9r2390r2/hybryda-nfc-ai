@@ -12,7 +12,7 @@ from typing import Any
 
 from . import narrator
 
-RULES_VERSION = "2B.1"
+RULES_VERSION = "2B.2"
 
 # Sloty 1-4 (Etap 1A). Pozostałe sloty dojdą w Etapie 2A.
 CARDS = {
@@ -202,6 +202,11 @@ class Game:
         out = self._route_from_gm(msg, out)
         if kind in ("device_hello", "gm_action") or after != before:
             out += [self._gm_state(d) for d, v in self.devices.items() if v["role"] == "gm"]
+        for event in out:
+            if event.get("type") == "render":
+                event["mode"] = self.state["mode"]
+                if event["screen"] == "charging":
+                    event["per_100ms"] = CHARGE_PER_100MS
         if self.state["mode"] in FULL_MODES:
             meta = {str(k): {"symbol": v["symbol"], "name": v["name"], "color": v["color"]}
                     for k, v in CARD_CATALOG.items()}
@@ -289,6 +294,7 @@ class Game:
             role = msg.get("role", "console")
             role = role if isinstance(role, str) else "console"
             if dev in self.devices and self.devices[dev]["role"] == role:
+                self.holding[dev] = None
                 return [] if role == "gm" else self._resync(dev)   # ponowne połączenie: bez resetu gry
             self.devices[dev] = {"role": role, "since": ts}
             self.holding[dev] = None
@@ -300,6 +306,11 @@ class Game:
         if (self.state["gm"]["paused"] and self.devices[dev]["role"] != "gm"
                 and kind in ("sensor", "sensors", "card_tap", "card_hold_start", "card_hold_end")):
             return []  # pauza: konsole nie wpływają na grę
+        if kind == "card_cancel":
+            if self.holding.get(dev) is None or self.holding[dev] != msg.get("slot"):
+                return []
+            self.holding[dev] = None
+            return self._resync(dev)
         if kind == "reset":
             return self._reset(dev)
         if kind == "set_mode":
@@ -315,13 +326,17 @@ class Game:
         if kind in ("card_tap", "card_hold_start", "card_hold_end"):
             slot = msg.get("slot")
             active = CARD_CATALOG if self.state["mode"] in FULL_MODES else CARDS
-            if slot not in active:
+            if type(slot) is not int or slot not in active:
                 return [self._err(dev, "slot_not_available")]
             if kind == "card_tap":
                 return self._tap(dev, slot)
             if kind == "card_hold_start":
                 return self._hold_start(dev, slot)
-            return self._hold_end(dev, slot, int(msg.get("duration_ms", 0)))
+            duration = msg.get("duration_ms")
+            if type(duration) is not int or duration < 0:
+                self.holding[dev] = None
+                return [self._err(dev, "invalid_duration")]
+            return self._hold_end(dev, slot, duration)
         return [self._err(dev, "unknown_type")]
 
     def _welcome(self, dev: str) -> list[dict[str, Any]]:
@@ -507,6 +522,7 @@ class Game:
         elif a == "pause":
             gm["paused"] = not gm["paused"]
             if gm["paused"]:
+                self.holding = dict.fromkeys(self.devices)
                 self.scene_id += 1
                 out = [{"to": d, "type": "render", "screen": "paused", "scene_id": self.scene_id}
                        for d in self._consoles()] + [self._narrate(d, "Pauza.") for d in self._consoles()]

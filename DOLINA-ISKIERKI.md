@@ -1,8 +1,8 @@
 # Dolina Iskierki • księga gry i przewodnik do dalszej pracy
 
-**Wersja 1.3 • 22 grudnia 2026 • pierwszy grywalny rozdział PC**
+**Wersja 1.4 • 22 grudnia 2026 • pierwszy grywalny rozdział PC**
 
-Repozytorium [rybak9r2390r2/hybryda-nfc-ai](https://github.com/rybak9r2390r2/hybryda-nfc-ai/tree/android/wyprawa) · gałąź `android/wyprawa` · sprawdzony punkt odniesienia `bb671c9e9f3d9279eeb693ada8d4dfb0560c87b9`.
+Repozytorium [rybak9r2390r2/hybryda-nfc-ai](https://github.com/rybak9r2390r2/hybryda-nfc-ai/tree/main) · gałąź `main` · sprawdzony punkt odniesienia `095b83df61e20b308135ff5ec6e024cf48c3bc13`.
 
 > **Gdyby z całej gry została jedna scena.** Dwoje dzieci kuca obok kartonu. Ze środka słychać cichutkie mruczenie. Jedno odtwarza rytm łapkami, drugie przytyka do pudełka papierowy klucz. Z kartonu odzywa się bardzo poważny głos. „Dziękuję za otwarcie drzwi. Czy możecie je teraz zamknąć? Chcę wejść jeszcze raz”. Dzieci wybuchają śmiechem. Telefon przez cały czas trzyma dorosły.
 
@@ -10,9 +10,9 @@ Repozytorium [rybak9r2390r2/hybryda-nfc-ai](https://github.com/rybak9r2390r2/hyb
 
 Skopiuj poniższy akapit razem z plikiem albo wskaż ten plik w repozytorium.
 
-> Przejmujesz rodzinną grę „Dolina Iskierki” w projekcie Hybryda NFC-AI. Przeczytaj tę księgę w całości. Rozmawiamy po polsku. Użytkownik zlecił budowę na komputerze. Zacznij od rozdziału 20, sprawdź stan repozytorium i zachowaj istniejące zapisy. Wcześniejsze plany opisują historię pomysłów. Android czeka do sprawdzenia zabawy na PC. Każdą nowość trzeba móc przetestować na jednym komputerze bez telefonu i zakupów. Nie uruchamiaj samoczynnie okien ani plików BAT u użytkownika. Przy zmianach wykonaj testy bez okien i napisz, czego nie sprawdziłeś na żywo. Nie publikuj zmian na main. Nie modyfikuj Planera2. Jeżeli nie widzisz repozytorium, korzystaj z opisu poniżej i zaznacz, że stan kodu pozostaje niezweryfikowany.
+> Przejmujesz rodzinną grę „Dolina Iskierki” w projekcie Hybryda NFC-AI. Przeczytaj tę księgę w całości. Rozmawiamy po polsku. Użytkownik zlecił budowę na komputerze. Zacznij od rozdziałów 20 i 21, sprawdź stan repozytorium i zachowaj istniejące zapisy. Wcześniejsze plany opisują historię pomysłów. Android czeka do sprawdzenia zabawy na PC. Każdą nowość trzeba móc przetestować na jednym komputerze bez telefonu i zakupów. Nie uruchamiaj samoczynnie okien ani plików BAT u użytkownika. Przy zmianach wykonaj testy bez okien i napisz, czego nie sprawdziłeś na żywo. Pobierz aktualny stan z main. Nowe prace prowadź na osobnej gałęzi, a scalenie z main uzgodnij z użytkownikiem. Nie modyfikuj Planera2. Jeżeli nie widzisz repozytorium, korzystaj z opisu poniżej i zaznacz, że stan kodu pozostaje niezweryfikowany.
 
-**Punkt wznowienia.** [Port Gwiazd](pc/README.md) i Poczta Kuzynów są grywalne na komputerze. Zacznij od rozdziału 20. Wspólne zainteresowania, życzliwość i kontakt na odległość bez obowiązku posiadania telefonu są priorytetem.
+**Punkt wznowienia.** [Port Gwiazd](pc/README.md) i Poczta Kuzynów są grywalne na komputerze. Zacznij od rozdziałów 20 i 21. Wspólne zainteresowania, życzliwość i kontakt na odległość bez obowiązku posiadania telefonu są priorytetem.
 
 ## 2. Co ma zostać w pamięci po zabawie
 
@@ -575,3 +575,65 @@ W poczcie nie ma otwartego czatu, obcych kontaktów, publicznych rankingów, rea
 ### Kontynuacja techniczna
 
 Źródła w [pc/](pc/). Edytuj szablon i moduły, następnie generuj HTML i ZIP przez `python pc/build.py`. Polecenia `node pc/test.cjs` i `python pc/check.py` uruchamiają odpowiednio symulacje zasad oraz testy paczki w Chrome z Playwright. Sprawdzono sześć scenariuszy reguł i 600 losowych przebiegów, widoki przy pięciu szerokościach, powrót do tury, przeniesienie zapisu oraz obieg pocztówki między dwoma izolowanymi profilami. Do sprawdzenia z ludźmi pozostają czas i zrozumiałość gry, dźwięk, działanie na komputerze szkoły oraz kontakt między realnymi domami. Nie ma jeszcze sieciowego serwera wspólnej kampanii.
+
+## 21. Następna przygoda • „Paczka, która nie mieściła się w żadnym domu”
+
+**Status 1.4.** Po scaleniu gałąź główna to `main`. Rozdział 20 opisuje działającą grę. Ten rozdział jest propozycją kolejnego kroku, do sprawdzenia najpierw przy stole. Wersja 1.4 zmienia tylko księgę.
+
+### Co dzieci zobaczą następnego ranka
+
+Na molo stoi pół paczki. Krawędź jest idealnie gładka. Nela zagląda do środka.
+
+> „Przesyłka do… obojga? Mam tu pół adresu, pół znaczka i pół kanapki. W sprawie kanapki odmawiam składania zeznań.”
+
+Gdy druga grupa otworzy swoją połówkę, usłyszy inny fragment.
+
+> „Jeżeli widzicie gdzieś przednią połowę kota, powiedzcie jej, żeby przestała iść. Tylna połowa jeszcze zakłada kalosze.”
+
+Zwykła odpowiedź z Poczty Kuzynów staje się częścią świata. Jedno dziecko wybrało kocie uszy, drugie ogon jak sprężyna. Po złożeniu pocztówki w obu portach pojawia się ten sam mały stworek. Po jednej stronie słychać cichutkie wołanie, po drugiej ktoś nieustannie odbija się od sufitu. Dopiero dzieci wiedzą, dlaczego dzieją się obie rzeczy.
+
+**Rodzinny rytuał.** Zanim gra odsłoni wspólny obrazek, obie grupy rysują własną wersję stworzenia na papierze. Odkładają rysunki do koperty „Otworzyć, kiedy się zobaczymy”. Podczas spotkania pokazują je jednocześnie. Jeśli na jednym rysunku stworek ma sześć nóg, a na drugim nie ma żadnej, zadaniem jest wymyślenie historii, co stało się po drodze. Nie ma wzorca do oceniania prac.
+
+### Pierwsze zadanie • „Kichnięcie pod pomostem”
+
+1. **Ślad.** Po połączeniu obu części rysunkowej pocztówki na Molo pojawia się zamknięta paczka. Grę można zamknąć. Paczka czeka także po ukończeniu rozdziału i nie znika po nocy.
+2. **Odkrycie.** Po kliknięciu wystają tylko uszy, czubek albo rogi. Dzieci zgadują, co jest w środku. Po chwili wysuwa się druga część. Każda grupa rozpoznaje swój wkład. W grze solo Nela może dostarczyć drugą połowę wprost z fikcyjnego urzędu pocztowego.
+3. **Kłopot.** Pod pomostem coś kicha. To malutki obłok, który boi się wypłynąć. Pierwsza cecha stworka pomaga go znaleźć. Druga pozwala mu pomóc. Prowadzący czyta po jednym zadaniu i odwraca ekran. Dzieci mogą wykonać ruch, dźwięk lub pokazać rysunek.
+4. **Skutek.** Obłok zostaje nad portem. Kiedy następnym razem klikniemy latarnię, spróbuje nadać znak wymyślony przez dzieci. Przy dwóch błyskach robi dwa małe deszcze. Nela otwiera parasol dopiero po drugim i mówi „Doskonale. Nareszcie suchy parasol”.
+5. **Powrót po czasie.** W kronice pojawia się jedno konkretne wspomnienie, np. „Kocie uszy znalazły obłok. Sprężynowy ogon pomógł mu wrócić na niebo”. Przy kolejnej wyprawie można wybrać stworka jako gościa obozu. Poboczna przygoda nie blokuje walki ani następnego dnia.
+
+### Sześć krótkich prób daje dziewięć wariantów
+
+Wybory już występują w rysunkowej pocztówce. Połącz jeden wiersz z pierwszej części z jednym z drugiej. Każda para powinna dać inną scenę bez konieczności pisania dziewięciu osobnych misji.
+
+| Część | Znak z pocztówki | Zadanie przy stole | Wariant cichy |
+|---|---|---|---|
+| Odkrycie | Kocie uszy | Prowadzący szeleści papierem za jednym z dwóch pudełek. Wskaż, skąd dochodzi dźwięk. | Pokaż poruszający się róg kartki. |
+| Odkrycie | Smoczy czubek | Czubek reaguje na ciepło. Dzieci udają detektor, a prowadzący podaje „cieplej” lub „chłodniej”. | Zbliżaj do siebie dłonie. |
+| Odkrycie | Rogi z liści | Wśród trzech papierowych listków poszukajcie dwóch z pasującym wzorem żyłek. | Porównajcie zagięcia palcem. |
+| Ratunek | Płetwy w kaloszach | Ułóżcie z kartek suchą drogę przez kałuże dla papierowej figurki. | Poprowadź palec po trasie. |
+| Ratunek | Kółka od walizki | Zbudujcie z kartki wózek na obłok i wymyślcie, jak go zatrzymać na końcu stołu. | Narysujcie hamulec. |
+| Ratunek | Ogon jak sprężyna | Pokażcie dłońmi, jak obłok odbija się trzy razy i powoli ląduje na niebie. | Ułóżcie trzy strzałki wysokości. |
+
+### Trzy kolejne kluby • propozycje po sprawdzeniu pierwszego
+
+- **Muzyka • Hymn dwóch domów.** Rytm jednej grupy i zakończenie drugiej stają się kołysanką w obozie. Każdy może dodać gest. W dniu rodzinnego spotkania jedna grupa zaczyna, druga rozpoznaje moment wejścia.
+- **Wynalazki • Linia pocztowa Neli.** Napęd i lądowisko wyznaczają wygląd maszyny, która przywozi list. Raz na wyprawę dostarcza wskazówkę z dalekiej lokacji. Gdy w grze jest żagiel z gazety, Nela próbuje czytać go podczas lotu.
+- **Przyroda • Hotel między ogrodami.** Dach powstaje w jednym miejscu, drzwi w drugim. Każdy dom poznaje innego gościa. Na kolejnym spotkaniu dzieci porównują ślady i dochodzą do wniosku, że to ten sam ślimak podróżujący z dwiema walizkami.
+
+### Wariant szkolny • „Muzeum rzeczy niemożliwych”
+
+Nauczyciel przygotowuje stoliki, papierowe koperty i jedno stanowisko komputerowe. Grupa A wymyśla górę stworka, B kończy zwierzaka A, C kończy zwierzaka B, a A kończy zwierzaka C. Każda grupa coś rozpoczyna i coś dostaje. Nauczyciel rozdziela kartki bez publicznego wybierania ulubionych osób. Gdy brakuje grupy, rolę przejmuje Nela. Pod koniec każdy stół urządza eksponat z nazwą, odciskiem łapki i jedną śmieszną zasadą opieki. Zwiedzający mogą dopowiedzieć, co stworek robi nocą. Bez ocen i głosowania na najlepszy stolik.
+
+**Co sprawdzić po pierwszej próbie.** Czy każde dziecko umie wskazać, co wniosła druga grupa? Czy ktoś został bez zajęcia w oczekiwaniu na odpowiedź? Czy dzieci chcą pokazać sobie papierowe prace przy następnym spotkaniu? Jeśli nie, uprościć zabawę przed dodaniem następnych nagród.
+
+### Przekazanie programistyczne • pierwszy mały zakres
+
+1. Sprawdź aktualne `pc/mail.js`, `pc/app.js`, `pc/port.js` i `pc/rules.js`. Na początek obsłuż wyłącznie klub rysowania, jedną wybraną pocztówkę i zadanie na Molo. Zostaw obecne kody 7 i 9 cyfr. Obie strony mają w albumie opis kompletnej odpowiedzi, ale każda rozgrywa lokalną scenę we własnym tempie.
+2. W albumie dodaj „Zaproś do portu”. Pokaż dorosłemu, jakie dwie cechy zostaną skopiowane. Zapisz w świecie tylko wersję wyglądu, wybrane cechy i etap zadania. Nie kopiuj pełnego kodu, nadawcy, danych szkoły, zdjęć ani treści całego albumu. Wyczyszczenie poczty nie usuwa już zaproszonej postaci. Wyjaśnij to w potwierdzeniu.
+3. Stwórz jedną sylwetkę i sześć wymiennych elementów graficznych. Wygląd zależy od cech. Nie uzależniaj go od godziny, losowania ani urządzenia. Nie używaj kodu jako potwierdzenia tożsamości. Ta sama para cech może powstać u różnych rodzin.
+4. Oddziel „rozegraj jeszcze raz” od „odbierz nagrodę”. Zaproszenie tej samej kombinacji nie tworzy duplikatów ani dodatkowych nagród. Stare zapisy bez gościa nadal się otwierają. Dodaj walidację, eksport i import. Zadanie nie może przestawić tury Admirała, zużyć przedmiotu ani zmienić wyniku głównej gry.
+5. W testach sprawdź wszystkie dziewięć par cech, stary zapis, odświeżenie w połowie, dwukrotne zaproszenie, brak drugiej grupy i wyczyszczenie poczty. W dwóch niezależnych profilach przeglądarki ten sam komplet ma dać ten sam wygląd. Ukończenie w pierwszym domu nie może samo ukończyć próby w drugim.
+6. Dopiero po próbie rodzinnej zdecyduj, czy rozszerzać następne kluby. Nie dodawaj obowiązkowych kont dzieci, czatu ani presji terminów. Nadal pierwszeństwo ma gra na komputerze.
+
+**Krótki start kolejnej sesji.** „Przeczytaj rozdziały 20–21 księgi na main. Sprawdź, co już istnieje w kodzie. Jeżeli proszę o budowę, zacznij od jednej paczki na Molo z klubu rysowania. Zachowaj stare zapisy. Przetestuj oba domy na jednym komputerze i napisz, czego nie sprawdziłeś z rodziną”.

@@ -2,6 +2,8 @@
 
 Rozpakuj ZIP, otwórz **Jeden-komputer.html** w Chrome lub Edge albo kliknij **START.bat**. Nie wpisuj adresu IP ani kodów. Ten symulator nie uruchamia serwera i nie wymaga Pythona.
 
+- Domyślnie działa tryb **Kreskówka**. Każda postać ma inny rytm, wysokość głosu i krótki motyw. Możesz wyłączyć sam motyw. Aby porównać obie wersje, odznacz Kreskówka i kliknij Powtórz. Niektóre głosy systemowe ignorują zmianę wysokości.
+- Dla własnych nagrań tryb Kreskówka zmienia prędkość i wysokość, a przy dostępnym Web Audio dodaje filtr i delikatne echo. Nie zmienia plików na dysku.
 - Kliknij Zawołaj. Wybierz polski głos dla aktywnej maskotki i kliknij Sprawdź głos. Możesz też wpisać własne zdanie.
 - Odtwórz wyprawę uruchamia cztery stacje po kolei. Zmiana roli zamienia dwie postacie miejscami. Stop przerywa kolejkę.
 - Jeśli lektor nie działa, sprawdź głośność, wyciszenie karty i dostępność polskiej mowy w systemie. Możesz też wybrać z dysku plik audio dla każdej postaci. Zastępuje on podstawowe zawołanie, również podczas wyprawy. Własne teksty i podpowiedzi nadal używają syntezy.

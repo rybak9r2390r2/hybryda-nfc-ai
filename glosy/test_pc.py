@@ -16,11 +16,12 @@ with sync_playwright() as pw:
  p.close()
  p=b.new_page(viewport={"width":1200,"height":850})
  p.on("pageerror",lambda e: errors.append(str(e)))
- p.add_init_script("""window.lines=[];Object.defineProperty(window,'speechSynthesis',{value:{
- getVoices(){return []},cancel(){},speak(u){lines.push(u.text);setTimeout(()=>u.onend(),100)}
+ p.add_init_script("""window.lines=[];window.tones=[];Object.defineProperty(window,'speechSynthesis',{value:{
+ getVoices(){return []},cancel(){},speak(u){lines.push(u.text);tones.push([u.rate,u.pitch]);setTimeout(()=>u.onend(),100)}
  }});""")
  p.goto(url)
  p.screenshot(path=str(Path(__file__).parent.parent/"pc.png"))
+ p.uncheck("#cartoon")
  p.click("#tour")
  p.wait_for_function("lines.length===4")
  assert p.evaluate("lines.every((t,i)=>t===roles[slots[i]][4])")
@@ -45,7 +46,20 @@ with sync_playwright() as pw:
  p.click("#smok .primary")
  p.wait_for_function("document.getElementById('state').textContent.includes('Odtworzono')")
  assert p.evaluate("lines.length===6")
+ p.check("#cartoon")
+ p.click("#smok .primary")
+ p.wait_for_function("audio && audio.playbackRate>1 && audio.ended")
  p.click("#forget")
+ p.evaluate("lines=[];tones=[]")
+ p.click("#tour")
+ p.wait_for_function("document.getElementById('step').textContent==='Koniec wyprawy'")
+ assert p.evaluate("lines.join(' ')===slots.map(k=>roles[k][4]).join(' ')")
+ assert p.evaluate("new Set(tones.map(v=>v[1])).size>=8")
+ p.click("#tour")
+ p.click("#stop")
+ count=p.evaluate("lines.length")
+ p.wait_for_timeout(950)
+ assert p.evaluate("lines.length") == count
  assert not errors,errors
  b.close()
  print("OK")

@@ -18,6 +18,7 @@ textarea{width:100%;min-height:78px;resize:vertical;font-weight:400;background:#
 ol{font-size:14px;padding-left:22px;margin:0;color:#d9e8dd}
 @media(max-width:850px){#cast{grid-template-columns:repeat(2,minmax(0,1fr))}#desk{grid-template-columns:1fr}article svg{height:110px}}
 @media(max-width:500px){article{padding:8px}article button,article select{font-size:13px;padding:8px 4px}h1{font-size:32px}#cast{gap:7px}}
+input[type=checkbox]{accent-color:#ffc962;width:19px;height:19px;vertical-align:middle}label:has(input[type=checkbox]){cursor:pointer;color:#ffdc91;font-weight:650}#style{color:#c4f1d0}
 </style>
 <main><header><div><em>Hybryda　 /　 jeden komputer</em><h1>Głosy Doliny</h1></div>
 <div class="row"><button id="tour" class="primary">▶ Odtwórz wyprawę</button><button id="stop">■ Stop</button></div></header>
@@ -30,6 +31,8 @@ ol{font-size:14px;padding-left:22px;margin:0;color:#d9e8dd}
 <div class="row"><button id="repeat">↻ Powtórz</button><button class="primary" id="say">Powiedz mój tekst</button></div>
 </section>
 <section><em>Próba głosu</em><h2>Jeden głośnik</h2>
+<div class="row"><label><input id="cartoon" type="checkbox" checked> Kreskówka</label><label><input id="chime" type="checkbox" checked> Dźwięk postaci</label></div>
+<small id="style"></small>
 <select id="voices" aria-label="Głos"></select><button id="test">Sprawdź głos</button>
 <small id="hint"></small>
 <label>Własne nagranie zamiast „Zawołaj” dla wybranej postaci<input id="record" type="file" accept="audio/*" style="display:block;width:100%;margin-top:7px"></label>
@@ -95,6 +98,58 @@ $("record").onchange=e=>{
 };
 $("forget").onclick=()=>{stop();URL.revokeObjectURL(clips[chosen].url);delete clips[chosen];recInfo()};
 let slots=[...keys],chosen=keys[0],texts={},prefs={},run=0,next,guard,utterance,voices=[];
+// Tempo, wysokość, pauza, tempo nagrania i krótki motyw każdej postaci.
+const actors={
+ sowa:{name:"Dociekliwa sowa",beats:[[.93,1.35,240],[.88,1.03,160],[1.04,1.21,200]],speed:1.09,
+       notes:[[0,360,485,.19],[.24,420,310,.27]]},
+ smok:{name:"Rozbrykany smok",beats:[[1.18,1.22,90],[1.04,.89,140],[1.14,1.14,80]],speed:1.16,
+       notes:[[0,130,470,.13],[.13,340,185,.14],[.28,250,650,.18]]},
+ wilk:{name:"Nieśmiały wilczek",beats:[[.86,1.52,290],[1.11,1.25,120],[.98,1.42,210]],speed:1.23,
+       notes:[[0,350,630,.22],[.21,630,395,.32]]},
+ kamyk:{name:"Kamienny bas",beats:[[.76,.62,300],[.88,.79,230],[.72,.59,310]],speed:.83,
+       notes:[[0,185,76,.18],[.22,144,61,.25]]}
+};
+let ctx,bus;
+function detach(){if(bus){bus.disconnect();bus=null}}
+function intro(k){
+ if(!window.AudioContext)return 0;
+ try{
+  ctx??=new AudioContext();
+  if(ctx.state==="suspended")ctx.resume().catch(()=>{});
+  bus=ctx.createGain();bus.connect(ctx.destination);
+  if(!$("chime").checked)return 0;
+  let end=0;
+  for(const [offset,a,b,len] of actors[k].notes){
+   const t=ctx.currentTime+offset,o=ctx.createOscillator(),v=ctx.createGain();
+   o.type=k==="kamyk"||k==="smok"?"triangle":"sine";
+   o.frequency.setValueAtTime(a,t);o.frequency.exponentialRampToValueAtTime(b,t+len);
+   v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(.105,t+.027);
+   v.gain.exponentialRampToValueAtTime(.0001,t+len);
+   o.connect(v).connect(bus);o.start(t);o.stop(t+len);end=offset+len;
+  }
+  return Math.round(end*1000)+40
+ }catch{return 0}
+}
+function colorClip(el,k){
+ el.preservesPitch=false;el.playbackRate=actors[k].speed;
+ if(!bus||ctx.state!=="running")return;
+ const filter=ctx.createBiquadFilter(),delay=ctx.createDelay(),echo=ctx.createGain();
+ filter.type=k==="kamyk"?"lowshelf":"peaking";
+ filter.frequency.value={sowa:1850,smok:940,wilk:2350,kamyk:260}[k];
+ filter.gain.value=3;
+ delay.delayTime.value=k==="kamyk"?.135:.073;echo.gain.value=k==="kamyk"?.23:.09;
+ const level=ctx.createGain();level.gain.value=.68;
+ ctx.createMediaElementSource(el).connect(filter).connect(level);
+ level.connect(bus);level.connect(delay).connect(echo).connect(bus)
+}
+function describe(){
+ $("style").textContent=$("cartoon").checked?actors[chosen].name+" · zmienne tempo, pauzy i ton":"Zwykły głos · oryginalne tempo";
+ $("chime").disabled=!$("cartoon").checked
+}
+$("cartoon").onchange=()=>{stop();describe()};
+$("chime").onchange=stop;
+
+
 function cast(){
  $("cast").innerHTML=slots.map((k,i)=>'<article id="'+k+'"><em>Stacja 0'+(i+1)+'</em>'+pet(roles[k][0])+
  '<select aria-label="Rola stacji '+(i+1)+'" onchange="assign('+i+',this.value)">'+keys.map(v=>'<option value="'+v+'" '+(v===k?'selected':'')+'>'+roles[v][1]+'</option>').join("")+'</select>'+
@@ -102,7 +157,7 @@ function cast(){
 }
 function assign(i,k){
  const j=slots.indexOf(k);[slots[i],slots[j]]=[slots[j],slots[i]];
- stop();cast();show(k,roles[k][4]);$("state").textContent="Zamieniono role."
+ stop();lastPlay=null;cast();show(k,roles[k][4]);$("state").textContent="Zamieniono role."
 }
 function refresh(){
  voices=synth?synth.getVoices().filter(v=>v.lang.toLowerCase().startsWith("pl")).sort((a,b)=>Number(b.localService)-Number(a.localService)):[];
@@ -112,17 +167,18 @@ function refresh(){
  $("hint").textContent=voices.length?"Wybór dotyczy postaci "+roles[chosen][1]+". Głosy sieciowe mogą wymagać internetu.":"Jeśli nic nie słychać, sprawdź polski głos w Windows i spróbuj w Edge. Tekst zawsze widać na ekranie."
 }
 function show(k,t){
- chosen=k;recInfo();$("speaker").textContent=roles[k][1];$("words").textContent=t;$("custom").value=texts[k]||"";refresh();
+ chosen=k;describe();recInfo();$("speaker").textContent=roles[k][1];$("words").textContent=t;$("custom").value=texts[k]||"";refresh();
  document.querySelectorAll("article").forEach(a=>a.classList.toggle("active",a.id===k))
 }
 function stop(){
- run++;if(audio){audio.pause();audio=null}clearTimeout(next);clearTimeout(guard);if(synth)synth.cancel();
+ run++;detach();if(audio){audio.pause();audio=null}clearTimeout(next);clearTimeout(guard);if(synth)synth.cancel();
  $("step").textContent="Pilot";$("state").textContent="Zatrzymano";
  document.querySelectorAll("article").forEach(a=>a.classList.remove("active"))
 }
+let lastPlay;
 function play(i,kind,tour=false,own=""){
  stop();const id=run,k=slots[i],r=roles[k],text=own||r[kind];
- show(k,text);$("step").textContent=tour?"Wyprawa · "+(i+1)+" / 4":"Stacja 0"+(i+1);
+ lastPlay={k,kind,own};show(k,text);$("step").textContent=tour?"Wyprawa · "+(i+1)+" / 4":"Stacja 0"+(i+1);
  $("state").textContent="Przygotowuję głos…";
  let finished=false;
  function done(ok){
@@ -133,24 +189,43 @@ function play(i,kind,tour=false,own=""){
   if(tour&&i<3)next=setTimeout(()=>play(i+1,4,true),ok?1500:5500);
   else if(tour)$("step").textContent="Koniec wyprawy";
  }
- if(!own&&kind===4&&clips[k]){
-  audio=new Audio(clips[k].url);$("words").textContent="♫ "+clips[k].name;$("state").textContent="Nagranie · "+r[1];
-  audio.onended=()=>done(true);audio.onerror=()=>done(false);
-  audio.play().catch(()=>done(false));return
+ const cartoon=$("cartoon").checked,wait=cartoon?intro(k):0;
+ const parts=cartoon?(text.match(/[^.!?…]+[.!?…]*/g)||[text]).map(t=>t.trim()).filter(Boolean):[text];
+ const selectedVoice=voices.find(v=>v.voiceURI===prefs[k])||voices.filter(v=>v.localService)[keys.indexOf(k)%Math.max(1,voices.filter(v=>v.localService).length)]||voices[0];
+ function speakPart(n){
+  if(id!==run||finished)return;
+  if(!synth||!window.SpeechSynthesisUtterance||!parts.length)return done(false);
+  const a=actors[k],beat=cartoon?a.beats[n%a.beats.length]:[1,1,0];
+  const u=utterance=new SpeechSynthesisUtterance(parts[n]);
+  u.lang="pl-PL";u.rate=beat[0];u.pitch=beat[1]+(cartoon&&parts[n].endsWith("?")?.13:0);
+  if(selectedVoice)u.voice=selectedVoice;
+  u.onstart=()=>{if(id===run&&!finished)$("state").textContent="Mówi "+r[1]+"…"};
+  u.onend=()=>{
+   if(id!==run||finished)return;
+   if(n+1===parts.length)return done(true);
+   next=setTimeout(()=>speakPart(n+1),beat[2])
+  };
+  u.onerror=()=>done(false);
+  try{synth.speak(u)}catch{done(false)}
  }
- if(!synth||!window.SpeechSynthesisUtterance)return done(false);
- const u=utterance=new SpeechSynthesisUtterance(text);u.lang="pl-PL";u.rate=r[2];u.pitch=r[3];
- if(voices.length)u.voice=voices.find(v=>v.voiceURI===prefs[k])||voices.filter(v=>v.localService)[keys.indexOf(k)%Math.max(1,voices.filter(v=>v.localService).length)]||voices[0];
- u.onstart=()=>{if(id===run&&!finished)$("state").textContent="Mówi "+r[1]+"…"};
- u.onend=()=>done(true);u.onerror=()=>done(false);
- guard=setTimeout(()=>done(false),60000);
- try{synth.speak(u)}catch{done(false)}
+ function begin(){
+  if(id!==run)return;
+  if(!own&&kind===4&&clips[k]){
+   audio=new Audio(clips[k].url);$("words").textContent="♫ "+clips[k].name;$("state").textContent="Nagranie · "+r[1];
+   if(cartoon)colorClip(audio,k);
+   audio.onended=()=>done(true);audio.onerror=()=>done(false);
+   audio.play().catch(()=>done(false));return
+  }
+  guard=setTimeout(()=>done(false),60000);
+  speakPart(0)
+ }
+ if(wait)next=setTimeout(begin,wait);else begin()
 }
 $("voices").onchange=e=>prefs[chosen]=e.target.value;
 $("custom").oninput=e=>texts[chosen]=e.target.value;
 $("say").onclick=()=>{const t=$("custom").value.trim();if(t)play(slots.indexOf(chosen),4,false,t);else $("custom").focus()};
 $("test").onclick=()=>play(slots.indexOf(chosen),4,false,"Raz, dwa, trzy. Tu "+roles[chosen][1]+". Czy dobrze mnie słychać?");
-$("repeat").onclick=()=>play(slots.indexOf(chosen),4,false,$("words").textContent.startsWith("♫ ")? "":$("words").textContent);
+$("repeat").onclick=()=>play(slots.indexOf(chosen),lastPlay?.kind||4,false,lastPlay?.own||"");
 $("tour").onclick=()=>play(0,4,true);$("stop").onclick=stop;
 if(synth)synth.onvoiceschanged=refresh;
 cast();show(chosen,roles[chosen][4])

@@ -1,0 +1,161 @@
+<!doctype html><html lang="pl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Głosy Doliny</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#fff4d9;background:radial-gradient(ellipse at top,#296559,#08272c);min-height:100vh;font:16px/1.45 system-ui,sans-serif}
+main{width:min(100%,520px);margin:auto;padding:20px;display:grid;gap:14px}h1,h2,p{margin:0}h1,h2{font:normal 34px Georgia}h2{font-size:26px}
+small,p{color:#c3dfd9}b{color:#ffdc94}section{display:grid;gap:12px;padding:15px;border:1px solid #ffffff26;border-radius:22px;background:#08272c77}
+button,input,textarea,select{width:100%;min-width:0;background:#164345;border:1px solid #ffffff30;color:inherit;padding:12px;border-radius:14px;font:600 16px system-ui}
+button{cursor:pointer}button:disabled{opacity:.55}.gold{color:#123535;background:linear-gradient(#ffe49e,#f8bb64);box-shadow:0 3px #ab683b}
+.row{display:flex;align-items:center;gap:10px}.row>*{flex:1;min-width:0}.row svg{max-width:70px}#face svg{max-height:43vh;width:100%}#face{text-align:center}.talk .float{animation:bounce .5s ease-in-out infinite alternate}
+@keyframes bounce{to{transform:translateY(-5px)}}.blink{transform-origin:center;transform-box:fill-box;animation:blink 4s infinite}@keyframes blink{0%,95%,100%{transform:scaleY(1)}97%{transform:scaleY(.08)}}
+#note:empty{display:none}#note{position:sticky;top:6px;z-index:2;background:#ffe4aa;color:#463019;padding:10px;border-radius:12px}#list{display:grid;gap:12px}.stop{background:#713d3e}
+</style>
+<main><small>DOLINA ISKIERKI　•　STUDIO GŁOSÓW</small><h1>Głosy Doliny</h1><div id="note" role="status"></div><div id="app"></div><small id="status"></small><button onclick="leave()">Zmień urządzenie / kod</button></main>
+<script>const svg=(v,s)=>'<svg viewBox="'+v+'" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">'+s+'</svg>';
+const glyphs={
+ map:"M3 5L9 3L15 5L21 3V19L15 21L9 19L3 21ZM9 3V19M15 5V21",
+ paw:"M6 17Q12 6 18 17C21 23 14 20 12 20S3 23 6 17ZM4 8a2 2 0 1 0 .1 0M9 3a2 2 0 1 0 .1 0M15 3a2 2 0 1 0 .1 0M20 8a2 2 0 1 0 .1 0",
+ compass:"M22 12A10 10 0 1 1 2 12A10 10 0 1 1 22 12M16 8L13 13L8 16L11 11Z",
+ star:"M12 2L15 9L22 12L15 15L12 22L9 15L2 12L9 9Z",
+ steps:"M7 16Q2 4 8 3Q13 4 11 15ZM7 19L11 18L11 21L8 22ZM15 11Q12 2 17 2Q21 3 19 12ZM15 14L19 15L18 18L15 17Z",
+ gps:"M5 10A7 7 0 1 1 19 10Q19 15 12 22Q5 15 5 10M15 10A3 3 0 1 1 9 10A3 3 0 1 1 15 10",
+ arrow:"M4 12H20M14 6L20 12L14 18",
+ heart:"M12 21L3 12C-2 5 7 0 12 7C17 0 26 5 21 12Z",
+ bag:"M4 20V10A8 7 0 0 1 20 10V20Q20 22 18 22H6Q4 22 4 20M9 3V1H15V3M8 21V13H16V21M8 8H16"
+};
+function icon(k){return svg("0 0 24 24",'<path d="'+glyphs[k]+'" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>')}
+function pet(n,level=0){
+ const fur=["#66dbb8","#aecfe8","#f4b65b","#b0b88e"][n], dark=["#299c8f","#526f98","#9e5632","#5c806c"][n];
+ const other=s=>s+'<g transform="translate(120) scale(-1 1)">'+s+'</g>';
+ const horns=[
+ '<path fill="#f3b551" d="M22 38Q15 23 23 7L42 30L60 10L78 30L97 7Q105 25 98 38Z"/>'+other('<path fill="#479f89" d="M29 49Q0 21 4 48L20 62Z"/>'),
+ other('<path fill="#5879a7" d="M15 53L13 4Q38 12 49 37Z"/><path fill="#edb8a1" d="M20 40L19 16L38 33Z"/>'),
+ other('<path fill="#ce8142" d="M14 49L9 14L48 29Z"/>'),
+ '<path fill="#71c676" d="M57 33Q59 7 88 8Q78 34 57 33Q22 28 32 9Q54 10 57 33"/>'][n];
+ const face=[
+ '<ellipse cx="60" cy="72" rx="26" ry="15" fill="#bef1c7"/><path d="M51 67h1m16 0h1" stroke="#226c62" stroke-width="4" stroke-linecap="round"/>',
+ '<path fill="#f5efdf" d="M12 60L34 64L60 48L86 64L108 60L95 82L60 96L26 82Z"/><path fill="#1b3444" d="M51 67Q60 64 69 67L60 75Z"/>',
+ other('<circle fill="#fff1d2" cx="39" cy="54" r="22"/>')+'<path d="M52 64L60 59L68 64L60 74Z" fill="#bf5825"/>',
+ '<path fill="#50725c" d="M20 33L44 25L40 40ZM99 33L76 23L80 41ZM24 69L42 82L21 80Z"/>'][n];
+ return svg("0 0 120 112",'<ellipse cx="60" cy="102" rx="42" ry="7" fill="#112d3233"/><g class="float">'+
+ (level?other('<path fill="#ffce72" d="M39 92Q3 51 1 75L9 78L4 88L22 88L20 99Z"/>'):'')+
+ '<ellipse cx="60" cy="84" rx="31" ry="20" fill="'+dark+'"/>'+horns+
+ '<path fill="'+dark+'" d="M16 51C18 6 101 6 104 51L111 72Q60 115 9 72Z"/>'+
+ '<path fill="'+fur+'" d="M16 50C18 9 101 9 104 50L109 68Q60 108 11 68Z"/>'+face+
+ '<path fill="#fff2a1" d="M60 22L66 31L60 40L54 31Z"/>'+
+ other('<g class="blink"><ellipse fill="#142d39" cx="39" cy="53" rx="10" ry="12"/><circle fill="#ffbf52" cx="39" cy="55" r="7"/><ellipse fill="#132731" cx="39" cy="53" rx="4" ry="8"/><circle fill="#fff" cx="35" cy="49" r="3"/></g><ellipse fill="'+fur+'" cx="38" cy="97" rx="12" ry="8"/>')+
+ (n===2?'':'<path d="M51 75Q60 83 69 75" stroke="#24534c" fill="none" stroke-width="2.5" stroke-linecap="round"/>')+
+ (level>1?'<path fill="#fff19e" d="M41 23L36 3L52 13L60 0L68 13L84 3L79 23Z"/>':'')+'</g>');
+}
+</script>
+<script>
+const $=id=>document.getElementById(id);
+const roles={
+ sowa:[2,"Sowa Mądruś",.88,1.18,"Hu, hu! Poszukajcie czerwonego jabłka. Gdy je znajdziecie, zawołajcie smoka!","Co ma zęby, ale nigdy nie gryzie?"],
+ smok:[0,"Smok Iskierka",.86,.72,"Czuję zapach jabłka! Potrzebuję jeszcze trzech cichych klaśnięć. Potem nasłuchujcie wilczka.","Spróbujcie jeszcze raz, tym razem tak cicho jak motyle."],
+ wilk:[1,"Wilczek Lunek",1,1.32,"Tu jestem! Ułóżcie z dłoni serce i pokażcie je Kamykowi.","Auuu! Czy umiecie odpowiedzieć mi takim samym dźwiękiem?"],
+ kamyk:[3,"Golem Kamyk",.78,.82,"Widziałem wasze serce. Obudziliście las! Wracajcie razem do opiekuna po skarb.","Zastygnijcie jak kamienie, aż doliczę do trzech. Jeden. Dwa. Trzy!"]
+};
+let key="",pilot=false,token="",seq=-1,ready=false,ack=-1,status="",role="",generation=0,voice;
+const app=$("app"),note=t=>$("note").textContent=t;
+function leave(){sessionStorage.clear();location.replace(location.pathname);location.reload()}
+async function api(action,params={}){
+ const c=new AbortController(),timer=setTimeout(()=>c.abort(),4000);
+ try{
+ const r=await fetch("/event",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({key,action,...params}),signal:c.signal});
+ if(!r.ok)throw Error("Sprawdź kod, połączenie i gotowość stacji.");
+ return await r.json()
+ }finally{clearTimeout(timer)}
+}
+function login(){
+ app.innerHTML='<section><h2>Kim jest ten telefon?</h2><p>Na starym telefonie wybierz maskotkę. Na OnePlusie wybierz pilota.</p><input id="code" autocapitalize="off" spellcheck="false" placeholder="Kod z komputera"><button class="gold" onclick="enter(false)">Maskotka</button><button onclick="enter(true)">Pilot prowadzącego</button></section>'
+}
+async function enter(mg,k=$("code").value.trim()){
+ key=k;pilot=mg;note("");
+ if(!key)return note("Wpisz kod.");
+ token=sessionStorage.token||Array.from(crypto.getRandomValues(new Uint32Array(4))).join("-");
+ sessionStorage.token=token;
+ try{
+ const first=await api(pilot?"list":"poll",{token,ready:false});
+ sessionStorage.login=JSON.stringify([pilot,key]);
+ app.innerHTML=pilot?'<section><h2>Twój pilot</h2><p>Na pozostałych telefonach otwórz <b id="url"></b> i wybierz Maskotkę.</p><p>Kod maskotek　<b id="join"></b></p><button class="stop" onclick="send(\'stop\')">Wycisz wszystkie</button><small>Jedna rola na jeden telefon. Kolejność próbna • Sowa → Smok → Wilczek → Golem.</small></section><div id="list"></div>':
+ '<section><h2 id="number"></h2><div id="face"></div><h2 id="name"></h2><p id="line">Dotknij przycisku i sprawdź, czy słychać głos. Pozostaw tę stronę na ekranie.</p><button class="gold" id="arm" onclick="arm()">Włącz i przetestuj głos</button><button onclick="mute()">Przerwa</button></section>';
+ if(pilot){$("url").textContent=location.origin;$("join").textContent=first.join;$("list").textContent="Czekam na pierwszą maskotkę…"}
+ update(first);loop()
+ }catch(e){sessionStorage.removeItem("login");login();note(e.message)}
+}
+async function send(a,p={}){
+ try{await api(a,p);note("")}catch(e){note(e.message)}
+}
+let waiting=false,nextPoll;
+function syncNow(){clearTimeout(nextPoll);if(waiting)waiting='again';else loop()}
+async function loop(){
+ waiting=true;
+ try{const response=await api(pilot?"list":"poll",{token,ready,ack,status});update(response);$("status").textContent="● Połączono z grą"+(!pilot&&response.ready&&ready?" · gotowy":"")}
+ catch(e){$("status").textContent="Brak połączenia. Ponawiam próbę… Jeśli gra została uruchomiona ponownie, zmień kod."}
+ const urgent=waiting==='again';waiting=false;nextPoll=setTimeout(loop,urgent?0:800)
+}
+function update(data){
+ if(pilot){
+  for(const s of data.stations){
+   let el=$("unit"+s.id);
+   if(!el){
+    if(!$("list").children.length)$("list").textContent="";
+    el=document.createElement("section");el.id="unit"+s.id;el.dataset.role="-";$("list").appendChild(el)
+   }
+   if(el.dataset.role!==s.role){
+    el.dataset.role=s.role;
+    const r=roles[s.role];
+    el.innerHTML='<div class="row">'+(r?pet(r[0]):"")+'<div><b>Telefon '+s.id+'</b><br><small></small></div></div>'+
+     '<select aria-label="Rola telefonu '+s.id+'"><option value="">Bez roli</option>'+Object.entries(roles).map(([v,t])=>'<option value="'+v+'">'+t[1]+'</option>').join("")+'</select>'+
+     (r?'<div class="row"><button>Zawołaj</button><button>Podpowiedź</button></div><textarea maxlength="280" rows="3" aria-label="Własny tekst"></textarea><button class="gold">Powiedz mój tekst</button>':"");
+    const sel=el.querySelector("select");sel.value=s.role;sel.onchange=()=>send("assign",{id:s.id,role:sel.value});
+    if(r){
+     const area=el.querySelector("textarea");area.value=r[4];
+     el.querySelectorAll("button").forEach((btn,i)=>btn.onclick=()=>send("say",{id:s.id,role:s.role,msg:i===2?area.value:r[4+i]}))
+    }
+   }
+   el.querySelector("small").textContent=!s.online?"Rozłączono":!s.ready?"Włącz głos na telefonie":s.status==="Czeka"?"Gotowy":s.status;
+   el.querySelectorAll("button").forEach(btn=>btn.disabled=!s.ready||!s.online)
+  }
+  return
+ }
+ $("number").textContent="Telefon "+data.id;
+ if(seq===data.seq)return;
+ seq=data.seq;role=data.role;
+ const r=roles[role];halt();
+ $("face").innerHTML=pet(r?r[0]:2);
+ $("name").textContent=r?r[1]:"Czekam na rolę";
+ if(data.msg&&ready){ack=seq;play(data.msg,false)}
+ else if(ready)$("line").textContent="Czekam na znak prowadzącego."
+}
+function halt(){
+ generation++;
+ if(window.speechSynthesis)speechSynthesis.cancel();
+ $("face").classList.remove("talk")
+}
+function mute(){halt();ready=false;status="Zatrzymano";syncNow();$("arm").textContent="Włącz głos";$("line").textContent="Przerwa"}
+function arm(){
+ if(!window.speechSynthesis)return note("Ta przeglądarka nie ma syntezy mowy.");
+ halt();ack=-1;ready=false;play("Raz, dwa. Tu "+$("number").textContent+". Słyszysz mnie?",true)
+}
+function play(t,test){
+ const g=++generation,r=roles[role]||roles.sowa;
+ const u=new SpeechSynthesisUtterance(t);voice=u;u.lang="pl-PL";u.rate=r[2];u.pitch=r[3];
+ const pl=speechSynthesis.getVoices().find(v=>v.lang.startsWith("pl")&&v.localService);
+ if(pl)u.voice=pl;
+ $("line").textContent=t;status="Mówię";$("face").classList.add("talk");
+ function done(ok){
+  if(g!==generation)return;
+  generation++;$("face").classList.remove("talk");status=ok?"Odtworzono":"Błąd głosu";ready=ok;syncNow();
+  $("arm").textContent=ok?"Powtórz test":"Spróbuj ponownie";
+  note(ok?"":"Sprawdź polski głos w telefonie i ponów test.")
+ }
+ u.onend=()=>done(true);u.onerror=()=>done(false);speechSynthesis.speak(u);
+ setTimeout(()=>{if(g===generation){done(false);speechSynthesis.cancel()}},60000)
+}
+const hash=new URLSearchParams(location.hash.slice(1)).get("pilot");
+if(hash){history.replaceState(null,"","/");enter(true,hash)}
+else if(sessionStorage.login)enter(...JSON.parse(sessionStorage.login));
+else login()
+</script></html>

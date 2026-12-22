@@ -1,6 +1,6 @@
 # Dolina Iskierki • księga gry i przewodnik do dalszej pracy
 
-**Wersja 1.4 • 22 grudnia 2026 • pierwszy grywalny rozdział PC**
+**Wersja 1.5 • projekt pracowni świata i gry w domu i ogrodzie**
 
 Repozytorium [rybak9r2390r2/hybryda-nfc-ai](https://github.com/rybak9r2390r2/hybryda-nfc-ai/tree/main) · gałąź `main` · sprawdzony punkt odniesienia `095b83df61e20b308135ff5ec6e024cf48c3bc13`.
 
@@ -10,9 +10,9 @@ Repozytorium [rybak9r2390r2/hybryda-nfc-ai](https://github.com/rybak9r2390r2/hyb
 
 Skopiuj poniższy akapit razem z plikiem albo wskaż ten plik w repozytorium.
 
-> Przejmujesz rodzinną grę „Dolina Iskierki” w projekcie Hybryda NFC-AI. Przeczytaj tę księgę w całości. Rozmawiamy po polsku. Użytkownik zlecił budowę na komputerze. Zacznij od rozdziałów 20 i 21, sprawdź stan repozytorium i zachowaj istniejące zapisy. Wcześniejsze plany opisują historię pomysłów. Android czeka do sprawdzenia zabawy na PC. Każdą nowość trzeba móc przetestować na jednym komputerze bez telefonu i zakupów. Nie uruchamiaj samoczynnie okien ani plików BAT u użytkownika. Przy zmianach wykonaj testy bez okien i napisz, czego nie sprawdziłeś na żywo. Pobierz aktualny stan z main. Nowe prace prowadź na osobnej gałęzi, a scalenie z main uzgodnij z użytkownikiem. Nie modyfikuj Planera2. Jeżeli nie widzisz repozytorium, korzystaj z opisu poniżej i zaznacz, że stan kodu pozostaje niezweryfikowany.
+> Przejmujesz rodzinną grę „Dolina Iskierki” w projekcie Hybryda NFC-AI. Przeczytaj tę księgę w całości. Rozmawiamy po polsku. Obowiązuje nowy kierunek z rozdziału 22. Zacznij od niego, a rozdziały 20 i 21 traktuj jako dotychczasowy stan. Najpierw projekt i próba bez kodu, sprawdź stan repozytorium i zachowaj istniejące zapisy. Wcześniejsze plany opisują historię pomysłów. Android czeka do sprawdzenia zabawy na PC. Każdą nowość trzeba móc przetestować na jednym komputerze bez telefonu i zakupów. Nie uruchamiaj samoczynnie okien ani plików BAT u użytkownika. Przy zmianach wykonaj testy bez okien i napisz, czego nie sprawdziłeś na żywo. Pobierz aktualny stan z main. Nowe prace prowadź na osobnej gałęzi, a scalenie z main uzgodnij z użytkownikiem. Nie modyfikuj Planera2. Jeżeli nie widzisz repozytorium, korzystaj z opisu poniżej i zaznacz, że stan kodu pozostaje niezweryfikowany.
 
-**Punkt wznowienia.** [Port Gwiazd](pc/README.md) i Poczta Kuzynów są grywalne na komputerze. Zacznij od rozdziałów 20 i 21. Wspólne zainteresowania, życzliwość i kontakt na odległość bez obowiązku posiadania telefonu są priorytetem.
+**Punkt wznowienia.** Rozdział 22 zmienia kierunek. Gra toczy się na telefonach w domu i ogrodzie, komputer służy dorosłemu do budowy i symulacji. [Port Gwiazd](pc/README.md) i Poczta Kuzynów pozostają grywalne na komputerze. Wspólne zainteresowania, życzliwość i kontakt na odległość bez obowiązku posiadania telefonu są priorytetem.
 
 ## 2. Co ma zostać w pamięci po zabawie
 
@@ -637,3 +637,112 @@ Nauczyciel przygotowuje stoliki, papierowe koperty i jedno stanowisko komputerow
 6. Dopiero po próbie rodzinnej zdecyduj, czy rozszerzać następne kluby. Nie dodawaj obowiązkowych kont dzieci, czatu ani presji terminów. Nadal pierwszeństwo ma gra na komputerze.
 
 **Krótki start kolejnej sesji.** „Przeczytaj rozdziały 20–21 księgi na main. Sprawdź, co już istnieje w kodzie. Jeżeli proszę o budowę, zacznij od jednej paczki na Molo z klubu rysowania. Zachowaj stare zapisy. Przetestuj oba domy na jednym komputerze i napisz, czego nie sprawdziłeś z rodziną”.
+
+## 22. Nowy kierunek • pracownia świata i gra w domu i ogrodzie
+
+**Status 1.5.** To projekt do przemyślenia i próby przy rodzinie. Nie zmieniono kodu. Rozdział zastępuje plan z rozdziałów 20–21 jako kierunek dalszej pracy. Port Gwiazd zostaje jako działający przykład. Pomysł paczki na Molo czeka na później w [PR #2](https://github.com/rybak9r2390r2/hybryda-nfc-ai/pull/2).
+
+### Ustalenia z rozmowy
+
+- **Gdzie.** Głównie dom i ogród. Konkretnego miejsca jeszcze nie ma. Później może dojść park.
+- **Na czym.** Zabawa toczy się w świecie, a nie przy komputerze. Dzieci chodzą. Każde dziecko ma telefon albo gra z rodzicem, który go trzyma. Kilka dodatkowych telefonów gra postacie, które mówią. Internet jest dostępny.
+- **Komputer.** Dorosły buduje na nim świat i przygodę oraz symuluje rozgrywkę przed wyjściem do ogrodu.
+- **Pracownia.** Ma być mapa z granicami i zaznaczonymi obszarami, np. miasto i gaj. Osobne zakładki dla postaci, ekwipunku i questów. Wszystko rozmieszcza się na mapie.
+- **Spotkania.** Inspiracja to FF7 i BG3. Forma jest otwarta. Dzieci są nieobliczalne. Dorosły może grać goblina na żywo. Nikt nie ginie i nie trzeba walczyć, żeby wygrać.
+- **Ocena obecnej pracowni Portu Gwiazd.** Za mało wyboru i nieintuicyjna. Każdy nowy ekran ma robić jedną rzecz, mieć duże przyciski i dać się zrozumieć bez instrukcji.
+
+### Urządzenia i role
+
+| Urządzenie | Kto trzyma | Co robi |
+|---|---|---|
+| Komputer | Dorosły przed zabawą | Pracownia świata, wydruk naklejek, symulator kilku telefonów na jednym ekranie |
+| Telefon bohatera | Dziecko lub rodzic z dzieckiem | Karta bohatera, plecak, skan miejsca, wybory w spotkaniu |
+| Telefon postaci | Stoi za kartonową postacią lub w krzakach | Mówi kwestie postaci, gdy drużyna podejdzie albo gdy MG da znak. Dalszy ciąg stacji z Głosów Doliny |
+| Telefon MG | Dorosły w trakcie zabawy | Widzi wszystko, zatwierdza zadania, uruchamia postacie, zmienia przebieg i kończy spotkanie po dobremu |
+
+Telefony łączą się w jednym pokoju gry przez kod, bez kont dzieci. Wymaga to małego serwera synchronizacji w internecie. W stacjach głosowych użytkownik miał wcześniej przekroczenie czasu połączenia. Przed budową sprawdzić łączność na prawdziwych telefonach w ogrodzie.
+
+### Mapa w dwóch warstwach
+
+W domu GPS nie działa, a w ogrodzie myli się o kilka metrów. Gra rozpoznaje miejsce po **naklejce NFC** albo **kodzie QR**. Chrome na Androidzie czyta NFC ze strony, kod QR działa na każdym telefonie. GPS i podkład OpenStreetMap przydadzą się dopiero w parku.
+
+- **Plan dorosłego.** Zdjęcie odręcznego rysunku domu i ogrodu albo pokoje narysowane prostokątami. Granica świata obejmuje tylko teren zabawy.
+- **Mapa dzieci.** Na planie dorosły rysuje obszary i nadaje im fantastyczną postać. Salon to Miasto, krzaki przy płocie to Gaj, schowek to Jaskinia. Dzieci widzą tylko mapę fantastyczną i odkryte obszary.
+- **Miejsca.** Punkt w obszarze odpowiada jednej naklejce, np. dąb, ławka, szafa. Do miejsca przypisuje się postać, przedmiot, quest lub spotkanie.
+
+Plan domu zdradza układ mieszkania. Zostaje lokalnie u dorosłego i nie trafia do Poczty Kuzynów.
+
+### Zakładki pracowni
+
+1. **Mapa.** Podkład i granica świata.
+2. **Obszary.** Wielokąty z nazwą, kolorem, klimatem i opcjonalnym efektem, np. „w Gaju spotkacie leśne stworzenia”.
+3. **Miejsca.** Punkty i naklejki. Wydruk arkusza kodów QR z nazwami.
+4. **Postacie.** Bohaterowie dzieci, postacie poboczne, stworzenia i przeciwnicy. Wygląd składany z części, cechy, kwestie, nastrój, telefon postaci, który ją gra.
+5. **Ekwipunek.** Przedmioty z działaniem, ikoną i opcjonalną naklejką na prawdziwym rekwizycie.
+6. **Questy.** Składane z gotowych klocków. *Idź do*, *porozmawiaj z*, *znajdź lub przynieś*, *pomóż*, *spotkanie*, *zadanie przy stole* zatwierdzane przez dorosłego. Każdy krok ma miejsce, warunek, kwestię i skutek. Koniec daje nagrodę albo zmienia mapę.
+7. **Spotkania.** Przeciwnik, jego zamiary i możliwe zakończenia.
+8. **Podgląd i symulator.** Kilka telefonów obok siebie. Skan zastępuje przycisk. Sekrety pozostają ukryte w widoku dzieci.
+
+Świat, przygoda i zapis rozgrywki to trzy osobne pliki. Ten sam świat może posłużyć wielu przygodom.
+
+### Spotkania • wiele zakończeń, nikt nie ginie
+
+Zamiast punktów życia przeciwnik ma **pasek nastroju**, np. Złość goblina. Drużyna obniża go różnymi drogami. Gdy spadnie do zera, goblin zostaje przyjacielem, oddaje skradzioną rzecz albo ucieka do domu. Bohater nigdy nie umiera. Najwyżej jest oszołomiony i drugi bohater go cuci.
+
+| Droga | Przykład w ogrodzie |
+|---|---|
+| Rozmowa | Zapytać, czemu goblin kradnie skarpetki. Okazuje się, że marznie mu nos |
+| Spryt | Rzucić piłką w puszkę obok goblina, żeby się przestraszył i schował |
+| Pomoc | Przynieść mu z plecaka szalik lub jagodę |
+| Zabawowa walka | Pojedynek na poduszki, berek lub rzut do celu. Trafienia zmniejszają odwagę goblina |
+| Ucieczka | Zawsze dostępna. Wracacie z innym planem i niczego nie tracicie |
+
+Co zostaje z FF7 i BG3:
+- **Zamiar przeciwnika widać z góry.** „Goblin zaraz schowa klucz do kieszeni!”.
+- **Menu na telefonie** z kilkoma dużymi wyborami w turze dziecka.
+- **Kostka K20** jako dodatek. Prawdziwa na trawie albo w telefonie.
+- **Otoczenie** jako prawdziwe przedmioty w ogrodzie.
+- **Iskra Drużyny.** Rośnie, gdy dzieci sobie pomagają. Pełną uruchamia wspólny gest lub dwa telefony przy jednej naklejce.
+
+Spotkanie ma dwa tryby:
+- **Aplikacja prowadzi.** Telefon mówi za przeciwnika i pilnuje kolejności.
+- **MG prowadzi na żywo.** Dorosły gra goblina. Na telefonie MG ma tylko kartę goblina, pasek nastroju i kilka przycisków, np. „rozśmieszyli mnie”, „dostałem prezent”, „uciekam”. Gdy coś pójdzie nie tak, przycisk **„Kończymy po dobremu”** zamyka scenę miłym zakończeniem.
+
+### Najpierw próba bez kodu
+
+Formy spotkania nie da się dobrze wymyślić przy biurku. Przed budową rozegrać trzy krótkie próby, każdą po 10–15 minut.
+
+1. **Goblin na żywo z kartkami.** Dorosły gra goblina. Dzieci mają kartki z wyborami i kostkę. Nastrój goblina zaznacza się spinaczem na pasku z papieru.
+2. **Goblin z telefonu.** Jeden telefon za kartonem mówi kwestie goblina. Dzieci odpowiadają na żywo, dorosły przesuwa spinacz.
+3. **Bez walki.** To samo spotkanie, ale do wyboru są tylko rozmowa, spryt i pomoc.
+
+Po każdej próbie zapisać, co dzieci zrobiły same, kiedy straciły zainteresowanie, czego chciały spróbować, a czego gra nie przewidziała. Od tego zależy, czy aplikacja ma liczyć tury, czy tylko pomagać dorosłemu.
+
+### Kolejność budowy po próbie
+
+1. Pracownia • mapa, obszary, miejsca i wydruk kodów QR. Symulator jednego telefonu.
+2. Postacie i ekwipunek.
+3. Questy z klocków i podgląd.
+4. Telefony • bohater, skan QR i NFC, pokój z kodem, synchronizacja.
+5. Telefony postaci i telefon MG.
+6. Spotkania w formie wybranej po próbie.
+7. Później • park z OpenStreetMap i GPS, Poczta Kuzynów w nowym świecie, paczka na Molo.
+
+Każdy etap ma działać sam i być sprawdzony w symulatorze na komputerze przed wyjściem do ogrodu.
+
+### Szkic danych
+
+- **Świat** • `wersja`, `plan` (obraz, granica), `obszary[]` (nazwa, kształt, wygląd, efekt), `miejsca[]` (obszar, punkt, naklejka), `postacie[]`, `przedmioty[]`.
+- **Przygoda** • `swiat` (identyfikator i wersja), `questy[]` (kroki z miejscem, warunkiem, kwestią, skutkiem), `spotkania[]` (przeciwnik, nastrój, drogi, zakończenia).
+- **Rozgrywka** • drużyna, plecaki, odkryte obszary, etapy questów, wspomnienia do kroniki.
+
+Zapisy mają numer wersji i migracje od pierwszego dnia. Nie przechowywać prawdziwych imion, zdjęć dzieci ani adresu.
+
+### Pytania otwarte
+
+- Forma spotkań po trzech próbach.
+- Rozwój bohatera • poziomy i umiejętności czy tylko nowe przedmioty i stworzenia.
+- Ile telefonów postaci i jakich. Czy wystarczą stare telefony w Wi-Fi.
+- Gdzie stoi serwer synchronizacji • darmowa usługa w internecie czy komputer w domowym Wi-Fi.
+
+**Krótki start kolejnej sesji.** „Przeczytaj rozdział 22 księgi. Zapytaj, jak wypadły próby spotkań. Dopiero potem zacznij od etapu 1 • mapa, obszary i miejsca w pracowni na komputerze”.

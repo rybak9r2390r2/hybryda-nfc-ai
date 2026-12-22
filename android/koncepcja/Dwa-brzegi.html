@@ -1,0 +1,184 @@
+<!doctype html><html lang="pl"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Dolina Iskierki • Dwa brzegi</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 70% 10%,#25574e,#092d30 68%);color:#fff3d4;font:16px/1.45 system-ui,sans-serif;min-height:100vh}main{display:grid;grid-template-columns:minmax(0,490px) minmax(0,415px);gap:clamp(24px,6vw,90px);justify-content:center;align-items:start;padding:4vh 4vw}h1,h2,h3,p{margin:0}h1,h2,h3{font:normal 40px/1.1 Georgia,serif}h1{font-size:clamp(40px,5vw,68px)}h2{font-size:29px}h3{font-size:22px}p{color:#d8e6d9}small,label{font-size:13px;color:#b5d3c9}b{color:#ffdc8c}em{font:750 11px system-ui;letter-spacing:2px;color:#ffda8b;text-transform:uppercase}button,input,select{font:600 15px system-ui;color:inherit;background:#173f40;border:1px solid #ffffff30;border-radius:14px;padding:12px;min-height:45px;min-width:0}button{cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}button:hover{border-color:#ffdc8c}button:active{scale:.98}button svg{width:22px}.hot,.chosen{background:linear-gradient(#ffe69d,#f9bc62);color:#163737;box-shadow:0 3px #ab683b;border:0}.row,.between,header,nav{display:flex;gap:8px;align-items:center}.between,header{justify-content:space-between}.row>*{flex:1}.stack,section,aside{display:grid;gap:13px;min-width:0}aside{gap:20px}section{padding:18px}.note{border-radius:18px;padding:16px;background:#ffffff09;border:1px solid #ffffff21}.phone{overflow:hidden;background:#0b292f;border:6px solid #081f25;border-radius:34px;box-shadow:0 22px 65px #001c2277}header,nav{padding:12px;background:#123b3d}header button{padding:8px 11px;border-radius:30px;font-size:13px}header svg{width:32px}nav button{flex:1;flex-direction:column;font-size:12px;padding:8px 2px;background:none;border:0;gap:4px}nav .here{background:#27514c;color:#ffda8b}.map{position:relative;overflow:hidden;background:#9bbf88;isolation:isolate}.map>svg{display:block;width:100%}.map.edit{border-radius:18px;cursor:crosshair}.pin{position:absolute;transform:translate(-50%,-50%);border-radius:50%;width:48px;height:48px;min-height:0;padding:2px;border:3px solid #fff3bb;box-shadow:0 3px 8px #18352b77;font-size:26px;z-index:1}.pin svg{width:100%}.focus{outline:3px dashed #fff8ac;outline-offset:4px;background:#885632}.pin span{position:absolute;top:104%;font-size:11px;color:white;background:#14332deb;white-space:nowrap;max-width:92px;text-overflow:ellipsis;overflow:hidden;padding:3px 6px;border-radius:9px}.map .lines{position:absolute;inset:0;pointer-events:none}.mini{font-size:13px;padding:9px}.track{height:8px;background:#051e22;border-radius:9px;overflow:hidden}.track div{height:100%;background:#a3dfae}.show{width:144px;margin:auto}.ar{position:absolute;left:25%;bottom:8%;width:50%;filter:drop-shadow(0 10px 12px #20372866)}.badge{position:absolute;left:12px;top:12px;background:#112d32ed;color:white;padding:6px 12px;border-radius:18px;font-size:12px}.arrow{font-size:126px;text-align:center;color:#ffdc8c}.thing{font-size:32px}#msg{position:fixed;bottom:15px;left:50%;transform:translateX(-50%);width:max-content;max-width:96%;padding:14px;border-radius:16px;color:#153335;background:#ffde94;z-index:5;pointer-events:none}.items{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;border:9px solid #bf713e;border-radius:19px;padding:7px;background:#693c2e}.items button{background:#412f2d;font-size:29px;padding:5px;aspect-ratio:1}.mobile{display:none}input{width:100%}.step{padding:9px;font-size:13px}.home{background:#f8dfaf}.home text{font:600 12px system-ui;fill:#816640}
+@media(max-width:800px){main{display:block;margin:auto;max-width:490px;padding:8px}.mobile{display:flex;margin-bottom:8px}aside{display:none}.editing aside{display:grid}.editing .phone{display:none}.phone{border:0;border-radius:20px}section{padding:14px}h1{font-size:38px}}
+</style>
+<main><div class="mobile row"><button onclick="edit(false)">Graj</button><button onclick="edit(true)">Stwórz przygodę</button></div><aside id="studio"></aside><article class="phone" id="screen"></article></main><div hidden id="msg" role="status"></div>
+<script>const svg=(v,s)=>'<svg viewBox="'+v+'" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">'+s+'</svg>';
+const glyphs={
+ map:"M3 5L9 3L15 5L21 3V19L15 21L9 19L3 21ZM9 3V19M15 5V21",
+ paw:"M6 17Q12 6 18 17C21 23 14 20 12 20S3 23 6 17ZM4 8a2 2 0 1 0 .1 0M9 3a2 2 0 1 0 .1 0M15 3a2 2 0 1 0 .1 0M20 8a2 2 0 1 0 .1 0",
+ compass:"M22 12A10 10 0 1 1 2 12A10 10 0 1 1 22 12M16 8L13 13L8 16L11 11Z",
+ star:"M12 2L15 9L22 12L15 15L12 22L9 15L2 12L9 9Z",
+ steps:"M7 16Q2 4 8 3Q13 4 11 15ZM7 19L11 18L11 21L8 22ZM15 11Q12 2 17 2Q21 3 19 12ZM15 14L19 15L18 18L15 17Z",
+ gps:"M5 10A7 7 0 1 1 19 10Q19 15 12 22Q5 15 5 10M15 10A3 3 0 1 1 9 10A3 3 0 1 1 15 10",
+ arrow:"M4 12H20M14 6L20 12L14 18",
+ heart:"M12 21L3 12C-2 5 7 0 12 7C17 0 26 5 21 12Z",
+ bag:"M4 20V10A8 7 0 0 1 20 10V20Q20 22 18 22H6Q4 22 4 20M9 3V1H15V3M8 21V13H16V21M8 8H16"
+};
+function icon(k){return svg("0 0 24 24",'<path d="'+glyphs[k]+'" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>')}
+function pet(n,level=0){
+ const fur=["#66dbb8","#aecfe8","#f4b65b","#b0b88e"][n], dark=["#299c8f","#526f98","#9e5632","#5c806c"][n];
+ const other=s=>s+'<g transform="translate(120) scale(-1 1)">'+s+'</g>';
+ const horns=[
+ '<path fill="#f3b551" d="M22 38Q15 23 23 7L42 30L60 10L78 30L97 7Q105 25 98 38Z"/>'+other('<path fill="#479f89" d="M29 49Q0 21 4 48L20 62Z"/>'),
+ other('<path fill="#5879a7" d="M15 53L13 4Q38 12 49 37Z"/><path fill="#edb8a1" d="M20 40L19 16L38 33Z"/>'),
+ other('<path fill="#ce8142" d="M14 49L9 14L48 29Z"/>'),
+ '<path fill="#71c676" d="M57 33Q59 7 88 8Q78 34 57 33Q22 28 32 9Q54 10 57 33"/>'][n];
+ const face=[
+ '<ellipse cx="60" cy="72" rx="26" ry="15" fill="#bef1c7"/><path d="M51 67h1m16 0h1" stroke="#226c62" stroke-width="4" stroke-linecap="round"/>',
+ '<path fill="#f5efdf" d="M12 60L34 64L60 48L86 64L108 60L95 82L60 96L26 82Z"/><path fill="#1b3444" d="M51 67Q60 64 69 67L60 75Z"/>',
+ other('<circle fill="#fff1d2" cx="39" cy="54" r="22"/>')+'<path d="M52 64L60 59L68 64L60 74Z" fill="#bf5825"/>',
+ '<path fill="#50725c" d="M20 33L44 25L40 40ZM99 33L76 23L80 41ZM24 69L42 82L21 80Z"/>'][n];
+ return svg("0 0 120 112",'<ellipse cx="60" cy="102" rx="42" ry="7" fill="#112d3233"/><g class="float">'+
+ (level?other('<path fill="#ffce72" d="M39 92Q3 51 1 75L9 78L4 88L22 88L20 99Z"/>'):'')+
+ '<ellipse cx="60" cy="84" rx="31" ry="20" fill="'+dark+'"/>'+horns+
+ '<path fill="'+dark+'" d="M16 51C18 6 101 6 104 51L111 72Q60 115 9 72Z"/>'+
+ '<path fill="'+fur+'" d="M16 50C18 9 101 9 104 50L109 68Q60 108 11 68Z"/>'+face+
+ '<path fill="#fff2a1" d="M60 22L66 31L60 40L54 31Z"/>'+
+ other('<g class="blink"><ellipse fill="#142d39" cx="39" cy="53" rx="10" ry="12"/><circle fill="#ffbf52" cx="39" cy="55" r="7"/><ellipse fill="#132731" cx="39" cy="53" rx="4" ry="8"/><circle fill="#fff" cx="35" cy="49" r="3"/></g><ellipse fill="'+fur+'" cx="38" cy="97" rx="12" ry="8"/>')+
+ (n===2?'':'<path d="M51 75Q60 83 69 75" stroke="#24534c" fill="none" stroke-width="2.5" stroke-linecap="round"/>')+
+ (level>1?'<path fill="#fff19e" d="M41 23L36 3L52 13L60 0L68 13L84 3L79 23Z"/>':'')+'</g>');
+}
+function landscape(){
+ let seed=127;
+ const rnd=()=>((seed=seed*16807%2147483647)/2147483647);
+ let trees="",glints="";
+ for(let y=-6;y<395;y+=16)for(let x=-15;x<425;x+=21){
+   let X=x+rnd()*18,Y=y+rnd()*13;
+   if(Math.abs(X-205)<105 && Y<95||Math.abs(X-210+94*Math.sin((Y-155)/65))<70||Math.abs(Y-190+X*.09)<40||rnd()<.17)continue;
+   trees+='<use href="#pine" transform="translate('+X+' '+Y+') scale('+(.56+rnd()*.85)+')"/>';
+ }
+ for(let i=0;i<66;i++)glints+='<circle cx="'+rnd()*400+'" cy="'+rnd()*370+'" r="'+(1+rnd()*1.7)+'" fill="#fff2a4" opacity=".65"/>';
+ const river="M-20 174Q49 220 124 185T266 157T430 136";
+ const trail="M190 389C358 301 300 260 195 244S80 156 144 114S332 121 234 -10";
+ return svg("0 0 400 365",`<defs>
+ <linearGradient id="meadow" x2="0" y2="1"><stop stop-color="#83bf8d"/><stop offset=".54" stop-color="#d0df8a"/><stop offset="1" stop-color="#619d6e"/></linearGradient>
+ <g id="pine"><ellipse rx="15" ry="7" fill="#183c343b"/><path fill="#675638" d="M-3 0V-18H3V0Z"/>
+ <path fill="#1e6654" d="M0 -47L-13 -21H-8L-19 -6Q0 1 19 -6L8 -21H13Z"/>
+ <path fill="#479964" d="M0 -47L-14 -20H-8L-18 -7L0 -12Z"/>
+ <path fill="#90be68" d="M0 -47L-10 -26L0 -31Z"/></g></defs>
+ <rect width="400" height="365" fill="url(#meadow)"/>
+ <g fill="#e1ec9955"><ellipse cx="138" cy="240" rx="106" ry="60"/><ellipse cx="290" cy="92" rx="101" ry="43"/></g>
+ <g fill="none" stroke-linecap="round"><path d="${trail}" stroke="#a5805366" stroke-width="32"/><path d="${trail}" stroke="#f8da99" stroke-width="26"/><path d="${trail}" stroke="#c59f62" stroke-dasharray="3 9" stroke-width="3"/>
+ <path d="${river}" stroke="#fcf5b0" stroke-width="49"/><path d="${river}" stroke="#469da1" stroke-width="42"/><path d="${river}" stroke="#65d2c9" stroke-width="34"/><path d="${river}" stroke="#baf0d9" stroke-width="2.5" stroke-dasharray="17 27"/></g>
+ <g transform="translate(111 190) rotate(-17)"><rect x="-20" y="-35" width="40" height="70" rx="4" fill="#805233"/>${Array.from({length:8},(_,i)=>'<rect x="-22" y="'+(i*9-35)+'" width="44" height="7" rx="2" fill="#dc9b56"/>').join("")}<path d="M-17 -34V35M17 -34V35" stroke="#75472e" stroke-width="4"/></g>
+ ${trees}${glints}<g transform="translate(321 205)"><rect width="45" height="31" fill="#eac57b"/><path d="M-8 0L22 -31L52 0Z" fill="#a54327"/><path d="M-8 -5L22 -34L52 -5" fill="none" stroke="#ffe29a" stroke-width="5"/><path d="M15 31V17Q22 6 30 17V31" fill="#59382a"/></g>`);
+}
+</script><script>const $=id=>document.getElementById(id),key="iskierka-demo-dwa-brzegi-v1";
+const names=["Maja","Olek"],beasts=["Iskierka","Lunek","Mądruś","Kamyk"],sign=["🍎","📜","🌉","🚪","🐾"];
+const fresh=()=>({home:false,labels:[["Stara jabłoń","Altana","Most","Furtka","Polana"],["Kuchnia","Biblioteka","Dywan","Drzwi","Kanapa"]],pos:[[[18,74],[83,60],[28,49],[78,24],[47,17]],[[19,68],[80,68],[50,48],[80,18],[19,18]]],who:0,step:[0,0],pets:[0,3],rescued:false,vote:[false,false],phase:0,done:false,custom:""});
+let s=fresh(),tab="map",point=0,scene="",timer,saved=true;
+try{s=JSON.parse(localStorage.getItem(key))||s}catch{}
+const labels=()=>s.labels[+s.home],coords=()=>s.pos[+s.home];
+const esc=v=>v.replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;");
+const b=(fn,t,c="")=>'<button class="'+c+'" onclick="'+fn+'">'+t+'</button>';
+const act=(t,fn)=>b(fn,t,"hot");
+const complete=()=>s.step.every(n=>n===2);
+const next=i=>s.step[i]===2?4:i+2*s.step[i];
+function toast(t){clearTimeout(timer);$("msg").hidden=false;$("msg").textContent=t;timer=setTimeout(()=>$("msg").hidden=true,2900)}
+function edit(on){document.body.classList.toggle("editing",on);window.scrollTo(0,0)}
+function go(t="map",v=""){tab=t;scene=v;render()}
+function person(i){s.who=i;go()}
+function place(e){
+ const r=e.currentTarget.getBoundingClientRect();
+ const x=Math.max(14,Math.min(86,Math.round((e.clientX-r.left)*100/r.width))),y=Math.max(12,Math.min(78,Math.round((e.clientY-r.top)*100/r.height)));
+ if(coords().some(([a,b],i)=>i!==point&&Math.hypot((a-x)*r.width/100,(b-y)*r.height/100)<62))return toast("Za blisko innego punktu.");
+ coords()[point]=[x,y];render()
+}
+function map(editor=false){
+ const at=editor?point:next(s.who),p=coords();
+ const floor=svg("0 0 400 365",'<rect width="400" height="365" fill="#eed8ac"/><path d="M0 164H163 M237 164H400 M201 0V91 M201 228V365" stroke="#99765c" stroke-width="12"/><rect x="19" y="12" width="119" height="42" rx="9" fill="#86ae93"/><rect x="263" y="18" width="115" height="53" rx="6" fill="#a5a9c5"/><rect x="27" y="223" width="108" height="102" rx="8" fill="#e1ae6d"/><circle cx="310" cy="271" r="63" fill="#cd927a"/>');
+ return '<div class="map '+(editor?'edit" onclick="place(event)':'')+'">'+(s.home?floor:landscape())+
+ '<svg class="lines" viewBox="0 0 100 91.25">'+[0,1].map(i=>'<polyline points="'+[i,i+2,4].map(j=>p[j][0]+','+p[j][1]*.9125).join(" ")+'" fill="none" stroke="'+(i?"#663977":"#005347")+'" stroke-width="1.2" stroke-dasharray="2 2"/>').join("")+'</svg>'+
+ p.map(([x,y],j)=>'<button aria-label="'+esc(labels()[j])+'" style="left:'+x+'%;top:'+y+'%" class="pin '+(j===at?"focus":"")+'" onclick="event.stopPropagation();loc('+j+','+editor+')">'+(j===4?pet(1):!editor&&s.step[j%2]>Math.floor(j/2)?"✓":sign[j])+'<span>'+esc(labels()[j])+'</span></button>').join("")+'</div>';
+}
+function loc(i,editor){
+ if(editor){point=i;return render()}
+ if(i===next(s.who))return task();
+ toast(i===4?"Spotkajcie się po obu próbach.":names[i%2]+" · "+labels()[i])
+}
+function studio(){
+ $("studio").innerHTML=`<em>Dolina Iskierki　 /　 pracownia przygód</em><h1>Dwa brzegi</h1>
+ <p>Jedno dziecko słyszy głos lasu. Drugie zna język duchów. Tylko razem uratują księżycowego wilczka.</p>
+ <div class="stack note">
+ <div class="between"><h3>Twój teren</h3><div class="row">${["Ogród","Dom"].map((n,i)=>b("s.home="+!!i+";render()",n,s.home===!!i?"chosen mini":"mini")).join("")}</div></div>
+ ${map(true)}
+ <div class="row">${sign.map((t,i)=>b("point="+i+";render()",t,i===point?"chosen":"")).join("")}</div>
+ <label>Wybierz ikonę, potem dotknij wolnego miejsca na szkicu.<input maxlength="24" aria-label="Nazwa miejsca" value="${esc(labels()[point])}" onchange="rename(this.value)"></label>
+ <small>${["Schowaj duży, oznaczony owoc NFC.","Zwiń kartkę w zwój i oznacz NFC.","Rozłóż umowny most z kartonu na płaskiej ziemi.","Połóż obrazki słońca i księżyca obok siebie.","Zostaw dwa pasujące fragmenty tropu."][point]}</small>
+ <label>Pierwsza wskazówka głosowa dla Mai<input maxlength="140" placeholder="Szukaj tam, gdzie pachnie szarlotką." value="${esc(s.custom)}" onchange="s.custom=this.value;render()"></label>
+ ${act("Graj na tej trasie →","edit(false);go()")}</div>
+ <small>Makieta • fikcyjne miejsca, dwa profile na jednym urządzeniu. NFC, AR i kierunek są symulowane. Przygotuj trasę w bezpiecznym miejscu pod opieką dorosłego.</small>
+ ${b("resetDemo()","Zacznij od nowa na tej trasie","mini")}`;
+}
+function rename(t){if(t.trim())labels()[point]=t.trim();render()}
+function resetDemo(){if(confirm("Wyzerować postępy obojga dzieci?")){s={...fresh(),labels:s.labels,pos:s.pos,custom:s.custom,home:s.home};go()}}
+function clue(){
+ const i=s.who,j=next(i);
+ if(s.done)return "Lunek jest już w drużynie! Wymyślcie dla niego wspólny okrzyk.";
+ if(j===0&&s.custom)return s.custom;
+ return labels()[j]+". "+["Schowaj telefon. Znajdź duże czerwone jabłko z listkiem.","Szukaj zwiniętego listu z pieczęcią. Pokaż gestem, co znalazłeś.","Stań przy kartonowym moście. Co ma zęby, ale nigdy nie gryzie?","Rozwiń zwój. Zapytaj dwóch duchów, które drzwi otwierają polanę.",complete()?"Połączcie połówki tropu i zawołajcie Lunka.":"Twój trop jest gotowy. Pomóż drugiej osobie gestami."][j]
+}
+function speak(t=clue()){
+ if(!window.speechSynthesis)return toast("Przeczytajcie wskazówkę na głos.");
+ speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(t);u.lang="pl-PL";u.rate=.9;speechSynthesis.speak(u)
+}
+function task(){
+ if(s.done)return go("team");
+ if(next(s.who)===4)return complete()?go("map","ar"):person(1-s.who);
+ go("map","task")
+}
+function trail(){
+ const i=s.who,j=next(i),wait=j===4&&!complete(),n=s.step[0]+s.step[1]+Number(s.done);
+ return map()+`<section><div class="between"><em>${s.done?"Finał":i?"Szlak duchów":"Szlak sadu"}</em><b>${n} / 5</b></div>
+ <div class="track"><div style="width:${n*20}%"></div></div><h2>${s.done?"Dwa brzegi połączone":esc(labels()[j])}</h2><p>${esc(clue())}</p>
+ ${act(s.done?"Zobacz drużynę":wait?"Przekaż telefon · "+names[1-i]:["Mam jabłko","Mam zwój","Odpowiedz strażnikowi","Użyj zwoju","Spotkaj Lunka"][j],"task()")}
+ <div class="row">${b("speak()","▷ Posłuchaj")}${b("go('map','arrow')",icon("compass")+" Kierunek")}</div>
+ <small>${saved?"Postęp zapisany · wracasz od razu na mapę":"Brak trwałego zapisu w tej przeglądarce"} · demo NFC i AR</small></section>`
+}
+
+function advance(){s.step[s.who]++;go();toast(s.step[s.who]===1?"W plecaku!":"Masz połowę tropu!")}
+function scan(k){
+ if(scene==="ar"&&s.phase===1&&k===0){s.done=true;s.rescued=true;go("team");return toast("Lunek dołącza do was!")}
+ if(k!==s.who)return toast("Inny przedmiot. Spróbuj jeszcze raz.");
+ if(s.step[k]===0)return advance();
+ if(k===1&&s.step[k]===1)go("map","doors")
+}
+function choose(n){
+ const ok=scene==="doors"?n===1:n===0;
+ if(ok)advance();else toast(scene==="doors"?"Zapytaj, czy oba duchy mogą mówić prawdę.":"Poszukaj czegoś do czesania.")
+}
+function mission(){
+ const i=s.who,j=next(i);
+ if(scene==="arrow")return '<section><em>Umowny kierunek · demo</em><div class="arrow">'+["↙","↘","↖","↗","↑"][j]+'</div><h2>'+esc(labels()[j])+'</h2><p>To przykład widoku. Strzałka nie wskazuje rzeczywistej drogi.</p>'+b("go()","Mapa")+'</section>';
+ if(scene==="ar")return '<div class="map">'+landscape()+'<div class="ar">'+pet(1)+'</div><div class="badge">Podgląd AR · bez kamery</div></div><section><h2>Lunek</h2>'+
+ (s.phase?'<p>Uszy do góry! Maja, przyłóż jeszcze raz jabłko z plecaka. Olek, przytrzymaj połówki tropu razem.</p>'+act("🍎 Nakarm · skan NFC","scan(0)"):'<p>Odłóżcie telefon. Jedno z was cicho wystukuje rytm, drugie go powtarza. Zróbcie to trzy razy.</p>'+act("Uspokoiliśmy wilczka","s.phase=1;render()"))+b("go()","Wróć na mapę")+'</section>';
+ let t;
+ if(scene==="doors")t='<h2>Dwa duchy</h2><p>Jeden zawsze kłamie, drugi mówi prawdę. Pytasz dowolnego z nich, które drzwi wskazałby drugi jako bezpieczne. Słyszysz „Słońce”. Wybierzcie drzwi razem.</p>'+b("choose(0)","☀ Słońce")+b("choose(1)","☾ Księżyc")+b("toast('Obaj wskażą złą drogę. Wybierz drugą.')","Podpowiedź");
+ else if(j===2)t='<h2>Most Zębatka</h2><p>'+esc(clue())+'</p>'+b("choose(1)","🪶 Pióro")+b("choose(0)","🪮 Grzebień")+b("choose(2)","🪨 Kamyk");
+ else t='<div class="show">'+pet(s.pets[i])+'</div><h2>'+(j===3?"Przywołaj duchy":"Przyłóż znalezisko")+'</h2><p>'+(j===3?"Ten sam zwój otwiera rozmowę ze strażnikami. Zużyjesz go po rozwiązaniu próby.":"Wybierz rekwizyt, który trzymasz. W grze telefon odczyta naklejkę.")+'</p>'+b("scan(0)","🍎 Jabłko NFC")+b("scan(1)","📜 Zwój NFC");
+ return '<section><em>'+names[i]+' · próba</em>'+t+b("go()","Wróć na mapę")+'</section>'
+}
+function swap(i){
+ s.vote[i]=!s.vote[i];
+ if(s.vote.every(Boolean)){s.pets.reverse();s.vote=[false,false];toast("Wymiana zakończona!")}
+ render()
+}
+function team(){
+ return '<section><em>Gra na zmianę · dwa profile</em><h2>Nasza drużyna</h2><div class="row">'+names.map((n,i)=>'<div class="note stack"><b>'+n+'</b>'+pet(s.pets[i])+'<strong>'+beasts[s.pets[i]]+'</strong><small>'+(s.step[i]===2?"Trop zdobyty":"Szuka tropu")+'</small>'+b("person("+i+")","Graj")+'</div>').join("")+'</div>'+
+ (s.done?'<div class="note row"><div>'+pet(1)+'</div><div><b>Lunek</b><p>Wspólny strażnik polany</p></div></div>':'<p>Zdobądźcie dwie połówki tropu. Każde z was może zacząć.</p>')+
+ '<h3>Wymiana towarzyszy</h3><small>Oboje musicie się zgodzić. Dotknij ponownie, żeby wycofać zgodę.</small><div class="row">'+names.map((n,i)=>b("swap("+i+")",n+(s.vote[i]?" ✓":" · zgoda"),s.vote[i]?"chosen":"")).join("")+'</div>'+b("go()","Wróć na mapę")+'</section>'
+}
+function bag(){
+ const i=s.who,has=s.step[i]>0&&(i?s.step[i]===1:!s.done);
+ return '<section><em>'+names[i]+'</em><h2>Plecak</h2><div class="items">'+Array.from({length:8},(_,n)=>b(n===0&&has?"task()":"toast('Tu możesz schować skarby.')",n===0&&has?sign[i]:n===1&&s.step[i]===2?"🧩":"·")).join("")+'</div><p>'+(has?(i?"Zwój rozmowy z duchami":"Rajskie jabłko"):"Szukaj oznaczonych rekwizytów na trasie.")+'</p><small>Uproszczony podgląd ekwipunku. Rekwizyt wraca do pudełka po użyciu.</small>'+act("Na szlak","go()")+'</section>'
+}
+function render(){
+ try{localStorage.setItem(key,JSON.stringify(s))}catch{saved=false}
+ studio();
+ $("screen").innerHTML='<header><div class="row">'+pet(s.pets[s.who])+'<strong>'+names[s.who]+'</strong></div>'+b("person("+(1-s.who)+")","⇄ "+names[1-s.who])+'</header>'+
+ (tab==="team"?team():tab==="bag"?bag():scene?mission():trail())+'<nav>'+[["map","Mapa"],["bag","Plecak"],["team","Drużyna"]].map(([t,n])=>b("go('"+t+"')",icon(t==="team"?"paw":t)+n,tab===t?"here":"")).join("")+'</nav>'
+}
+render();
+</script></html>

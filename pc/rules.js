@@ -9,7 +9,13 @@ function fresh(){return {
  color:colors[0],signal:signals[0],secret:"W latarni śpi mała gwiazda. Odpowiada waszym znakiem i pyta, jak trafić do domu.",
  npc:"Tola",quest:"Zróbcie z dłoni lunetę. Jedno z was pokazuje gwiazdę, drugie szuka jej przez lunetę.",
  reward:"Tola zostawiła wam na śniadanie dwa ciasteczka w kształcie gwiazdek.",side:false,home:1,
- weapons:[1,2],pets:[0,1],result:"",memory:"",treasure:"",note:"",turn:null,log:[]}}
+ weapons:[1,2],pets:[0,1],result:"",memory:"",treasure:"",note:"",turn:null,log:[],guest:null}}
+// Gość z Poczty Kuzynów. Świat zna tylko wersję wyglądu, dwie cechy i etap zadania.
+function validGuest(g){
+ if(g===null)return true;
+ if(!g||typeof g!=="object"||Array.isArray(g)||Object.keys(g).sort().join()!=="bottom,stage,top,v"||g.v!==1)return false;
+ return [g.top,g.bottom].every(n=>Number.isSafeInteger(n)&&n>=0&&n<=2)&&Number.isSafeInteger(g.stage)&&g.stage>=0&&g.stage<=3
+}
 function startTurn(){return {pos:[0,1],active:0,round:1,used:[false,false],moved:[false,false],passed:[false,false],help:[false,false],gear:[false,false],bag:[0,0],lights:0,key:0,cloud:1,mirror:false,asked:false,closed:0,delay:false,bridge:false,guard:false,sender:-1}}
 function log(s,msg){s.log.push(msg);if(s.log.length>60)s.log.shift()}
 function win(s,result){s.result=result;s.phase="camp";log(s,"Zwycięstwo • "+result)}
@@ -84,6 +90,7 @@ function valid(x){
  const str=v=>typeof v==="string"&&v.length<=512;
  for(const [k,v] of Object.entries(fresh()))if(typeof v==="string"&&!str(x[k]))return false;
  if(!list(x.starts,2,num(2))||!list(x.points,3,p=>list(p,2,num(90))&&p[0]>=11&&p[0]<=89&&p[1]>=36&&p[1]<=78)||!list(x.places,3,str)||!list(x.names,2,str)||!num(2)(x.home)||typeof x.side!=="boolean"||!list(x.weapons,2,num(2))||!list(x.pets,2,num(1))||!Array.isArray(x.log)||x.log.length>60||!x.log.every(str))return false;
+ if(!validGuest(x.guest===undefined?null:x.guest))return false;
  if(stages.indexOf(x.phase)<3)return x.turn===null;
  const t=x.turn;
  if(!t||!num(1)(t.active)||!num(50000)(t.round)||!t.round||!num(50000)(t.closed)||!num(2)(t.lights)||!list(t.pos,2,num(2))||!list(t.bag,2,num(2)))return false;

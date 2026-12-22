@@ -38,7 +38,7 @@ dialog{color:inherit;max-width:min(620px,96vw);width:100%;max-height:92vh}dialog
 @media(min-width:1000px){.left{position:sticky;top:8px}}
 @media(max-height:730px){.left{position:static}}
 
-.stamp{font-size:clamp(22px,6vw,36px);letter-spacing:4px;font-variant-numeric:tabular-nums}nav button.gold{color:#193c39}dialog details button{display:block;width:100%;margin:8px 0}
+.guest svg{display:block;width:min(220px,60%);margin:auto}.stamp{font-size:clamp(22px,6vw,36px);letter-spacing:4px;font-variant-numeric:tabular-nums}nav button.gold{color:#193c39}dialog details button{display:block;width:100%;margin:8px 0}
 </style></head>
 <body><header><div class="brand"><i id="mark"></i><div>Dolina Iskierki<small>RODZINNE WYPRAWY</small></div></div>
 <nav><button class="gold" data-a="postHome">✉ Poczta Kuzynów</button><button data-a="help">Jak grać?</button><button data-a="voice" id="voice">▷ Posłuchaj</button><button data-a="journal">Kronika</button><button data-a="save">Zapis gry</button><button data-a="gm">⚙ Prowadzący</button></nav></header>
@@ -117,7 +117,7 @@ function coast(s,edit=false){
  <path d="M-8 -19V-37Q0 -48 8 -37V-19Z" fill="#60463a"/><rect x="-17" y="-139" width="34" height="28" fill="#f8cb6d" stroke="#3b5350" stroke-width="5"/><path fill="${color}" d="M-26 -139L0 -161L26 -139Z"/><path d="M-26 -110H26" stroke="#524838" stroke-width="7"/>
  ${[0,1].map(i=>'<circle cx="'+(i*15-7.5)+'" cy="-67" r="6" fill="'+(light>i||dawn?'#fff5a4':'#25495a')+'"/>').join("")}
  ${s.phase!=="build"?'<path fill="#fff498" opacity=".46" d="M-17 -126L-190 -154V-85Z"/>':""}</g>
- ${use("ship",dawn?136:370,425,1.04)}${use("ship",503,363,.51)}
+ ${guestOnMap(s.guest,pts[0],pts[2])}${use("ship",dawn?136:370,425,1.04)}${use("ship",503,363,.51)}
  <g transform="translate(696 423)"><circle r="39" fill="#ffefc9" stroke="#bd975a" stroke-width="3"/><path d="M0 -32L8 -8L32 0L8 8L0 32L-8 8L-32 0L-8 -8Z" fill="#256064"/><path d="M0 -32L8 -8L0 0L-8 -8Z" fill="#bd513f"/><circle r="5" fill="#eeb657"/></g>
  ${night?'<rect width="760" height="490" fill="#101e50" opacity=".54"/><circle cx="552" cy="65" r="32" fill="#ffe3a3"/><circle cx="566" cy="53" r="30" fill="#28405a"/>':""}
  `)+s.points.map(([x,y],i)=>'<button data-a="'+(edit?'place':'loc')+'" data-v="'+i+'" style="left:'+x+'%;top:'+y+'%" class="pin '+((edit?point:currentZone())===i?'sel':'')+'">'+
@@ -134,7 +134,13 @@ function fresh(){return {
  color:colors[0],signal:signals[0],secret:"W latarni śpi mała gwiazda. Odpowiada waszym znakiem i pyta, jak trafić do domu.",
  npc:"Tola",quest:"Zróbcie z dłoni lunetę. Jedno z was pokazuje gwiazdę, drugie szuka jej przez lunetę.",
  reward:"Tola zostawiła wam na śniadanie dwa ciasteczka w kształcie gwiazdek.",side:false,home:1,
- weapons:[1,2],pets:[0,1],result:"",memory:"",treasure:"",note:"",turn:null,log:[]}}
+ weapons:[1,2],pets:[0,1],result:"",memory:"",treasure:"",note:"",turn:null,log:[],guest:null}}
+// Gość z Poczty Kuzynów. Świat zna tylko wersję wyglądu, dwie cechy i etap zadania.
+function validGuest(g){
+ if(g===null)return true;
+ if(!g||typeof g!=="object"||Array.isArray(g)||Object.keys(g).sort().join()!=="bottom,stage,top,v"||g.v!==1)return false;
+ return [g.top,g.bottom].every(n=>Number.isSafeInteger(n)&&n>=0&&n<=2)&&Number.isSafeInteger(g.stage)&&g.stage>=0&&g.stage<=3
+}
 function startTurn(){return {pos:[0,1],active:0,round:1,used:[false,false],moved:[false,false],passed:[false,false],help:[false,false],gear:[false,false],bag:[0,0],lights:0,key:0,cloud:1,mirror:false,asked:false,closed:0,delay:false,bridge:false,guard:false,sender:-1}}
 function log(s,msg){s.log.push(msg);if(s.log.length>60)s.log.shift()}
 function win(s,result){s.result=result;s.phase="camp";log(s,"Zwycięstwo • "+result)}
@@ -209,6 +215,7 @@ function valid(x){
  const str=v=>typeof v==="string"&&v.length<=512;
  for(const [k,v] of Object.entries(fresh()))if(typeof v==="string"&&!str(x[k]))return false;
  if(!list(x.starts,2,num(2))||!list(x.points,3,p=>list(p,2,num(90))&&p[0]>=11&&p[0]<=89&&p[1]>=36&&p[1]<=78)||!list(x.places,3,str)||!list(x.names,2,str)||!num(2)(x.home)||typeof x.side!=="boolean"||!list(x.weapons,2,num(2))||!list(x.pets,2,num(1))||!Array.isArray(x.log)||x.log.length>60||!x.log.every(str))return false;
+ if(!validGuest(x.guest===undefined?null:x.guest))return false;
  if(stages.indexOf(x.phase)<3)return x.turn===null;
  const t=x.turn;
  if(!t||!num(1)(t.active)||!num(50000)(t.round)||!t.round||!num(50000)(t.closed)||!num(2)(t.lights)||!list(t.pos,2,num(2))||!list(t.bag,2,num(2)))return false;
@@ -216,6 +223,94 @@ function valid(x){
  for(const k of ["used","moved","passed","help","gear"])if(!list(t[k],2,v=>typeof v==="boolean"))return false;
  for(const k of ["mirror","asked","delay","bridge","guard"])if(typeof t[k]!=="boolean")return false;
  return t.lights+t.bag[0]+t.bag[1]+Number(t.key!==-1)+Number(t.cloud!==-1)===2
+}
+</script><script>// Paczka na Molo • gość z rysunkowej pocztówki. Zmienia wyłącznie s.guest, nigdy tury, przedmiotów ani wyniku starcia.
+const guestTops=["kocie uszy","smoczy czubek","rogi z liści"],guestBottoms=["płetwy w kaloszach","kółka od walizki","ogon jak sprężyna"];
+const guestPeek=["Z paczki wystają dwa puszyste, kocie uszy.","Z paczki wystaje zielony, smoczy czubek. Jest ciepły.","Z paczki wystają rogi z liści. Szeleszczą."];
+const guestSeek=[
+ ["Prowadzący szeleści papierem za jednym z dwóch pudełek. Kocie uszy nasłuchują. Wskażcie, skąd dochodzi dźwięk.","Pokaż poruszający się róg kartki."],
+ ["Smoczy czubek reaguje na ciepło. Udawajcie detektor, a prowadzący podpowiada „cieplej” lub „chłodniej”.","Zbliżaj do siebie dłonie."],
+ ["Wśród trzech papierowych listków poszukajcie dwóch z pasującym wzorem żyłek.","Porównajcie zagięcia palcem."]];
+const guestSave=[
+ ["Ułóżcie z kartek suchą drogę przez kałuże dla papierowej figurki. Płetwy w kaloszach przejdą po niej z obłokiem na plecach.","Poprowadź palec po trasie."],
+ ["Zbudujcie z kartki wózek na obłok i wymyślcie, jak go zatrzymać na końcu stołu.","Narysujcie hamulec."],
+ ["Pokażcie dłońmi, jak obłok odbija się trzy razy i powoli ląduje na niebie.","Ułóżcie trzy strzałki wysokości."]];
+const guestFound=["Kocie uszy znalazły obłok.","Smoczy czubek znalazł obłok.","Rogi z liści znalazły obłok."];
+const guestHelped=["Płetwy w kaloszach pomogły mu wrócić na niebo.","Kółka od walizki pomogły mu wrócić na niebo.","Ogon jak sprężyna pomógł mu wrócić na niebo."];
+const guestTraits=g=>guestTops[g.top]+" + "+guestBottoms[g.bottom];
+const guestMemory=g=>guestFound[g.top]+" "+guestHelped[g.bottom];
+// Jedna sylwetka i sześć wymiennych części. Wygląd zależy tylko od dwóch cech.
+function guestShape(top,bottom,boxed=false){
+ const tops=[
+  '<path d="M33 46L36 13L57 33Z" fill="#9d86cf"/><path d="M38 38L39 22L51 32Z" fill="#f3b3c4"/><path d="M87 46L84 13L63 33Z" fill="#9d86cf"/><path d="M82 38L81 22L69 32Z" fill="#f3b3c4"/>',
+  '<path d="M40 38L46 16L54 31L60 7L66 31L74 16L80 38Z" fill="#4f9c63" stroke="#2f6b43" stroke-width="2" stroke-linejoin="round"/>',
+  '<g fill="#7cbf5a" stroke="#3f7a35" stroke-width="2"><path d="M44 36Q22 26 26 6Q46 14 44 36Z"/><path d="M76 36Q98 26 94 6Q74 14 76 36Z"/></g><path d="M43 33L30 11M77 33L90 11" stroke="#3f7a35" stroke-width="1.5"/>'];
+ const bottoms=[
+  '<g fill="#f2c230" stroke="#b58a14" stroke-width="2"><path d="M36 82H52V104H36Z"/><path d="M68 82H84V104H68Z"/></g><g fill="#3fa6a0"><path d="M30 104Q44 96 58 104Z"/><path d="M62 104Q76 96 90 104Z"/></g>',
+  '<path d="M38 88H82" stroke="#6b5240" stroke-width="5"/><g fill="#334a55" stroke="#c9d3d6" stroke-width="3"><circle cx="40" cy="98" r="9"/><circle cx="80" cy="98" r="9"/></g><circle cx="40" cy="98" r="2" fill="#c9d3d6"/><circle cx="80" cy="98" r="2" fill="#c9d3d6"/>',
+  '<g fill="#9d86cf"><ellipse cx="46" cy="90" rx="8" ry="6"/><ellipse cx="74" cy="90" rx="8" ry="6"/></g><path d="M86 74L100 68L90 80L104 74L94 86L108 80" fill="none" stroke="#7a62ad" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>'];
+ const body='<ellipse cx="60" cy="62" rx="31" ry="28" fill="#b8a3e6" stroke="#7a62ad" stroke-width="2"/><ellipse cx="60" cy="70" rx="17" ry="13" fill="#efe6ff"/>'+
+  '<circle cx="49" cy="55" r="5" fill="#263845"/><circle cx="71" cy="55" r="5" fill="#263845"/><circle cx="47.5" cy="53.5" r="1.7" fill="white"/><circle cx="69.5" cy="53.5" r="1.7" fill="white"/><path d="M55 65Q60 69 65 65" fill="none" stroke="#5b3d6b" stroke-width="2" stroke-linecap="round"/>';
+ const box='<path d="M18 58H102V110H18Z" fill="#d49a5c" stroke="#8d5d33" stroke-width="2"/><path d="M14 52H106V62H14Z" fill="#e7b273" stroke="#8d5d33" stroke-width="2"/><path d="M54 52H66V110H54Z" fill="#f4e1b4" opacity=".8"/><text x="32" y="92" font-size="16" font-family="Georgia" fill="#5d3b1f">½</text>';
+ return (boxed?'':bottoms[bottom])+tops[top]+body+(boxed?box:'')
+}
+const guestArt=(g,boxed=false)=>svg("0 0 120 112",guestShape(g.top,g.bottom,boxed));
+function guestOnMap(g,[x,y],[lx,ly]){
+ if(!g)return "";
+ const cloud=g.stage===3?'<g transform="translate('+Math.min(lx+58,715)+' '+Math.max(ly-205,32)+')"><ellipse rx="34" ry="15" fill="#ffffff"/><ellipse cx="-14" cy="-9" rx="17" ry="13" fill="#ffffff"/><ellipse cx="12" cy="-12" rx="19" ry="15" fill="#ffffff"/><circle cx="-6" cy="-2" r="2" fill="#41606b"/><circle cx="7" cy="-2" r="2" fill="#41606b"/></g>':'';
+ return '<g transform="translate('+(x+34)+' '+(y-8)+') scale(.52)">'+guestShape(g.top,g.bottom,g.stage===0)+'</g>'+cloud
+}
+function guestBadge(){
+ const g=s.guest;
+ if(!g)return "";
+ return btn("guestOpen",g.stage===0?"📦 Paczka na Molo":g.stage<3?"☁ Kichnięcie pod pomostem":"Stworek z Molo ✓","gold")
+}
+function guestAt(i){
+ const g=s.guest;
+ if(!g)return "";
+ if(i===0)return guestBadge();
+ if(i===2&&g.stage===3)return '<div class="paper"><b>Obłok nad latarnią</b>Obłok próbuje nadać wasz znak • '+esc(s.signal)+'. '+
+  (s.signal===signals[0]?'Robi dwa małe deszcze. Nela otwiera parasol dopiero po drugim. „Doskonale. Nareszcie suchy parasol”.':'Wychodzi mu z tego mały, zadowolony deszczyk.')+'</div>';
+ return ""
+}
+const guestJournal=()=>s.guest&&s.guest.stage===3?'<div class="paper"><b>Gość z Poczty Kuzynów</b>'+esc(guestMemory(s.guest))+'</div>':"";
+const guestCamp=()=>s.guest&&s.guest.stage===3?'<small>Przy ognisku drzemie wasz stworek • '+esc(guestTraits(s.guest))+'. Obłok pilnuje, żeby nikomu nie padało na koc.</small>':"";
+function guestScene(n,replay){
+ const g=s.guest,next=(label,step)=>primary("guestStep",label,step+(replay?":r":""));
+ const tag=replay?'<div class="hint">Powtórka • ta sama przygoda bez nowej nagrody. Zapis się nie zmienia.</div>':"";
+ const task=([text,quiet])=>'<p class="hero">'+text+'</p><small>Wariant cichy • '+quiet+'</small><small>Prowadzący czyta zadanie i odwraca ekran. Można odpowiedzieć ruchem, dźwiękiem lub rysunkiem.</small>';
+ if(n===0)return show("Paczka na Molo",tag+'<div class="guest">'+guestArt(g,true)+'</div>'+
+  quote("Nela","Przesyłka do… obojga? Mam tu pół adresu, pół znaczka i pół kanapki. W sprawie kanapki odmawiam składania zeznań.")+
+  '<p>'+guestPeek[g.top]+' Zgadnijcie, co siedzi w środku. Każdy może zgadywać.</p>'+next("Niech wyjdzie!",1));
+ if(n===1)return show("Stworek z dwóch stron",tag+'<div class="guest">'+guestArt(g)+'</div>'+
+  quote("Nela","Jeżeli widzicie gdzieś przednią połowę kota, powiedzcie jej, żeby przestała iść. Tylna połowa jeszcze zakłada kalosze.")+
+  '<div class="paper"><b>Góra • '+guestTops[g.top]+'　/　Dół • '+guestBottoms[g.bottom]+'</b>Która grupa co wymyśliła? Pokażcie swoją część palcem.</div>'+
+  '<h3>Pod pomostem coś kicha</h3><p>To malutki obłok, który boi się wypłynąć. Pomoże go znaleźć pierwsza cecha • '+guestTops[g.top]+'.</p>'+task(guestSeek[g.top])+next("Znaleźliśmy obłok",2));
+ if(n===2)return show("Obłok pod pomostem",tag+'<p>Obłok drży i chowa się za palem. Pomoże mu druga cecha • '+guestBottoms[g.bottom]+'.</p>'+task(guestSave[g.bottom])+next("Dorosły potwierdza • obłok jest na niebie",3));
+ return show("Obłok nad portem",tag+'<div class="guest">'+guestArt(g)+'</div><p class="hero">'+esc(guestMemory(g))+'</p>'+
+  '<p>Obłok został nad portem. Kliknijcie Latarnię na mapie. Obłok spróbuje nadać wasz znak.</p>'+
+  (replay?'':'<small>Wspomnienie trafiło do kroniki. Przygoda nie zmienia starcia ani skarbów.</small>')+
+  btn("guestStep","Rozegrajcie jeszcze raz","","0:r")+primary("close","Wracamy do portu"))
+}
+function guestWelcome(top,bottom){
+ const g=s.guest;
+ if(g&&g.top===top&&g.bottom===bottom){render();say("Ten stworek już mieszka w porcie. Nie dodaliśmy drugiego.");return guestScene(Math.min(g.stage,3),false)}
+ if(g&&!confirm("W porcie mieszka już stworek • "+guestTraits(g)+". Zamienić go na nowego gościa?"))return;
+ s.guest={v:1,top,bottom,stage:0};render();
+ show("Na Molo stoi pół paczki",'<div class="guest">'+guestArt(s.guest,true)+'</div><p>Krawędź jest idealnie gładka. Paczka poczeka na Molo także po zamknięciu gry i po nocy.</p>'+
+  '<small>Zanim ją otworzycie, każda grupa może narysować swoją wersję stworka i schować rysunek do koperty „Otworzyć, kiedy się zobaczymy”.</small>'+primary("guestOpen","Podejdźcie do paczki"))
+}
+function guestAct(a,v){
+ const g=s.guest;
+ if(!g)return leaveDialog();
+ if(a==="guestOpen")return guestScene(g.stage,false);
+ if(a==="guestStep"){
+  const [n,r]=String(v).split(":"),step=+n;
+  if(!(step>=0&&step<=3))return;
+  if(r)return guestScene(step,true);
+  if(step===g.stage+1){g.stage=step;render()}
+  return guestScene(Math.min(step,g.stage),false)
+ }
 }
 </script><script>const $=id=>document.getElementById(id), key="dolina-port-pc-1",modal=$("modal");
 const esc=x=>String(x).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;");
@@ -226,8 +321,10 @@ const box=(id,label,v)=>'<label>'+label+'<textarea id="'+id+'" maxlength="250">'
 const val=id=>$(id).value.trim();
 const sel=(a,list,v,i=0)=>'<select aria-label="'+esc(a)+'" data-pick="'+a+'" data-i="'+i+'">'+list.map((k,j)=>'<option value="'+j+'" '+(j===v?"selected":"")+'>'+esc(k)+'</option>').join("")+'</select>';
 const quote=(name,line,pic=nela())=>'<div class="quote">'+pic+'<div><b>'+esc(name)+'</b><p>'+esc(line)+'</p></div></div>';
+// Starsze zapisy nie znają startów ani gościa z poczty.
+function upgrade(x){if(x&&typeof x==="object"){if(!x.starts)x.starts=[0,1];if(!("guest" in x))x.guest=null}return x}
 let s=fresh(),point=0,draft,notice,reading=false,blocked=false;
-try{const raw=localStorage.getItem(key);if(raw){const old=JSON.parse(raw);if(old&&!old.starts)old.starts=[0,1];if(valid(old))s=old;else blocked=true}}catch{blocked=true}
+try{const raw=localStorage.getItem(key);if(raw){const old=JSON.parse(raw);upgrade(old);if(valid(old))s=old;else blocked=true}}catch{blocked=true}
 function save(){
  try{if(blocked)throw Error();localStorage.setItem(key,JSON.stringify(s));$("saveState").textContent="✓ Zapisano w tej przeglądarce"}
  catch{$("saveState").textContent="Brak automatycznego zapisu • użyj Zapis gry → Pobierz kopię"}
@@ -251,7 +348,7 @@ function render(){
  $("day").textContent=(s.phase==="end"?"Dzień 2 · Poranek":s.phase==="camp"?"Dzień 1 · Ognisko":"Dzień 1 · Wybrzeże")+"  /  Rozdział I";
  $("steps").innerHTML=["Budowa","Drużyna","Sekret","Starcie","Ognisko","Poranek"].map((n,i)=>'<span class="'+(idx===i?'on':idx>i?'past':'')+'">'+(idx>i?'✓':i+1)+' '+n+'</span>').join("");
  $("chart").innerHTML=coast(s);$("crew").innerHTML=crew();
- $("info").innerHTML=s.phase==="fight"?boardInfo():'<div class="line"><span>Dotknij miejsca na mapie, aby je odwiedzić.</span>'+btn("side",esc(s.npc)+(s.side?" ✓":" · misja poboczna"))+'</div>';
+ $("info").innerHTML=s.phase==="fight"?boardInfo():'<div class="line"><span>Dotknij miejsca na mapie, aby je odwiedzić.</span><span class="row">'+guestBadge()+btn("side",esc(s.npc)+(s.side?" ✓":" · misja poboczna"))+'</span></div>';
  $("story").innerHTML=({build,gear,reveal,fight,camp,end})[s.phase]()
 }
 function build(){
@@ -288,7 +385,7 @@ function fight(){
 function camp(){
  return '<div class="eyebrow">Ognisko · zwycięstwo</div><h2>Statek w porcie!</h2><p>'+esc(s.result)+'</p>'+quote("Nela","Admirał oddał lampy! I przysłał nam rachunek za ser. Co tu wpisać w rubryce „liczba myszy”?")+
  '<p>Rozłóżcie koc. Wybierzcie wspólny skarb od załogi i opowiedzcie, co zapamiętacie z wyprawy.</p><div class="row">'+["Łuk Gwiazdy","Tarcza Odbić"].map(t=>btn("treasure",t,s.treasure===t?"chosen":"",t)).join("")+'</div>'+
- field("memory","Do kroniki • pamiątka drużyny",s.memory,100)+
+ field("memory","Do kroniki • pamiątka drużyny",s.memory,100)+guestCamp()+
  '<small>Sen rozpocznie nowy dzień. Aby wrócić później do ogniska, wystarczy zamknąć grę po zapisie.</small>'+primary("sleep","Śpimy do rana ☾")
 }
 function end(){
@@ -334,6 +431,7 @@ function speak(){
 function handle(a,v){
  if(a==="voice")return speak();
  if(a.startsWith("post")){if(reading)quiet();return post(a,v)}
+ if(a.startsWith("guest")){if(reading)quiet();return guestAct(a,v)}
  if(a==="help")return show("Pierwsza wyprawa",'<p>Usiądźcie razem przy komputerze. Każde dziecko wybiera bohatera. Przy jednym dziecku drugą rolę bierze dorosły.</p><div class="paper"><b>Na stole lub w pokoju</b><ol><li>Narysujcie trzy kartki • Molo, Rynek, Latarnia. Na Molo połóżcie klucz i papierową gwiazdkę, drugą schowajcie na Rynku pod kartką z chmurą.</li><li>Zbudujcie latarnię z pudełka. Wybierzcie własny sygnał powrotu.</li><li>Podczas gry przesuwajcie też papierowe gwiazdki. Po każdym ruchu w świecie wybierajcie akcję na ekranie.</li></ol></div><p>Można zagrać w całości myszką. Ustawienia dla dorosłego znajdziesz pod przyciskiem „Prowadzący”. Po przygotowaniu zamknij je przed przekazaniem komputera dzieciom.</p>'+primary("close","Zaczynamy!"));
  if(reading)quiet();
  if(a==="close")return leaveDialog();
@@ -352,9 +450,9 @@ function handle(a,v){
  if(a==="solved"&&!s.side){s.side=true;log(s,s.npc+" • zadanie wykonane");leaveDialog();say("Rano przyjdzie wiadomość!")}
  if(a==="loc"){
   const i=+v;
-  return show(zones[i],'<p>Wasze miejsce • '+esc(s.places[i])+'</p><p>'+["Tu przybijają statki. Znajdziecie tu schowek na światło.","Na środku targu stoi wielkie lustro.","Tu stoi wasza latarnia. "+esc(s.tower)][i]+'</p>'+(i===s.home?btn("side","Porozmawiaj • "+esc(s.npc)):"")+(s.phase==="fight"&&legal(s).some(o=>o.id==="move"+i)?primary("action","Przejdź tutaj","move"+i):""))
+  return show(zones[i],'<p>Wasze miejsce • '+esc(s.places[i])+'</p><p>'+["Tu przybijają statki. Znajdziecie tu schowek na światło.","Na środku targu stoi wielkie lustro.","Tu stoi wasza latarnia. "+esc(s.tower)][i]+'</p>'+(i===s.home?btn("side","Porozmawiaj • "+esc(s.npc)):"")+guestAt(i)+(s.phase==="fight"&&legal(s).some(o=>o.id==="move"+i)?primary("action","Przejdź tutaj","move"+i):""))
  }
- if(a==="journal")return show("Kronika drużyny",'<p>'+esc(s.names.join(" i "))+'　•　'+esc(s.tower)+'</p>'+(s.log.length?'<ol>'+s.log.map(t=>'<li>'+esc(t)+'</li>').join("")+'</ol>':'<p>Pierwszy wpis powstanie po ukończeniu latarni.</p>')+btn("download","Pobierz zapis gry"))
+ if(a==="journal")return show("Kronika drużyny",'<p>'+esc(s.names.join(" i "))+'　•　'+esc(s.tower)+'</p>'+(s.log.length?'<ol>'+s.log.map(t=>'<li>'+esc(t)+'</li>').join("")+'</ol>':'<p>Pierwszy wpis powstanie po ukończeniu latarni.</p>')+guestJournal()+btn("download","Pobierz zapis gry"))
  if(a==="save")return saveMenu();
  if(a==="download"){
   const url=URL.createObjectURL(new Blob([JSON.stringify(s)],{type:"application/json"})),link=document.createElement("a");
@@ -364,7 +462,7 @@ function handle(a,v){
  if(a==="reset"||a==="again"){
   if(!confirm("Rozpocząć nową grę? Bieżący zapis zostanie zastąpiony."))return;
   const old=s;s=fresh();blocked=false;
-  if(a==="again")for(const k of ["names","points","starts","places","tower","color","signal","npc","home","secret","quest","reward"])s[k]=old[k];
+  if(a==="again")for(const k of ["names","points","starts","places","tower","color","signal","npc","home","secret","quest","reward","guest"])s[k]=old[k];
   leaveDialog()
  }
  if(a==="color")s.color=colors[+v];
@@ -426,7 +524,7 @@ $("importer").onchange=async e=>{
  const f=e.target.files[0];e.target.value="";if(!f)return;
  try{
   if(f.size>150000)throw Error();
-  const x=JSON.parse(await f.text());if(!valid(x))throw Error();
+  const x=upgrade(JSON.parse(await f.text()));if(!valid(x))throw Error();
   if(!confirm("Wczytać tę przygodę zamiast bieżącego zapisu?"))return;
   s=x;blocked=false;leaveDialog();render();say("Wczytano zapis")
  }catch{leaveDialog();say("Niepoprawny zapis. Bieżąca gra jest bez zmian.")}
@@ -437,7 +535,7 @@ render()
 </script><script>// Wymiana gotowych elementów opowieści przez dorosłych. Bez sieci i profili publicznych.
 const clubs=[
  ["♫ Muzyka","Orkiestra na molo","Wymyślcie początek melodii. Wystukajcie go na stole.","Posłuchajcie początku, powtórzcie go razem i wymyślcie zakończenie.",["dwa klaśnięcia","stuk i szelest","trzy ciche pstryknięcia"],["głośne ta-dam","mruczący refren","wielka cisza i ukłon"]],
- ["✎ Rysowanie","Zwierzak z dwóch stron","Narysujcie górę stworka. Zróbcie mu znak szczególny.","Odtwórzcie górę z opisu. Dorysujcie dół i pokażcie, jak stworzenie się porusza.",["kocie uszy","smoczy czubek","rogi z liści"],["płetwy w kaloszach","kółka od walizki","ogon jak sprężyna"]],
+ ["✎ Rysowanie","Zwierzak z dwóch stron","Narysujcie górę stworka. Zróbcie mu znak szczególny.","Odtwórzcie górę z opisu. Dorysujcie dół i pokażcie, jak stworzenie się porusza.",guestTops,guestBottoms],
  ["⚙ Wynalazki","Poczta przez ocean","Z papieru zbudujcie maszynę, która przewiezie list. Wybierzcie napęd.","Zbudujcie własną wersję maszyny. Pokażcie, jak dostarczy list na ląd.",["żagiel z gazety","mechaniczne łapki","koło z tektury"],["zjeżdżalnia listów","port na poduszce","winda z koperty"]],
  ["☘ Przyroda","Hotel dla skrzatów","Wybierzcie wzór dachu. Znajdźcie go w otoczeniu lub narysujcie.","Zaprojektujcie wejście pasujące do dachu. Narysujcie szyld hotelu.",["żyłki liścia","paski jak u pszczoły","łuski szyszki"],["drzwi w kształcie kropli","tunel z płatków","brama z wąsami"]]
 ];
@@ -471,9 +569,9 @@ function mailHome(msg=""){
  (msg?'<b>'+msg+'</b>':'')+'<h3>Rozpocznijcie wspólną misję</h3><div class="double">'+options("postStart",clubs.map(c=>c[0]))+'</div>'+
  '<h3>Macie kod?</h3>'+field("postCode","Zaproszenie (7 cyfr) lub odpowiedź (9 cyfr)","",12)+primary("postRead","Otwórz pocztówkę")+
  '<small>Na jednym komputerze przepiszcie zaproszenie na kartkę i przekażcie klawiaturę drugiej grupie. Kody są umowne i nie potwierdzają tożsamości.</small>'+
- '<details><summary>Wysłane zaproszenia ('+mail.out.length+')</summary>'+mail.out.slice().reverse().map(address).join("")+'</details>'+
+ '<details><summary>Wysłane zaproszenia ('+mail.out.length+')</summary>'+mail.out.slice().reverse().map(code=>address(code)+(parseCard(code).club===1&&!mail.album.some(k=>parseCard(k).base===parseCard(code).base)?btn("postSolo","Nikt nie odpisze? Nela przyniesie drugą połowę","",code):"")).join("")+'</details>'+
  '<details><summary>Do dokończenia ('+mail.received.length+')</summary>'+mail.received.map(code=>btn("postOpen",clubs[parseCard(code).club][1]+" · "+code,"",code)).join("")+'</details>'+
- '<details><summary>Album wspólnych misji ('+mail.album.length+')</summary>'+mail.album.slice().reverse().map(address).join("")+'</details>'+
+ '<details><summary>Album wspólnych misji ('+mail.album.length+')</summary>'+mail.album.slice().reverse().map(code=>address(code)+(parseCard(code).club===1?btn("postInvite","Zaproś do portu","gold",code):"")).join("")+'</details>'+
  '<small>Na wspólnym komputerze archiwum widzą kolejne grupy. Poczta ma osobny zapis lokalny do 100 kart w każdej sekcji. Nie trafia do kopii JSON.</small>'+
  btn("postClear","Wyczyść pocztę tego stanowiska","danger")+'<small>'+paperError+'</small>')
 }
@@ -486,10 +584,33 @@ function rememberCard(code){
  if(!mail.album.includes(code))mail.album=[...mail.album,code].slice(-100);
  mail.received=mail.received.filter(k=>parseCard(k).base!==parseCard(code).base);postSave()
 }
+function inviteCheck(top,bottom,solo){
+ const g={top,bottom};
+ show("Zaproś do portu",'<div class="guest">'+guestArt(g)+'</div>'+(solo?quote("Nela","Drugą połowę przyniosłam z Urzędu Pocztowego Nieodebranych Ogonów. Pasuje jak ulał. Prawie."):"")+
+  '<div class="paper"><b>Do zapisu gry trafią tylko dwie cechy</b>'+guestTops[top]+' + '+guestBottoms[bottom]+'</div>'+
+  '<small>Kod pocztówki, nadawca, pozdrowienie i reszta albumu zostają w poczcie. Wyczyszczenie poczty nie usunie stworka z portu. Inna rodzina z tymi samymi cechami zobaczy takiego samego stworka.</small>'+
+  primary("postWelcome","Zaproś do portu",""+top+bottom)+btn("postHome","Wróć do poczty"))
+}
 function post(a,v){
  if(a==="postHome")return mailHome();
+ if(a==="postInvite"){
+  const p=parseCard(v);
+  if(!p||p.club!==1||p.b===null||!mail.album.includes(v))return mailHome();
+  return inviteCheck(p.a,p.b,false)
+ }
+ if(a==="postSolo"){
+  const p=parseCard(v);
+  if(!p||p.club!==1||p.b!==null||!mail.out.includes(v))return mailHome();
+  return show("Druga połowa od Neli",quote("Nela","Druga grupa jeszcze nie odpisała? Nic nie szkodzi. W urzędzie leżą trzy nieodebrane połowy. Która pasuje do waszej góry?")+
+   '<p>Góra • '+guestTops[p.a]+'. Wybierzcie dół. Zaproszenie dla drugiej grupy nadal działa.</p>'+guestBottoms.map((t,i)=>btn("postSoloPick",t,"",""+p.a+i)).join(""))
+ }
+ if(a==="postSoloPick"||a==="postWelcome"){
+  if(!/^[0-2][0-2]$/.test(v||""))return mailHome();
+  if(a==="postSoloPick")return inviteCheck(+v[0],+v[1],true);
+  return guestWelcome(+v[0],+v[1])
+ }
  if(a==="postClear"){
-  if(confirm("Usunąć lokalne zaproszenia i pocztówki? Gra zostanie zachowana.")){mail={out:[],received:[],album:[]};postSave();mailHome()}
+  if(confirm("Usunąć lokalne zaproszenia i pocztówki? Gra zostanie zachowana. Stworek zaproszony do portu zostaje w zapisie gry.")){mail={out:[],received:[],album:[]};postSave();mailHome()}
   return
  }
  if(a==="postStart"){

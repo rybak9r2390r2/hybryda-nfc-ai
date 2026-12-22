@@ -35,5 +35,12 @@ function test(){
   }
   trials++
  }
+ const old=fresh();delete old.guest;check(valid(old),"save without guest");
+ for(let top=0;top<3;top++)for(let bottom=0;bottom<3;bottom++)for(let stage=0;stage<4;stage++){
+  const x=fresh();x.guest={v:1,top,bottom,stage};check(valid(JSON.parse(JSON.stringify(x))),"guest "+top+bottom+stage);trials++
+ }
+ for(const g of [{v:1,top:0,bottom:0,stage:4},{v:1,top:3,bottom:0,stage:0},{v:2,top:0,bottom:0,stage:0},{v:1,top:0,bottom:0,stage:0,code:"1234567"},[],"x",{v:1,top:0.5,bottom:0,stage:0}]){
+  const x=fresh();x.guest=g;check(!valid(x),"bad guest "+JSON.stringify(g))
+ }
  return trials
 }

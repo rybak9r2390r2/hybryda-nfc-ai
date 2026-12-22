@@ -32,7 +32,7 @@ function coast(s,edit=false){
  <path d="M-8 -19V-37Q0 -48 8 -37V-19Z" fill="#60463a"/><rect x="-17" y="-139" width="34" height="28" fill="#f8cb6d" stroke="#3b5350" stroke-width="5"/><path fill="${color}" d="M-26 -139L0 -161L26 -139Z"/><path d="M-26 -110H26" stroke="#524838" stroke-width="7"/>
  ${[0,1].map(i=>'<circle cx="'+(i*15-7.5)+'" cy="-67" r="6" fill="'+(light>i||dawn?'#fff5a4':'#25495a')+'"/>').join("")}
  ${s.phase!=="build"?'<path fill="#fff498" opacity=".46" d="M-17 -126L-190 -154V-85Z"/>':""}</g>
- ${use("ship",dawn?136:370,425,1.04)}${use("ship",503,363,.51)}
+ ${guestOnMap(s.guest,pts[0],pts[2])}${use("ship",dawn?136:370,425,1.04)}${use("ship",503,363,.51)}
  <g transform="translate(696 423)"><circle r="39" fill="#ffefc9" stroke="#bd975a" stroke-width="3"/><path d="M0 -32L8 -8L32 0L8 8L0 32L-8 8L-32 0L-8 -8Z" fill="#256064"/><path d="M0 -32L8 -8L0 0L-8 -8Z" fill="#bd513f"/><circle r="5" fill="#eeb657"/></g>
  ${night?'<rect width="760" height="490" fill="#101e50" opacity=".54"/><circle cx="552" cy="65" r="32" fill="#ffe3a3"/><circle cx="566" cy="53" r="30" fill="#28405a"/>':""}
  `)+s.points.map(([x,y],i)=>'<button data-a="'+(edit?'place':'loc')+'" data-v="'+i+'" style="left:'+x+'%;top:'+y+'%" class="pin '+((edit?point:currentZone())===i?'sel':'')+'">'+

@@ -143,6 +143,43 @@ with TemporaryDirectory() as tmp,sync_playwright() as pw:
         assert "ogon jak sprężyna" in p.inner_text("#modal")
         p.locator('#modal [data-a="postHome"]').click()
     assert p.evaluate("mail.album.length===1 && s.phase==='camp'")
+    # Paczka na Molo: ta sama para cech w obu domach, każdy dom we własnym tempie.
+    def mail_home(h):
+        if h.locator("dialog[open]").count():h.click('#modal [data-a="close"]')
+        h.click('nav [data-a="postHome"]')
+    for h in (p,q):
+        mail_home(h)
+        h.locator('#modal summary',has_text="Album").click()
+        h.click('[data-a="postInvite"]')
+        assert "kocie uszy + ogon jak sprężyna" in h.inner_text("#modal")
+        h.click('[data-a="postWelcome"]')
+        assert h.evaluate("JSON.stringify(s.guest)")=='{"v":1,"top":0,"bottom":2,"stage":0}'
+        assert reply not in h.evaluate("JSON.stringify(s)")
+    assert p.evaluate("guestArt(s.guest)")==q.evaluate("guestArt(s.guest)")
+    click("guestOpen")
+    click("guestStep",1)
+    p.reload()
+    assert p.evaluate("s.guest.stage")==1
+    p.click('#info [data-a="guestOpen"]')
+    click("guestStep",2)
+    click("guestStep",3)
+    assert p.evaluate("s.guest.stage===3 && s.phase==='camp'") and q.evaluate("s.guest.stage")==0
+    snap("guest")
+    done=p.evaluate("JSON.stringify(s)")
+    for step in ["0:r","1:r","2:r","3:r"]:
+        click("guestStep",step)
+    mail_home(p)
+    p.locator('#modal summary',has_text="Album").click()
+    click("postInvite")
+    click("postWelcome")
+    assert p.evaluate("JSON.stringify(s)")==done
+    mail_home(p)
+    click("postClear")
+    p.reload()
+    assert p.evaluate("s.guest.stage===3 && mail.album.length===0")
+    p.evaluate("localStorage.setItem(key,JSON.stringify((({guest,...x})=>x)(s)))")
+    p.reload()
+    assert p.evaluate("s.guest===null && !blocked && s.phase==='camp'")
     assert not errors,errors
-    print("OK • offline ZIP, editor, secret, quest, turns, resume, import/export, three victories, camp, morning, 5 widths, two homes, invalid and repeated postcard")
+    print("OK • offline ZIP, editor, secret, quest, turns, resume, import/export, three victories, camp, morning, 5 widths, two homes, invalid and repeated postcard, guest on the pier")
     b.close()

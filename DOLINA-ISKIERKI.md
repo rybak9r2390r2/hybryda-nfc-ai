@@ -745,4 +745,187 @@ Zapisy mają numer wersji i migracje od pierwszego dnia. Nie przechowywać prawd
 - Ile telefonów postaci i jakich. Czy wystarczą stare telefony w Wi-Fi.
 - Gdzie stoi serwer synchronizacji • darmowa usługa w internecie czy komputer w domowym Wi-Fi.
 
-**Krótki start kolejnej sesji.** „Przeczytaj rozdział 22 księgi. Zapytaj, jak wypadły próby spotkań. Dopiero potem zacznij od etapu 1 • mapa, obszary i miejsca w pracowni na komputerze”.
+**Krótki start kolejnej sesji.** „Przeczytaj rozdziały 22 i 23 księgi. Zapytaj, jak wypadły próby spotkań. Dopiero potem zacznij od etapu 1 • mapa, obszary i miejsca w pracowni na komputerze”.
+
+## 23. Rozwinięcie • jak to wygląda w praktyce
+
+**Status 1.5.** Szczegóły do rozdziału 22. To nadal projekt. Liczby, nazwy i przykłady są propozycjami do zmiany po próbie z dziećmi.
+
+### Przykładowa przygoda • „Goblin od skarpetek”
+
+Około 45 minut. Dwoje dzieci z rodzicami, jeden dorosły jako MG, dwa telefony postaci. Dom i ogród.
+
+**Mapa.**
+
+| Prawdziwe miejsce | Na mapie dzieci | Naklejka |
+|---|---|---|
+| Salon | Miasto Iskierki | Na regale • „Poczta Neli” |
+| Próg tarasu | Most Mgieł | Na framudze • „Most” |
+| Krzaki przy płocie | Szeptany Gaj | Na palu • „Dziupla Sowy” |
+| Szopa lub kąt za domem | Jaskinia Goblina | Na drzwiach • „Jaskinia” |
+| Pod schodami | Schowek Skarbów | W pudełku • „Skrzynia” |
+
+**Postacie.**
+- **Nela** na telefonie postaci w Mieście. Zleca zadanie i żartuje.
+- **Profesor Sowa** na drugim telefonie postaci w Gaju. Daje zagadkę i podpowiedź.
+- **Skarpetnik**, goblin grany na żywo przez MG w Jaskini. Telefon MG ma jego kartę.
+
+**Przebieg.**
+
+1. **Miasto.** Dzieci skanują „Pocztę Neli”. Telefon Neli budzi się. „Ktoś ukradł wszystkie lewe skarpetki w mieście! Zostały same prawe. Chodzę w dwóch prawych i ciągle skręcam w prawo”. Telefony bohaterów pokazują quest i strzałkę do Mostu.
+2. **Most.** Skan odkrywa Gaj na mapie. Zadanie przy stole • przejść po „kamieniach” z poduszek, nie dotykając podłogi. MG zatwierdza na swoim telefonie.
+3. **Gaj.** Sowa zadaje zagadkę z trzema odpowiedziami na telefonach dzieci. Po dobrej odpowiedzi każdy dostaje do plecaka **Ciepłą Jagodę**. Po złej Sowa się śmieje i daje podpowiedź. Nie da się utknąć.
+4. **Jaskinia.** Skan zaczyna spotkanie. MG wychodzi jako goblin w skarpetce na ręce.
+5. **Zakończenie.** Zależy od drogi. Skarpetnik zostaje przyjacielem i oddaje skarpetki, zawiera umowę albo ucieka i zostawia mapę do Schowka. Skrzynia pod schodami zawiera prawdziwy drobiazg. Nela na swoim telefonie dziękuje i wpisuje wspomnienie do kroniki.
+
+### Bohater dziecka
+
+Dziecko tworzy bohatera na komputerze z dorosłym albo na swoim telefonie przed zabawą. Kreator ma najwyżej pięć ekranów.
+
+1. **Kim jesteś?** Cztery drogi do wyboru:
+   - **Odkrywca** • raz na przygodę widzi ukrytą rzecz na mapie.
+   - **Opiekun** • lepiej uspokaja stworzenia i cuci kolegę.
+   - **Majsterkowicz** • naprawia i łączy dwa przedmioty w jeden.
+   - **Bard** • piosenką lub żartem zmienia nastrój w spotkaniu.
+2. **Jak wyglądasz?** Postać składana z części, takich jak głowa, strój, kolor i czapka. Bez zdjęć dziecka.
+3. **Twoje mocne strony.** Trzy cechy • **Odwaga**, **Spryt** i **Serce**. Dziecko rozdaje 4 punkty, najwyżej 2 na jedną cechę. Cechy pasują do dróg w spotkaniu.
+4. **Śmieszna słabostka.** Np. „boi się motyli”, „zawsze kicha przy magii”. To tylko do odgrywania, bez kary w grze.
+5. **Towarzysz.** Małe stworzenie z listy. Raz na spotkanie może pomóc.
+
+Imię bohatera to pseudonim. Prawdziwe imię dziecka nie jest potrzebne.
+
+### Ekwipunek
+
+Plecak ma 4 miejsca. Tak dzieci łatwiej ogarną zawartość. Każdy przedmiot ma ikonę, jedno zdanie opisu i jedno działanie.
+
+| Rodzaj | Przykład | Działanie |
+|---|---|---|
+| Narzędzie | Latarka Świetlika | Odkrywa ukryte miejsce na mapie |
+| Dar | Ciepła Jagoda, szalik | W spotkaniu mocno obniża nastrój przeciwnika, jeśli tego potrzebuje |
+| Zaklęcie | Karta Bańki | Raz chroni przed zamiarem przeciwnika |
+| Klucz | Mosiężny klucz | Otwiera krok questa lub skrzynię |
+| Pamiątka | Lewa skarpetka | Bez działania. Zostaje w kronice |
+
+Przedmiot może mieć prawdziwy rekwizyt z naklejką. Skan rekwizytu dodaje go do plecaka. Ponowny skan w spotkaniu go używa. Wymiana między dziećmi wymaga zgody na obu telefonach.
+
+### Questy z klocków
+
+**Kroki.**
+- *Idź do* miejsca.
+- *Porozmawiaj z* postacią.
+- *Znajdź lub przynieś* przedmiot.
+- *Pomóż* postaci.
+- *Zagadka* z trzema odpowiedziami.
+- *Zadanie przy stole* zatwierdzane przez MG.
+- *Spotkanie*.
+
+**Warunki.**
+- Masz przedmiot.
+- Byliście w miejscu.
+- Skończony inny quest.
+- MG dał znak.
+
+**Skutki.**
+- Daj przedmiot.
+- Odkryj obszar.
+- Postać mówi.
+- Zmień nastrój postaci.
+- Otwórz kolejny quest.
+- Wpis do kroniki.
+
+**Ograniczenia na start.** Najwyżej 8 kroków w queście i najwyżej 3 zakończenia. Gdy drużyna stoi w miejscu kilka minut, telefon MG proponuje podpowiedź. Podpowiedzi mają 3 poziomy, od delikatnej po prawie odpowiedź. Każdy krok można pominąć z telefonu MG.
+
+### Spotkanie krok po kroku
+
+1. **Start.** Skan miejsca. Na telefonach pojawia się przeciwnik i pasek nastroju z 5 kratkami.
+2. **Zamiar.** Przeciwnik zapowiada, co zrobi po turze drużyny. „Skarpetnik chce schować skarpetki do dziury!”.
+3. **Tura drużyny.** Każde dziecko wybiera na telefonie jedno podejście.
+   - **Serce** • rozmowa lub pomoc.
+   - **Spryt** • podstęp lub otoczenie.
+   - **Odwaga** • zabawowa walka lub stawienie czoła.
+
+   Do podejścia można dołożyć przedmiot.
+4. **Wykonanie w świecie.** Dziecko naprawdę coś robi. Pyta goblina, rzuca piłką w puszkę, robi minę albo staje do pojedynku na poduszki.
+5. **Wynik.** Dorosły wybiera na telefonie albo rzuca się K20 z premią z cechy. Są trzy wyniki.
+   - **Super** • nastrój spada o 2 kratki.
+   - **Udało się** • nastrój spada o 1 kratkę.
+   - **Zabawna wpadka** • nastrój bez zmian, ale Iskra Drużyny rośnie.
+
+   Nie ma wyniku „porażka”.
+6. **Reakcja przeciwnika.** Wykonuje zamiar, chyba że dzieci go zablokowały. Zamiar nigdy nie zabiera bohatera z gry. Najwyżej coś chowa, przestawia albo oszałamia bohatera na jedną turę.
+7. **Iskra Drużyny.** Pełna po 3 pomocach lub wpadkach. Wspólny gest lub dwa telefony przy jednej naklejce zbijają wtedy 3 kratki naraz.
+8. **Koniec.** Nastrój na zero. Zakończenie zależy od podejścia użytego najczęściej.
+   - Po **Sercu** przeciwnik zostaje przyjacielem.
+   - Po **Sprycie** zawiera umowę.
+   - Po **Odwadze** ucieka i zostawia nagrodę.
+
+**Zasady.** Każde dziecko ma tyle samo tur. Młodsze może pokazać zamiast mówić. Spotkanie trwa najwyżej około 10 minut. Potem telefon MG proponuje zakończenie. „Kończymy po dobremu” działa zawsze i daje najmilsze zakończenie.
+
+### Ekrany telefonów
+
+**Telefon bohatera** ma 5 ekranów.
+- **Mapa** pokazuje odkryte obszary i strzałkę do celu.
+- **Plecak** to 4 miejsca.
+- **Bohater** to wygląd, cechy i towarzysz.
+- **Skanuj** to jeden duży przycisk.
+- **Spotkanie** to 3 podejścia i plecak.
+
+Na każdym ekranie są najwyżej 3 główne przyciski. Jest ikona i krótki tekst, który telefon może przeczytać na głos, bo siedmiolatek nie musi czytać płynnie. Wibracja potwierdza skan.
+
+**Telefon postaci** ma 3 stany.
+- **Czeka.** Ciemny ekran z oczami postaci, które czasem mrugają.
+- **Mówi.** Twarz i głos nagrany przez dorosłego albo z syntezatora.
+- **Słucha.** Czeka, aż MG wybierze odpowiedź z listy.
+
+Postać budzi się po skanie obok, na znak MG albo o ustalonej porze. Ekran przyciemnia się, żeby oszczędzać baterię.
+
+**Telefon MG** ma 3 widoki.
+- **Oś przygody** pokazuje, który quest i krok trwa.
+- **Drużyna** pokazuje, kto gdzie jest i co ma w plecaku.
+- **Pilot** ma przyciski:
+  - podpowiedź,
+  - obudź postać,
+  - zatwierdź zadanie,
+  - pomiń krok,
+  - pauza na obiad,
+  - zakończ po dobremu.
+
+Sekrety widzi tylko telefon MG.
+
+### Rozwój po przygodzie
+
+Na start proponujemy rozwój bez punktów doświadczenia.
+- **Odznaki** za dokonania, np. „Przyjaciel goblinów”, „Przeszedł Most Mgieł”. Odznaka może odblokować nowe zdanie postaci albo nowy wygląd.
+- **Nowa umiejętność** co 2–3 przygody, wybierana z dwóch.
+- **Towarzysz rośnie** i zmienia wygląd po przygodach, w których pomagał.
+
+Poziomy i drzewko umiejętności można dodać później, jeśli dzieci zechcą liczyć.
+
+### Bezpieczeństwo na dworze
+
+- Granica świata w pracowni odpowiada prawdziwej granicy zabawy. Żadnych naklejek przy ulicy, wodzie ani schodach bez barierki.
+- Telefonu nie trzyma się w biegu. W zabawie ruchowej telefon odkłada się na ławkę albo trzyma go rodzic.
+- W zabawowej walce tylko miękkie rzeczy • poduszki, piłki z gąbki, papierowe kule.
+- Nie celujemy w twarz. Dziecko może zawsze powiedzieć „stop” i wtedy spotkanie się zatrzymuje.
+
+### Zestaw do próby bez kodu
+
+Do wydruku lub narysowania przed próbami z rozdziału 22.
+- 2 karty bohatera z cechami Odwaga, Spryt i Serce.
+- Karta goblina z paskiem 5 kratek i spinaczem.
+- 3 duże karty podejść • Serce, Spryt, Odwaga.
+- 6 kart przedmiotów, w tym Ciepła Jagoda, Latarka i Karta Bańki.
+- Kartki z nazwami obszarów do przyklejenia w domu i ogrodzie.
+- K20 albo kostka K6, gdzie 1–2 to wpadka, 3–5 to udało się, a 6 to super.
+- Kartka MG z kwestiami Skarpetnika.
+  - „Moje skarpetki! To znaczy… wasze. To znaczy… ciepłe!”
+  - „Nos mi marznie. Goblinom zawsze marznie nos”.
+  - „Umowa? Co to jest umowa? Czy da się ją założyć na nogę?”
+
+### Technika w skrócie
+
+- Jedna aplikacja WWW w Chrome dla komputera i telefonów. Bez instalacji ze sklepu. Można ją dodać do ekranu głównego.
+- Skan przez Web NFC w Chrome na Androidzie, a kod QR przez aparat jako zapas na każdym telefonie.
+- Telefon MG jest Sędzią z rozdziału 8. Rozstrzyga i zapisuje wynik. Pozostałe telefony pokazują gotowy rezultat.
+- Krótka utrata sieci nie psuje gry. Telefon zapamiętuje akcję i wysyła ją po powrocie sieci.
+- Serwer synchronizacji to mały program z połączeniem na żywo. Można go postawić w darmowej usłudze w internecie albo na domowym komputerze w Wi-Fi. Wybór po próbie łączności w ogrodzie.

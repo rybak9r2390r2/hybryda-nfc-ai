@@ -1,6 +1,6 @@
 # Dolina Iskierki • księga gry i przewodnik do dalszej pracy
 
-**Wersja 1.1 • 22 grudnia 2026 • etap twórczy, bez wdrażania zmian w grze**
+**Wersja 1.2 • 22 grudnia 2026 • etap twórczy, bez wdrażania zmian w grze**
 
 Repozytorium [rybak9r2390r2/hybryda-nfc-ai](https://github.com/rybak9r2390r2/hybryda-nfc-ai/tree/android/wyprawa) · gałąź `android/wyprawa` · sprawdzony punkt odniesienia `a1cb30a15bd32a07c4c8badea48fae9786de9d7c`.
 
@@ -12,7 +12,7 @@ Skopiuj poniższy akapit razem z plikiem albo wskaż ten plik w repozytorium.
 
 > Przejmujesz rodzinną grę „Dolina Iskierki” w projekcie Hybryda NFC-AI. Przeczytaj tę księgę w całości. Rozmawiamy po polsku. Na razie prowadzimy burzę mózgów. Zachowaj kod i istniejące zapisy bez zmian. Najpierw porównaj stan gałęzi android/wyprawa z rozdziałem 3. W kilku zdaniach powiedz, co istnieje, co jest makietą i co pozostaje pomysłem. Zaproponuj jedną scenę do wspólnego dopracowania. Dopiero po wyraźnym poleceniu budowy wdrażaj uzgodniony fragment. Każdą nowość trzeba móc przetestować na jednym komputerze bez telefonu i zakupów. Nie uruchamiaj samoczynnie okien ani plików BAT u użytkownika. Przy zmianach wykonaj testy bez okien i napisz, czego nie sprawdziłeś na żywo. Nie publikuj zmian na main. Nie modyfikuj Planera2. Jeżeli nie widzisz repozytorium, korzystaj z opisu poniżej i zaznacz, że stan kodu pozostaje niezweryfikowany.
 
-**Punkt wznowienia.** Wysłuchaliśmy nagrania z testów rodzinnych. Efekty zwierzęce sprawdzają się lepiej niż odczytywanie ich liter przez lektora. Na dziś najbardziej interesuje nas, jak napisać zabawną obsadę i dać dzieciom pole do odegrania własnych pomysłów. Szczególne życzenie rodziny to kotek. Najnowszy priorytet to projektowanie kampanii na mapie. Zacznij od rozdziałów 11–15. Robocze imiona, teksty i liczby w części twórczej można zmienić.
+**Punkt wznowienia.** Wysłuchaliśmy nagrania z testów rodzinnych. Efekty zwierzęce sprawdzają się lepiej niż odczytywanie ich liter przez lektora. Na dziś najbardziej interesuje nas, jak napisać zabawną obsadę i dać dzieciom pole do odegrania własnych pomysłów. Szczególne życzenie rodziny to kotek. Najnowszy priorytet to projektowanie kampanii na mapie. Zacznij od rozdziałów 16–19. Rozdziały 11–15 opisują pracownię i kampanię, do której należą nowe pomysły. Robocze imiona, teksty i liczby w części twórczej można zmienić.
 
 ## 2. Co ma zostać w pamięci po zabawie
 
@@ -383,3 +383,158 @@ Kolumna z sensem jest dla prowadzącego. Nie trzeba pytać dziecka o morał. Wys
 **Najmniejsza przyszła makieta do uzgodnienia.** Jeden ekran dla dorosłego. Po lewej szkic z trzema stanowiskami. Po prawej karta miejsca z przyciskami „Dodaj mieszkańca”, „Dodaj misję”, „Połącz z innym miejscem” i „Co po odpoczynku?”. Na dole oś dwóch dni oraz przełącznik „Zobacz oczami dzieci”. Celem próby jest samodzielne dodanie Szpulki, przypisanie jej do kuchni, zagranie misji z płaszczem, odpoczynek i zauważenie chorągiewki na mapie kolejnego dnia. W drugiej próbie pomijamy krawcową. Finał pozostaje dostępny.
 
 **Co przekazać kolejnej osobie.** Księga 1.1 rozszerza wyłącznie dokumentację. Nie zmieniono gry, instalatora, głosów ani poprzedniej makiety. Nie przeprowadzono jeszcze opisanej kampanii z rodziną. Pierwsze pytanie do rozstrzygnięcia przy stole brzmi „Który przedmiot z dzisiejszej zabawy chcielibyście znaleźć w obozie jutro?”. Od tej odpowiedzi warto zacząć projekt pamięci świata.
+
+## 16. Dzień budowniczych • dzieci są współautorami świata
+
+**Kierunek od rodziny.** Dorosły ustala na komputerze położenie lokacji, bohaterów, postaci pobocznych i wydarzeń. Dzieci mają własną zabawę w budowanie miejsc, a potem odkrywają w nich niespodzianki. Chcemy także charakterystycznych broni i różnych sposobów rozwijania bohaterów. Poniżej jedna propozycja do rodzinnej próby. Wszystkie liczby są robocze.
+
+### Dzieci wiedzą, jak coś działa. Nie wiedzą, komu się jutro przyda
+
+Nela przynosi zlecenie z pieczęcią miasta. „Potrzebujemy latarni. Statki uparcie parkują w piekarni”. Dzieci budują ją z kartonu. Jedno projektuje obrotowe okienko, drugie wymyśla kod błysków. Ustalają, że dwa krótkie błyski znaczą „wróć do domu”. Wujek wpisuje kod do pracowni. Przed snem dzieci podpisują dzieło i umieszczają je w porcie.
+
+Nazajutrz latarnia sama odpowiada dwoma błyskami. Z pudełka dobiega głos. „Przepraszam. To gdzie dokładnie jest ten dom?”. W środku zamieszkała maleńka zagubiona gwiazda. Po raz pierwszy w tej kampanii to dorosły musi poprosić dzieci, żeby nauczyły go korzystać z ich wynalazku.
+
+**Obietnica prowadzącego.** To, co dzieci ustaliły o działaniu budowli, pozostaje prawdą. Niespodziankę dopisujemy obok. Jeśli wymyślą zamiast błysków obracane uszy, gwiazda odpowie ruchem uszu. Nie unieważniamy pomysłu, który nie pasuje do wcześniejszego scenariusza.
+
+### Trzy widoki na komputerze
+
+| Widok | Co widać i kto decyduje | Co można wynieść od komputera |
+|---|---|---|
+| **Stół budowniczych** • wspólny | Dzieci wybierają szyld, nazwę, kształt, jeden ruchomy element i jedną zdolność. Mogą narysować portret mieszkańca, zostawić ślad łapki albo nagrać okrzyk na żywo podczas zabawy. | Jedna karta zlecenia z obrazkami, bez sekretów. Papierowa tabliczka z nazwami twórców lub ich symbolami. |
+| **Za kulisami** • dorosły | Umieszcza na planie punkty startowe drużyn, mieszkańców i patrol przeciwnika. Każdej lokacji przypina sekret, moment ujawnienia, wskazówkę awaryjną i rekwizyt do podłożenia. | Prywatna lista przygotowań w kolejności przejścia i koperty z numerami dla pomocników. |
+| **Wyprawa** • dzieci | Odkryte miejsca, znajome znaki, zapamiętane funkcje budowli i aktualne wydarzenia. Po odkryciu można dopisać nowy fakt do kroniki. | Mapa świata z naklejkami i karty rzeczy, których dzieci nauczyły się o danym miejscu. |
+
+**Ochrona niespodzianek.** Na wspólnym komputerze dorosły kończy przygotowania przy dzieciach na neutralnej stronie „Ratusz otwarty”. Wchodzenie za kulisy wymaga działania dorosłego. Wydruk dzieci, nazwy plików, automatycznie czytane podpisy, podgląd kolejnego dnia i ikonki nie zdradzają sekretu. W grze sieciowej klient dziecka otrzymuje dopiero ujawnione treści. Do próby papierowej wystarczą dwie koperty z różnymi symbolami. Gdy ktoś przypadkiem pozna sekret, może zostać jego aktorem, a MG podmienia tylko ostatni zwrot.
+
+### Przepis na wspólne popołudnie
+
+1. **Rada miasta, około 5 minut.** Dorosły proponuje dwa problemy widoczne na mapie. „Do portu nic nie trafia” albo „Na targ wiecznie pada”. Dzieci wybierają, co zbudują. Drugie zlecenie zostaje na później.
+2. **Warsztat, 20–40 minut według ochoty.** Konstruktor robi ruchomy element, ilustrator projektuje znaki, wynalazca wymyśla moc, aktor odgrywa test. Przy dwóch osobach zamieńcie się zadaniami w połowie. Dorosły przygotowuje wcześniej wycięte elementy. Wystarczą papier, pudełko i kredki.
+3. **Odbiór techniczny, 5 minut.** Dzieci demonstrują działanie jednej osobie bez tłumaczenia słowami. Jeśli potrafi je powtórzyć, dostają wspólną pieczęć. Nela odbiera budowlę, osobiście sprawdzając, czy w środku mieści się kot.
+4. **Zmiana dekoracji.** Wystarczy odwrócić szyld, wsunąć kopertę lub położyć przy wejściu ślad. Przy jednym dorosłym użyj przygotowanego wcześniej zamkniętego pakietu „Otwórz po pierwszym śnie”. Nie trzeba odsyłać dzieci bez opieki.
+5. **Powrót do własnego dzieła.** Najpierw niech ktoś w świecie użyje go zgodnie z przeznaczeniem. Potem przychodzi niespodzianka. Przy kolejnym ognisku dzieci wybierają jedną rozbudowę albo zostawiają wszystko po staremu.
+
+### Osiem zleceń z ratusza
+
+| Dzieci budują | Namacalna czynność i publiczna moc | Sekret dorosłego | Co zmienia się w starciu |
+|---|---|---|---|
+| Latarnia dla zagubionych | Obracają papierową przesłonę i nadają kod powrotu | W środku zasnęła gwiazda, która szuka nieba | Wskazuje drogę wyjścia jednemu zagubionemu przeciwnikowi |
+| Poczta Neli | Sortują przesyłki do kieszonek według znaków | Przychodzi przesyłka zaadresowana do wczorajszego dnia | Przekazuje kartę sojusznikowi przez zamkniętą drogę |
+| Most na dwóch korbach | Zsuwają dwie połówki papierowej drogi | Most boi się wysokości i prosi, żeby podczas przeprawy dzieci opowiadały mu o naleśnikach | Łączy dwa rejony na jedną rundę |
+| Młyn odwrotnych wiatrów | Przekręcają tekturowe łopatki w lewo albo w prawo | Po odwróceniu kierunku wracają słowa, których nikt nie zdążył powiedzieć | Przesuwa chmurę na sąsiednie pole |
+| Hotel dla malutkich smoków | Dobierają do pokoi tabliczki „ciepło”, „cicho”, „dużo miejsca” | Największy gość to przezroczysta bańka, która chrapie | Daje schronienie jednej przestraszonej postaci |
+| Teatr cieni | Wycinają z pomocą dorosłego sylwetki i wystawiają przedstawienie | Jeden cień odgrywa scenę z przyszłości o jeden ruch za wcześnie | Pokazuje następną sztuczkę bossa |
+| Kuźnia pod Kocim Wąsem | Składają na stole broń z papierowej rękojeści i znaku mocy | Kowal zdradza, że jego najlepszy miecz był kiedyś łyżką | Pozwala raz zamienić runę broni w trakcie potyczki |
+| Ratusz z dzwonkiem | Ustalają własny sygnał zwołania rady | Na wezwanie odpowiada miasto maleńkich ludzi pod stołem | Przywołuje jednego wcześniej poznanego mieszkańca do pomocy |
+
+Budowla zostaje na papierowej mapie nawet po rozłożeniu kartonu. Zachowujemy jej nazwę, znak, projektantów, opis działania, odkryte fakty i małą kartę zastępczą. Dziecko może zabrać budynek do domu. Kartę zastępczą da się wykorzystać podczas następnej sesji.
+
+### Przykład ustawienia bohatera w edytorze
+
+Dorosły przeciąga ikonę strażniczki Toli na rynek. Zaznacza, że rano pilnuje bramy, po otwarciu portu odwiedza latarnię, a po zmroku trafia do obozu. Dzieci mogą ją spotkać w każdym z tych miejsc. Prywatna notatka brzmi „Tola wie, że gwiazda kicha przed każdym błyskiem”. Jeśli ominą Tolę, przy latarni znajdą malutką chusteczkę. Edytor powinien ostrzec, kiedy ostatnia wskazówka jest przypisana postaci, która już wyjechała.
+
+## 17. Zbrojownia • dlaczego chcę grać właśnie tym bohaterem?
+
+**Najważniejsza decyzja gracza brzmi „Co potrafię zrobić, czego wczoraj nie umiałem?”.** Broń ma nazwę, sylwetkę, jedną prostą akcję i szczególny trik. Sprzęt zmienia sposób rozwiązywania problemów. Te same przedmioty mają zastosowanie w walce i podczas pomagania mieszkańcom.
+
+Wszystkie bronie to fantastyczne **karty, symbole i ruchy pionków na stole**. Dzieci nie uderzają się, nie strzelają pociskami i nie celują w ludzi. W terenie po dojściu do oznaczonego miejsca prowadzący rozkłada małą planszę na kocu.
+
+### Karta bohatera dla siedmiolatka
+
+Na kartce są cztery duże miejsca na obrazki. Dziecko może je ułożyć bez czytania. Przy pierwszej walce odkrywamy tylko broń i pupila, reszta czeka pod papierowymi klapkami.
+
+| Miejsce | Wybór | Kiedy działa |
+|---|---|---|
+| Dłoń | Jedna broń, np. Miecz Przecinka | Podstawowa akcja co turę |
+| Serce | Jeden talent, np. Opiekun | Gdy nastąpi sytuacja pokazana na karcie |
+| Kieszeń | Jeden amulet lub runa | Zmienia sposób działania akcji albo daje jednorazową sztuczkę |
+| Łapka | Jeden towarzysz | Jeden wybrany moment w starciu. Po użyciu odwracamy kartę na stronę drzemki |
+
+Zwoje, mikstury i owoce pochodzą z plecaka. W podstawowym wariancie użycie przedmiotu zajmuje akcję. Nie ma sumowania kilkunastu premii. Zmiana wyposażenia przy ognisku jest bezpłatna. Pierwszą zdobycz warto dać na próbę przed wyborem. Prowadzący mówi „Sprawdź ją w tej scenie, potem zdecydujesz”.
+
+### Osiem broni z własnymi historiami
+
+| Broń | Co można zrobić | Poza starciem | Jak ją zdobyć |
+|---|---|---|---|
+| **Miecz Przecinka** | Wsuń kartę przecinka między dwie czynności wroga. Druga czeka do następnej rundy. Tej samej czynności nie da się opóźniać ponownie. | Rozdziela dwa sklejone zaklęcia albo wyrazy w liście | Pomóż bibliotekarce rozplątać zdanie, które nie ma końca |
+| **Łuk Powracającej Gwiazdy** | Połóż gwiazdkę na dowolnym odkrytym celu. Na początku następnej tury wraca, aktywując po drodze jeden przygotowany przełącznik. | Dostarcza wiadomość na drugi brzeg | Pomóż gwieździe w latarni znaleźć konstelację |
+| **Młot Jednego Dzwonu** | Odwróć sąsiadujące karty z takim samym znakiem jednym uderzeniem w stół palcem | Naprawia mechanizm, gdy dzieci odnajdą pasującą parę | Uzgodnij rytm dwóch skłóconych kowali |
+| **Wachlarz Drugiego Podmuchu** | Przesuń chmurę o jedno pole albo obróć strzałkę mechanizmu | Napędza papierowy młyn i odsłania znak pod liściem | Uszyj płaszcz dla wiatru ze Szpulką |
+| **Tarcza Zgubionych Odbić** | Przechwyć wymierzoną w przedmiot sztuczkę i skieruj ją na lustro lub pusty przełącznik | Pozwala czytać odbite napisy za pomocą kartki z odwróconym wzorem | Oddaj cieniowi jego właściciela |
+| **Lutnia Fałszywej Nuty** | Powtórz rytm przeciwnika z jedną celową zmianą. Zamiast działać, przeciwnik próbuje cię poprawić. Raz na dany rytm. | Budzi drzemiące melodie i tłumaczy język ptaków | Zagraj w orkiestrze Nietoperza |
+| **Różdżka Kredowej Drogi** | Dorysuj zmywalnym znakiem jedno połączenie między sąsiednimi strefami na karcie planszy do końca rundy | Tworzy przejście dla mieszkańca zablokowanego na mapie | Znajdź bezpieczny wariant tunelu Kreta |
+| **Rękawica Ostatniej Łapki** | Podnieś żeton z sąsiedniego pola i połóż na swoim lub przekaż partnerowi. Nie zabieraj nic z cudzej ręki. | Wyciąga z kartonowej szczeliny zapomniane listy | Nela dostaje paczkę z rękawiczkami. Jedna jak zwykle zginęła |
+
+### Talenty, amulety i chowańce
+
+- **Tropiciel** przed pierwszą rundą ogląda jedną zakrytą kartę terenu. **Opiekun** raz na starcie może zasłonić sojusznika zamiast siebie. **Majster** raz na starcie uruchamia przełącznik zaraz po jego naprawieniu. **Figlarz** przy pierwszym udanym odwróceniu uwagi przesuwa jeden rekwizyt o pole.
+- **Runa Echa** raz na starcie powtarza podstawowy efekt broni na drugim legalnym celu. Nie powtarza innych premii. **Bursztyn Podróżnika** raz przed akcją przenosi własny pionek o dodatkową strefę. **Klamra Kieszeni** pozwala raz użyć owocu bez wydawania akcji. **Guzik Powrotu** raz przywraca usunięty przez przeciwnika żeton na poprzednie miejsce.
+- **Nela** podmienia miejscami dwa małe rekwizyty na planszy. **Lunek** pokazuje, który ślad prowadzi do celu. **Iskierka** rozgrzewa zamarznięty mechanizm. **Kamyk** przytrzymuje jedno zamykające się przejście. **Mądruś** pozwala podejrzeć kolejną intencję wroga. Każdy odpoczywa po swojej sztuczce do końca starcia.
+- **Jedno ograniczenie dla dorosłego.** Tylko podstawowa akcja wywołuje dodatkową premię sprzętu. Premia nie uruchamia następnej premii. Jeśli dwie karty chcą zareagować na to samo zdarzenie, gracz wybiera jedną i zachowuje drugą.
+
+### Pięć przykładowych zestawów, czyli buildów
+
+| Zestaw | Broń + talent + dodatek + towarzysz | Moment, na który czeka gracz | Kiedy potrzebuje drużyny |
+|---|---|---|---|
+| **Kocia złodziejka sekund** | Miecz Przecinka, Figlarz, Guzik Powrotu, Nela | Boss zabiera klucz i zamyka bramę. Opóźniam zamknięcie, a Nela zamienia klucz z papierową rybką. | Ktoś musi otworzyć przejście, zanim minie dodatkowa runda |
+| **Gwiezdny kurier** | Łuk, Tropiciel, Bursztyn, Lunek | Odkrywam boczną drogę i układam powrót gwiazdki tak, żeby odblokowała windę | Partner przygotowuje przełącznik przed powrotem gwiazdy |
+| **Muzyk zamieszania** | Lutnia, Figlarz, Runa Echa, Mądruś | Dwa budziki jednocześnie próbują poprawić mój celowo fałszywy koncert | Ktoś w tym czasie przestawia koła zegara |
+| **Strażniczka mostu** | Tarcza, Opiekun, Klamra Kieszeni, Kamyk | Zasłaniam przyjaciela, a Kamyk zostawia most otwarty dla ostatniego gościa | Partner sprowadza zagubionego mieszkańca |
+| **Kowal burzy** | Młot, Majster, Runa Echa, Iskierka | Iskierka rozmraża koło. Młot naprawia parę, a ja wybieram, czy natychmiast uruchomić mechanizm, czy naprawić kolejne koło | Ktoś musi wcześniej dopasować symbole |
+
+**Co może urosnąć razem z bohaterem?** Po dwóch różnych przygodach z ulubioną bronią gracz proponuje jej imię i wybiera jedną z dwóch modyfikacji. Przykładowo Miecz Przecinka staje się Mieczem Pytajnika, który ujawnia intencję przed wyborem, albo Mieczem Wykrzyknika, który pozwala raz zadziałać przed przeciwnikiem. Na papierową kartę nakładamy nową końcówkę. Oryginał zachowujemy, żeby przy ognisku dało się wrócić do poprzedniego pomysłu.
+
+## 18. Pierwsze starcie do rozegrania • „Admirał Ciemnooki kradnie światło”
+
+Scena poboczna w porcie z pierwszego aktu „Kto ukradł jutro?”. Można ją rozegrać samodzielnie po Dniu Budowniczych. Dla próby wystarczy dwoje dzieci lub dziecko i pomocnik, dorosły w roli Admirała oraz około kwadransa.
+
+**Co jest na stole?** Narysuj trzy strefy w jednej linii. Po lewej **Molo** z zamkniętym schowkiem i kluczem leżącym na wierzchu, pośrodku **Rynek** z ruchomym lustrem, po prawej **Latarnia** z dwoma wolnymi okienkami. W schowku leży pierwsze światełko. Drugie jest pod chmurą na Rynku. Postaw po jednym pionku na Molo i na Rynku. Przygotuj trzy kartki z zamiarami przeciwnika, kartę z rysunkiem okularów, dwa żółte krążki i papierowy statek. Prawdziwej lampy nie potrzeba.
+
+**Wejście przeciwnika.** Prowadzący zakłada kapelusz z gazety. „Rekwiruję wszystkie światła. I ten kawałek żółtego sera na wszelki wypadek”. Po każdym napotkanym błysku zasłania oczy. To uczciwa wskazówka dla dzieci.
+
+**Co naprawdę robi Admirał?** Światło odbija się od krzywo ustawionego lustra prosto w oczy jego załodze. Zamiast poprosić o pomoc, zabiera lampy. Bohaterowie muszą powstrzymać kradzież i doprowadzić statek do portu. Nawet przy ugodzie Admirał oddaje wszystko, co zabrał.
+
+### Runda w czterech krokach
+
+1. **Wróg zapowiada zamiar.** Połóż odkrytą kartę z obrazkiem. Wszyscy mogą o nią zapytać. Na początku kolejnej rundy pokaż też ewentualny zaległy efekt z poprzedniej.
+2. **Narada.** Dzieci wybierają kolejność. Każde może przejść do sąsiedniej strefy i wykonać jedną akcję. Wolno zostać na miejscu. W dowolnej kolejności ruch i akcja, ale bez dzielenia ruchu. Towarzysz pomaga raz na starcie poza akcją. Współgracz nie podejmuje decyzji za właściciela pionka.
+3. **Działanie w świecie.** Przesuń kartę, otwórz pudełko, obróć lustro albo wykonaj gest. Jeśli dzieci wymyślą coś innego, dorosły porównuje skutek z jedną zwykłą akcją i mówi, co się uda. Gdy plan wymaga dwóch osób, każda musi mieć własny ruch lub zadanie.
+4. **Wróg realizuje najpierw zaległy, potem bieżący zamiar**, o ile nie został powstrzymany i ma legalny cel. Następnie nowa runda. Jeśli dzieci już osiągnęły cel, od razu zagraj finał.
+
+**Zwykłe akcje dostępne zawsze.** Na Molo użyj klucza ze swojej strefy, żeby otworzyć schowek i od razu wziąć jego światło. Na Rynku odsuń chmurę i weź drugie światło albo przekręć lustro ku wodzie. Każde światło można nieść przy pionku. Przy Latarni włóż niesione światło do okienka. Gdy przejście jest zamknięte, można najpierw użyć akcji bronią otwierającą drogę, a potem przejść. W dowolnym miejscu można porozmawiać z Admirałem, pilnować jednego przedmiotu w swojej strefie do końca rundy lub przekazać rzecz osobie w tej samej strefie. Potrzebny klucz, jeśli przełożony, można podnieść i przynieść zwykłą akcją. Włożone światło jest bezpieczne.
+
+### Karty przeciwnika
+
+| Runda | Co zapowiada Admirał | Jak dzieci mogą odpowiedzieć |
+|---|---|---|
+| 1. Wielka konfiskata | „Zabieram klucz, a potem zamykam przejście z Rynku do Latarni!” Nieużyty i niepilnowany klucz trafia na Rynek. Droga zamyka się na następną rundę. | Użyć klucza od razu, opóźnić zamknięcie Mieczem, przygotować obejście kredą lub poprosić Kamyka o pomoc |
+| 2. Apsik! | „Zdmuchnę chmurę razem z tym, co pod nią!” Jeśli światło nadal jest pod chmurą, oba elementy przesuwają się na Molo. | Zabrać światło, osłonić je, odwrócić wiatr. Jeśli już odleciało, na Molo można je odkryć tak samo jak na Rynku |
+| 3. Ostatni błysk | „Odwrócę lustro w stronę miasta!” Jeśli lustra nikt nie pilnuje, wraca do pozycji początkowej. | Obrócić je wcześniej i pokazać Admirałowi rozwiązanie, przypilnować go lub zająć się okienkami |
+
+Po trzeciej rundzie Admirał ma dość biegania w za dużych kaloszach. Siada, zdejmuje kapelusz i pyta „Może ja po prostu źle widzę?”. Drogi otwierają się, konflikt można dokończyć bez presji. Prowadzący pozwala dzieciom przymierzyć papierowe okulary do kartonowej postaci.
+
+### Trzy sposoby zwycięstwa
+
+- **Sprzęt i współpraca.** Umieść dwa światła w okienkach. Admirał traci możliwość ich zabrania, a dzieci kierują lustro na wodę, by bezpiecznie sprowadzić statek.
+- **Odkrycie słabości.** Jedno dziecko pyta, czemu Admirał zasłania oczy. Drugie poprawia lustro. Gdy odpowiedź jest znana i lustro jest obrócone, Admirał oddaje lampy i własnoręcznie pomaga uruchomić port. Kolejność dowolna.
+- **Wynalazek dzieci.** Zdobądźcie jedno światełko i umieśćcie je w latarni. Jedno dziecko nadaje ustalony podczas budowy sygnał, drugie jako załoga odpowiada tym samym rytmem i wprowadza papierowy statek do portu. Mówimy, że błysk był skierowany na wodę. Wariant dla latarni z uszami działa ruchem uszu. Nie trzeba udawać, że dzieci wcześniej wybrały kod, jeśli go nie ustalały.
+
+### Papierowe sprawdzenie reguł • przykłady, nie wyniki testów z dziećmi
+
+**Bez ekwipunku.** W pierwszej rundzie osoba na Molo bierze światło i przechodzi na Rynek. Druga bierze światło na Rynku i przechodzi do Latarni. Droga zamyka się po ich akcjach. W drugiej rundzie osoba przy Latarni wkłada światło, partner przy lustrze kieruje je na wodę. Po otwarciu drogi w trzeciej rundzie partner dociera do Latarni i wkłada drugie światło. Gotowe przed działaniem wroga.
+
+**Z Kamykiem.** Pierwsza runda wygląda podobnie. Kamyk przytrzymuje przejście. W drugiej rundzie obie osoby mogą już włożyć światła. Pokaż dziecku, co zyskało dzięki własnemu wyborowi, np. wręcz mu rysunek suchego listu uratowanego przed „Apsikiem”.
+
+**Bez walki.** Jedna osoba pyta, druga obraca lustro. To może skończyć scenę w pierwszej rundzie. Pozwól na to. Jeśli dzieci chcą jeszcze pokombinować, Admirał proponuje dobrowolne wyzwanie „Czy sprowadzicie drugi statek, używając tylko jednego światła?”.
+
+**Gdy jedno dziecko ma dużo więcej doświadczenia.** Jedno widzi położenie przedmiotów, drugie ma prywatną kartę zamiaru Admirała i może pokazać ją gestem. Co rundę zamiana. Młodsze dziecko też ma informację, o którą warto je zapytać.
+
+**Nagroda z historią.** Admirał oferuje wspólny wybór między Łukiem Powracającej Gwiazdy a lustrzaną tarczą. Drugi przedmiot zostaje w porcie do odblokowania kolejnym zadaniem. Każde dziecko dostaje też własną naklejkę wynalazcy. Przy ognisku Nela czyta list od załogi. Na odwrocie znajduje się rachunek za ser.
+
+## 19. Co dalej przekazać Kiro lub Claude’owi
+
+**Stan 1.2.** Rozdziały 16–18 rozwijają projekt z rozdziałów 11–15. Wspólne budowanie, ukryte sceny, wyposażenie, talenty i reguły starcia są pomysłami. Nie zmieniono kodu, plików instalacyjnych, poprzednich makiet ani zapisów. Przykładowe przebiegi to analiza na papierze. Rodzina jeszcze ich nie rozegrała.
+
+**Najmniejsza przyszła próba po zgodzie na budowę.** Na jednym komputerze dorosły umieszcza port i dwa pionki, dzieci projektują własny znak latarni we wspólnym widoku, a MG podłącza ukrytą odpowiedź. Po przełączeniu na widok graczy sprawdzamy, czy sekret nie wycieka. Rozgrywamy tę samą scenę raz bez sprzętu, raz z Kamykiem, raz z nowym pomysłem dzieci. Po zapisie i wznowieniu latarnia zachowuje nazwę, działanie i ujawnione sekrety. Nie zaczynamy od budowania wszystkich ośmiu broni.
+
+**Trzy pytania po próbie.** „Co zrobiliście sami, co potem naprawdę zadziałało?”, „Której rzeczy chcielibyście spróbować następnym razem?” oraz „Co was zaskoczyło?”. Jeśli dzieci wymienią własną konstrukcję, jedną broń i choć jedną niespodziankę, warto rozwijać ten kierunek.

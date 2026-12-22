@@ -1,0 +1,40 @@
+#companion{display:flex;align-items:center;text-align:left;width:100%;padding:5px 8px;gap:8px;background:radial-gradient(circle at 23% 60%,#265957,#102329 60%)}
+#companion svg{width:45%;max-width:94px;overflow:visible}
+#companion b{color:#fbe2af;font:19px Georgia}
+#companion small,#xp{display:block;color:#b1d6ca}
+#xp{width:84px;accent-color:#e4c28a;height:7px;margin:5px 0}
+#journal{padding:10px;border-bottom:1px solid #425455}
+#journal ul{padding-left:16px}
+#journal li{margin-top:5px}
+#snout,#wings,#eyes{transform-box:fill-box;transform-origin:center}
+#snout{animation:breathe 3.8s ease-in-out infinite}
+#eyes{animation:blink 4.5s infinite}
+#lids,.shell,[data-mood="sleep"] #eyes{display:none}
+.egg .shell,[data-mood="sleep"] #lids{display:block}
+[data-mood="joy"] #snout{animation:cheer .52s ease-in-out 3}
+[data-mood="joy"] #wings{animation:flap .32s ease-in-out 5}
+[data-mood="magic"] svg{filter:drop-shadow(0 0 6px #ffc961)}
+[data-mood="sleep"] #snout{transform:translateY(6px) rotate(5deg);animation:none}
+@keyframes breathe{50%{transform:translateY(2.5px) rotate(-2deg)}}
+@keyframes cheer{50%{transform:translateY(-7px) rotate(6deg)}}
+@keyframes flap{50%{transform:scale(.84,1.35)}}
+@keyframes blink{0%,88%,95%,100%{transform:scaleY(1)}92%{transform:scaleY(.04)}}
+@media(max-width:1030px){#companion svg{width:52px}#companion span{display:flex;gap:10px;align-items:center;flex-wrap:wrap}#companion progress{display:none}}
+@media(prefers-reduced-motion:reduce){#buddy *{animation:none!important}}
+
+.rig{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:20px;text-align:left}
+.rig canvas{width:100%;max-width:400px;border:1px solid var(--line);border-radius:8px}
+.rig label{display:block;margin:10px 0}
+.rig select{padding:5px}
+#mechanism summary{margin-bottom:20px;color:var(--gold)}
+#rigState{color:#92eacd;min-height:44px}
+#prop:not([hidden]){display:flex;align-items:center;gap:14px;color:#e4c28a;margin-top:24px}
+.relic{position:relative;width:61px;height:29px;background:linear-gradient(#79462c,#42271c);border:2px solid #e1aa60;border-radius:4px;text-align:center}
+.relic i{position:absolute;background:#8b5633;border:2px solid #e1aa60;inset:-10px -2px auto;height:14px;border-radius:7px 7px 0 0;transform-origin:left bottom;transition:transform .6s}
+.relic b{position:relative;color:#ffd780}
+.open .relic i{transform:rotate(-26deg)}
+.open .relic b{color:#fffce2;text-shadow:0 0 12px #fff151}
+.gate .relic{border-radius:20px 20px 0 0;background:#0d161c;overflow:hidden;height:40px;width:44px}
+.gate .relic i{inset:0;height:100%;background:repeating-linear-gradient(90deg,#ac8251 0 3px,#342724 3px 8px);border:none}
+.gate.open .relic i{transform:translateY(-95%)}
+@media(prefers-reduced-motion:reduce){.relic i{transition:none}}

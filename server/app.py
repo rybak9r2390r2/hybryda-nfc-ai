@@ -17,6 +17,7 @@ from pathlib import Path
 from typing import Callable
 from urllib.parse import parse_qs, urlparse
 
+from . import story
 from .core import RULES_VERSION, Game
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -35,6 +36,8 @@ class GameServer:
     def __init__(self, seed: int = 1, data_dir: Path = ROOT / "data", log_dir: Path = ROOT / "logs",
                  clock: Callable[[], int] = _now_ms, gm_code: str | None = None):
         self.profile_path = Path(data_dir) / "profile.json"
+        self.console_connected = threading.Event()
+        self.story_slot = threading.BoundedSemaphore(1)
         self.clock = clock
         self.gm_code = gm_code or None
         self.seed = seed
@@ -95,6 +98,8 @@ class GameServer:
             with self.log_path.open("a", encoding="utf-8") as f:
                 f.write(json.dumps({"ts": ts, "msg": msg}, ensure_ascii=False) + "\n")
             out = self.game.handle(msg, ts)
+            if msg.get("type") == "device_hello" and msg.get("device") == "sim_web":
+                self.console_connected.set()
             sig = self._sig()
             if sig != self._saved_sig:          # zapis profilu tylko po zmianie powtórek (także po cofnięciu)
                 self._save_profile()
@@ -122,7 +127,7 @@ def make_handler(srv: GameServer):
         def do_GET(self):
             url = urlparse(self.path)
             q = parse_qs(url.query)
-            if url.path in ("/cards.js", "/room.css", "/room.js", "/quest.js"):
+            if url.path in ("/cards.js", "/room.css", "/room.js", "/quest.js", "/spark.js", "/spark.css", "/workbench.js"):
                 body = (WEB / url.path[1:]).read_bytes()
                 self.send_response(200)
                 mime = "text/css" if url.path.endswith(".css") else "text/javascript"
@@ -159,7 +164,7 @@ def make_handler(srv: GameServer):
 
         def do_POST(self):
             url = urlparse(self.path)
-            if url.path != "/api/msg":
+            if url.path not in ("/api/msg", "/api/story"):
                 self.send_error(404)
                 return
             try:
@@ -167,7 +172,7 @@ def make_handler(srv: GameServer):
             except ValueError:
                 self.send_error(400)
                 return
-            if n > MAX_BODY:
+            if not 0 <= n <= MAX_BODY:
                 self.send_error(413)
                 return
             try:
@@ -176,6 +181,33 @@ def make_handler(srv: GameServer):
                     raise ValueError
             except ValueError:
                 self.send_error(400, "bad json")
+                return
+            if url.path == "/api/story":
+                if self.headers.get("X-GM-Code") is None or not srv.code_ok(self._code({})):
+                    self.send_error(403)
+                    return
+                if not srv.story_slot.acquire(blocking=False):
+                    self.send_error(429)
+                    return
+                try:
+                    if msg.get("list"):
+                        from http.client import HTTPException
+                        try:
+                            result = {"models": story.models()}
+                        except (OSError, ValueError, HTTPException):
+                            result = {"models": [], "offline": True}
+                    else:
+                        with srv.lock:
+                            ctx = story.context(srv.game)
+                        result = story.draft(ctx, msg.get("model", ""))
+                finally:
+                    srv.story_slot.release()
+                body = json.dumps(result).encode()
+                self.send_response(200)
+                self.send_header("Content-Type","application/json")
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
                 return
             status = srv.authorize(msg, self._code(parse_qs(url.query)))
             if status:

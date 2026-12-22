@@ -2,6 +2,13 @@
 
 Zasada: 100% Simulation-First. Brak zakupów i sprzętu, dopóki symulator nie działa idealnie.
 
+## Wydanie wirtualne 2B.4
+
+- H4–H5. Animowana Iskierka, pamięć, reakcje na grę. Podgląd tekstu w Pilocie MG z opcjonalną Ollamą. Model nie steruje grą. POST /api/story przygotowuje podgląd poza kolejką akcji. Tylko zatwierdzony tekst przechodzi przez gm_action/story_line.
+- H10. Pierwszy podgląd napędu XY, próba odstępu podstawek, brama i skrzynia powiązane z grą.
+- Narzędzie startowe czeka na device_hello i podaje adres, jeśli konsola nie odpowiedziała.
+- Pozostaje test jakości głosu i tekstu z prawdziwym modelem, dalsza praca nad profilami, edytorem i mechaniką. Testy integracji modelu używają lokalnego serwera testowego.
+
 ## Wydanie wirtualne 2B.3
 
 Stan bieżący ma pierwszeństwo przed historycznymi notatkami etapów poniżej.

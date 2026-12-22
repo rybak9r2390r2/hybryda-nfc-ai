@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Hybryda NFC-AI: symulator</title>
 <link rel="stylesheet" href="/room.css">
+<link rel="stylesheet" href="/spark.css">
 </head>
 <body>
 <header><strong><span>✦</span> Hybryda</strong><div id="status">Łączenie…</div>
@@ -29,6 +30,7 @@
 <div class="stage"><div class="frame"><canvas id="screen" width="320" height="240"></canvas><i id="led"></i></div>
 <div class="guide"><h3>✧ &nbsp; Jak grać</h3><p id="rules"></p>
 <button id="read">▷ &nbsp; Czytaj zasady</button>
+<div id="prop" hidden><div class="relic" aria-hidden="true"><i></i><b>◆</b></div><small id="lockState"></small></div>
 <blockquote id="voice" aria-live="polite"></blockquote></div></div>
 <div id="ctx" style="display:none;margin:8px">Kontekst kart:
   <select id="ctxsel"><option value="rpg">RPG</option><option value="edu">Edukacja</option>
@@ -56,6 +58,16 @@
 <p id="position"></p>
 <p>♟ Ty · <span style="color:#ff886e">♜ Goblin</span> · ◆ Kryształ · Ω Brama</p>
 <button id="fire">Użyj Ognia</button> <button id="resize"></button>
+<details id="mechanism"><summary>Pod planszą · symulator XY</summary>
+<div class="rig"><canvas id="rail" width="400" height="400"></canvas><div>
+<h3>Ostatni ruch goblina</h3>
+<p>Pomarańczowa podstawka to goblin. Jasna to bohater. Okrąg pokazuje położenie magnesu.</p>
+<label>Podstawki <select id="baseSize"><option>18</option><option>25</option><option>40</option><option>44</option></select> mm</label>
+<label>Przesuw <select id="rigSpeed"><option>40</option><option selected>80</option><option>120</option></select> mm/s</label>
+<p id="metrics"></p><p id="rigState"></p>
+<button id="rerun" disabled>Odtwórz ruch</button>
+<p>Model poglądowy. Pole 45 mm. Nowy ruch przerywa podgląd poprzedniego. Symulator nie steruje grą.</p>
+</div></div></details>
 </div><div id="deck"><h3>Twoje karty</h3><div id="cards"></div></div>
 </section></main>
 <script src="/room.js"></script>
@@ -323,7 +335,7 @@ function connect(){
       document.getElementById("ctx").style.display = isCatalog ? "block" : "none";
       if(isCatalog) document.getElementById("ctxsel").value = m.context;
       if(micArmed) window.speechSynthesis?.cancel();
-      updateRoom(m); showQuest(m);
+      updateRoom(m); syncRig(m.board); showQuest(m); updateProp(m);
       draw(m);
       if(m.screen==="charging") previewCharge(m);
     }
@@ -334,7 +346,9 @@ function connect(){
 
 </script>
 <script src="/cards.js"></script>
+<script src="/spark.js"></script>
 <script src="/quest.js"></script>
+<script src="/workbench.js"></script>
 <script>
 document.getElementById("m1").onclick = ()=>{ window.speechSynthesis?.cancel(); post({type:"set_mode",mode:"scan_and_charge"}); };
 document.getElementById("m2").onclick = ()=>{ window.speechSynthesis?.cancel(); post({type:"set_mode",mode:"dragon"}); };

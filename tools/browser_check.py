@@ -17,6 +17,9 @@ def check(url, srv):
         page.goto(url)
         page.wait_for_function("document.querySelector('#status').textContent.includes('sim_web')")
         page.screenshot(path="logs/browser-home.png", full_page=True)
+        page.click("#companion")
+        assert page.locator("#journal").is_visible()
+        page.click("#companion")
         page.check("#mute")
         page.click("#m4")
         page.wait_for_timeout(180)
@@ -57,6 +60,12 @@ def check(url, srv):
         pilot.goto(url + "/gm")
         pilot.wait_for_selector("#tabs button")
         pilot.screenshot(path="logs/browser-gm.png", full_page=True)
+        pilot.click('[data-id="narrator"]')
+        pilot.click("#draft")
+        pilot.wait_for_selector("#sayNow:enabled")
+        pilot.fill("#line","Słyszę szelest w trawie!")
+        pilot.click("#sayNow")
+        page.wait_for_selector("#voice:text('Słyszę szelest')")
         pilot.click('[data-id="swiat"]')
         pilot.wait_for_function("document.querySelector('#journey').textContent.length > 0")
         page.set_viewport_size({"width":1280, "height":820})
@@ -64,6 +73,15 @@ def check(url, srv):
         page.click("#resize")
         page.wait_for_selector("#resize:text('8 × 8')")
         assert srv.game.state["board"]["size"] == 10
+        page.click("#mechanism summary")
+        page.keyboard.press("ArrowRight")
+        page.wait_for_selector("#rigState:text('Gotowe')",timeout=8500)
+        page.locator("#mechanism").screenshot(path="logs/browser-xy.png")
+        board_log = len(srv.game.log)
+        page.click("#rerun")
+        page.wait_for_selector("#rigState:text('Gotowe')",timeout=8500)
+        assert len(srv.game.log)==board_log
+        page.click("#mechanism summary")
         campaign(page, srv)
         browser.close()
     assert not errors, errors
@@ -111,16 +129,23 @@ def campaign(page, srv):
     for direction in ["Right"]*7+["Down"]*7:
         b = srv.game.state["board"]
         if b["goblin"] in neighbors(b["hero"],8):
+            page.click("#mechanism summary")
+            page.select_option("#baseSize","44")
+            page.wait_for_selector("#rigState:text('STOP')")
+            page.select_option("#baseSize","18")
+            page.click("#mechanism summary")
             page.click("#fire")
             page.wait_for_timeout(120)
         page.keyboard.press("Arrow"+direction)
         page.wait_for_timeout(120)
+    page.wait_for_selector("#prop.gate.open")
     begin(7)
     for _ in range(3):
         tap(1)
     begin(8)
     for slot in list(srv.game.state["escape"]["steps"]):
         tap(slot)
+    page.wait_for_selector("#prop.chest.open")
     begin(9)
     tap(11)
     page.wait_for_selector("#chapter:text('Kampania ukończona')")

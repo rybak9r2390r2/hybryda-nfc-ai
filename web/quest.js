@@ -23,7 +23,7 @@ function showQuest(m){
   questButton.disabled=a.active || m.screen==="paused";
   byId("chapter").textContent=done?"Kampania ukończona":(a.active?"Teraz":a.index?"Kontynuuj":"Rozpocznij")+" · "+(a.index+1)+"/"+a.total;
   byId("questName").textContent=done?"Zagraj ponownie":a.title;
-  if(m.buddy) byId("buddy").textContent="Iskierka · poziom "+m.buddy.level+" · "+m.buddy.xp+" PD";
+  showBuddy(m);
   byId("runes").textContent="◆ ".repeat(a.runes.length)+"◇ ".repeat(5-a.runes.length);
   questButton.title=a.runes.join(" · ") || "Iskierka i pięć zaginionych run";
   if(a.active && !locked) byId("rules").textContent=a.goal+(m.board?" Klikaj sąsiednie pola lub użyj strzałek.":"");

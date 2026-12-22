@@ -86,7 +86,7 @@ def pick_memory(learner: dict[str, Any], nrng) -> str | None:
 
 
 def summary(learner: dict[str, Any]) -> dict[str, Any]:
-    c = companion(learner)
+    c = companion(learner.copy())
     lvl = level_of(c["xp"])
     nxt = LEVELS[lvl][0] if lvl < len(LEVELS) else None
     return {"name": c["name"], "level": lvl, "level_name": LEVELS[lvl - 1][1], "unlocked": LEVELS[lvl - 1][2],

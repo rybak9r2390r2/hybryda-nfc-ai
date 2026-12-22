@@ -12,7 +12,7 @@ from typing import Any
 
 from . import narrator, adventure
 
-RULES_VERSION = "2B.3"
+RULES_VERSION = "2B.4"
 
 # Sloty 1-4 (Etap 1A). Pozostałe sloty dojdą w Etapie 2A.
 CARDS = {
@@ -41,7 +41,7 @@ _FULL_TAP = {MODE_RPG: "rpg_tap", MODE_ESCAPE: "escape_tap", MODE_EDU: "edu_tap"
 
 
 # Etap 2B: Pilot Mistrza Gry. Interwencje trafiają do state["gm"]["history"].
-GM_ACTIONS = ("reward", "hint", "summon_dragon", "change_weather", "open_passage", "mystery_steps",
+GM_ACTIONS = ("story_line", "reward", "hint", "summon_dragon", "change_weather", "open_passage", "mystery_steps",
               "read_instructions", "restore_energy", "pause", "undo", "set_stat", "set_rate")
 WEATHER = ["sunny", "rain", "storm", "fog"]
 WEATHER_SAY = {"sunny": "Wychodzi słońce.", "rain": "Zaczyna padać deszcz.",
@@ -208,7 +208,7 @@ class Game:
             if event.get("type") == "render":
                 event["adventure"] = adventure.info(self.state)
                 buddy = narrator.summary(self.state["learner"])
-                event["buddy"] = {k: buddy[k] for k in ("xp", "level", "next_xp", "level_name")}
+                event["buddy"] = {k: buddy[k] for k in ("xp", "level", "next_xp", "level_name", "memories")}
                 event["mode"] = self.state["mode"]
                 event["rules"] = MODE_HELP[self.state["mode"]]
                 if event["screen"] == "charging":
@@ -513,7 +513,15 @@ class Game:
             return self._undo(dev)
         gm, st = self.state["gm"], self.state
         out: list[dict[str, Any]]
-        if a == "reward":
+        if a == "story_line":
+            line = msg.get("line")
+            if msg.get("scene") != self.scene_id or gm["paused"] or (
+                    st["mode"] == MODE_FOREST and st["forest"]["armed"] and st["forest"]["status"] == "playing"):
+                return [self._err(dev, "scene_changed")]
+            if not isinstance(line, str) or not line.strip() or len(line) > 240:
+                return [self._err(dev, "invalid_line")]
+            out = self._say_all(line.strip())
+        elif a == "reward":
             gm["rewards"] += 1
             out = self._say_all("Mistrz Gry przyznaje nagrodę!")
         elif a == "hint":
@@ -624,7 +632,7 @@ class Game:
             rows = [["Kontekst", CONTEXTS[st["catalog"]["context"]]]]
         else:
             rows = [["Runda", str(st["round"])]]
-        return {"adventure": adventure.info(st), "board": copy.deepcopy(st["board"]), "to": dev, "type": "gm_state", "mode": m, "modes": list(MODES),
+        return {"scene": self.scene_id, "adventure": adventure.info(st), "board": copy.deepcopy(st["board"]), "to": dev, "type": "gm_state", "mode": m, "modes": list(MODES),
                 "paused": st["gm"]["paused"], "weather": st["gm"]["weather"], "rate": st["gm"]["rate"],
                 "rewards": st["gm"]["rewards"], "round": st["round"], "summary": rows,
                 "inventory": list(st["inventory"]), "world_flags": dict(st["world_flags"]),

@@ -1,0 +1,486 @@
+<!doctype html><html lang="pl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline';style-src 'unsafe-inline';base-uri 'none';form-action 'none'">
+<title>Dolina Iskierki</title><style>*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{color-scheme:dark;--pine:#103738;--gold:#ffda8b;--mint:#a2e8c8;--line:#ffffff26;--muted:#bad2ca}
+body{background:#09292c;color:#fff4d8;margin:0;font:15px/1.45 system-ui,sans-serif}
+main,nav{max-width:560px;margin:auto}
+main{min-height:100vh;background:linear-gradient(150deg,#174848,#0b282f 68%);padding-bottom:105px}
+header,.row,button,nav,.stats{display:flex;align-items:center}
+header,.row,.stats{justify-content:space-between;gap:8px}
+header{height:67px;padding:8px 17px}
+h1,h2,h3,p{margin:0}h1,h2,h3{font-family:Georgia,serif;font-weight:normal}
+h1{font-size:clamp(22px,6.6vw,32px)}h2{font-size:26px;line-height:1.2}h3{font-size:21px}
+small,.hint{color:var(--muted);font-size:13px}
+.kicker{font-size:11px;letter-spacing:1.7px;font-weight:750;color:var(--gold);text-transform:uppercase}
+button{color:inherit;background:#ffffff0b;font:600 14px system-ui;border:1px solid var(--line);border-radius:14px;min-height:46px;justify-content:center;gap:7px;cursor:pointer;padding:9px 14px;touch-action:manipulation;user-select:none}
+button:active{transform:scale(.97)}button:disabled{opacity:.5}
+button svg,.stats svg,.row>svg{width:20px;height:20px;flex-shrink:0}
+.primary{color:#143330;background:linear-gradient(#ffe49c,#f7bc64);box-shadow:0 3px 0 #ad7439;min-height:50px;border:0;width:100%;font-size:16px}
+.stats{color:var(--gold);background:#071d2677;border-radius:20px;padding:7px 12px;font-weight:700}
+.map{position:relative;overflow:hidden;border-block:1px solid #cce79366}
+.map>svg{width:100%;display:block}
+.pin,.hero,.beacon{position:absolute;transform:translate(-50%,-50%);left:51%;top:24%;width:17%;aspect-ratio:1;border-radius:50%;background:#164942;border:3px solid #fff4bb;box-shadow:0 6px 12px #0e392a70;display:grid;place-items:center}
+.pin svg,.hero svg{width:88%}.pin:after,.hero:after{content:"";position:absolute;bottom:-9px;border:5px solid transparent;border-top:7px solid #fff4bb;border-bottom:0}
+.beacon{background:#ffc94c2e;border-color:#fff8baaa;animation:ping 2.4s ease-out infinite;box-shadow:none}
+.hero{width:13%;background:#123739;transition:left .7s,top .7s}
+.maplabel{position:absolute;left:50%;top:36%;transform:translateX(-50%);background:#153633ee;border-radius:15px;padding:4px 11px;font-size:12px;font-weight:600;white-space:nowrap}
+.map .pill{position:absolute;top:10px;left:12px;font-size:11px;color:#efffd9;background:#123932ed;border-radius:22px;min-height:34px;padding:7px 11px}
+.pill svg{width:15px;height:15px}
+.panel{padding:18px 20px;display:grid;gap:13px}
+.panel>p{color:#daebe4}.card{padding:15px;border:1px solid var(--line);border-radius:18px;background:#ffffff08;display:grid;gap:10px}
+.track{background:#071d25;border-radius:20px;height:9px;overflow:hidden}
+.track i{height:100%;display:block;border-radius:20px;background:linear-gradient(90deg,#64cfa7,#dfed92);transition:width .25s}
+nav{position:fixed;inset:auto 0 0;z-index:4;background:#0d292e;border-top:1px solid #ffffff24;padding:8px 6px 10px}
+nav button{flex:1;background:none;color:#b1c8c0;border:none;display:grid;justify-items:center;gap:5px;font-size:12px;padding:6px 2px}
+nav button svg{width:23px;height:23px}nav button.on{background:#224441;color:var(--gold)}
+.center{text-align:center}.portrait{width:55%;max-width:240px;margin:10px auto;filter:drop-shadow(0 10px 24px #77faba40)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.animal{display:flex;flex-direction:column;gap:4px;padding:13px 3px}
+.animal svg{width:90%;height:auto;max-height:125px}.animal.off svg{filter:brightness(.34)}
+.float{animation:bob 3s ease-in-out infinite}.blink{transform-origin:center;transform-box:fill-box;animation:blink 4.8s infinite}
+#toast{position:fixed;bottom:95px;left:50%;transform:translateX(-50%);color:#152f31;background:#f9e1a8;padding:12px 17px;box-shadow:0 3px 20px #0005;border-radius:14px;z-index:8;width:max-content;max-width:92%}
+@keyframes bob{50%{transform:translateY(-3px)}}
+@keyframes blink{0%,89%,95%,100%{transform:scaleY(1)}92%{transform:scaleY(.08)}}
+@keyframes ping{0%{opacity:1}100%{transform:translate(-50%,-50%) scale(2.1);opacity:0}}
+@media(max-height:780px){.map>svg{margin:-3% 0 -7%}.panel{padding:14px;gap:10px}header{height:57px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+#toast{pointer-events:none}
+#viewport{overflow:auto;aspect-ratio:400/365;scrollbar-width:none}
+#viewport::-webkit-scrollbar{display:none}
+.world{position:relative;width:100%}
+.near .world{width:180%}
+.world>svg,#grove>svg{display:block;width:100%}
+#grove{position:absolute;inset:0}
+.crop,#zoom{position:absolute;border-radius:50%;padding:0;box-shadow:0 4px 0 #61432788,0 0 15px #fff594;background:#fff2b6;border:3px solid white;color:#22453a;font-size:26px}
+.crop{transform:translate(-50%,-50%);width:13%;min-width:44px;min-height:44px;aspect-ratio:1}
+.crop:active{transform:translate(-50%,-50%) scale(.94)}
+.crop svg{width:84%;height:auto}
+.crop.magic{color:#fff3a6;background:#604487;border-color:#ffe285}
+#zoom{bottom:12px;right:12px;width:44px;min-height:44px;background:#153633ee;color:white;border:1px solid #fff9}
+.bagpage{gap:11px}
+.satchel{background:linear-gradient(100deg,#a25230,#e59248 45%,#ad5028);padding:10px 13px 15px;border-radius:35px 35px 29px 29px;border:3px solid #663825;box-shadow:inset 0 3px #ffd080,0 5px #50281f;width:100%;max-width:380px;margin:0 auto 6px}
+.lid{display:flex;align-items:center;justify-content:space-around;height:43px;background:#d5793e;box-shadow:0 5px #70331e;border:2px dashed #ffc369;border-radius:25px 25px 40px 40px;margin-bottom:12px}
+.lid i{width:27px;height:40px;background:#763e2a;border-radius:5px 5px 10px 10px;display:grid;place-items:center}
+.lid i:after{content:"";width:20px;height:14px;border:4px solid #ffc359;border-radius:6px}
+.lid svg{width:39px;height:39px;padding:5px;border-radius:50%;background:#235346;color:#ffdf86;border:2px solid #ffdf86}
+#slots{display:grid;grid-template-columns:repeat(5,1fr);grid-template-rows:repeat(4,1fr);aspect-ratio:5/4;background:#382732;outline:5px solid #673c2e;border-radius:12px;overflow:hidden;touch-action:none}
+#slots button{border-radius:8px;min-height:0;padding:0;touch-action:none;background:#573b3c;color:#ce945d;font-size:21px;border:2px solid #422e30}
+#slots .filled,.sample i{background:var(--shade);border:solid var(--rim);border-radius:6px}
+#slots .chosen{background:#236e66;border-color:#fff8ba}
+#slots svg{width:82%;height:auto;pointer-events:none}
+.packinfo{min-height:63px;justify-content:flex-start;gap:14px}
+.packinfo>svg{width:60px;height:60px}
+.packinfo small{display:block}
+.sample{display:grid;touch-action:none;min-width:78px;min-height:54px;align-content:center;justify-content:center}
+.sample i{display:flex;border-width:1px;height:26px}
+.sample svg{width:100%}
+.bagpage summary{padding:14px 0;color:var(--muted)}
+.bagpage details .panel{padding:0}
+@media(max-height:730px){.satchel{max-width:273px}.bagpage{gap:8px}.lid{height:32px}.lid i{height:33px}.packinfo{min-height:50px}}
+
+#switch,details .panel>button{display:none}</style></head>
+<body><main id="app"></main><nav id="nav"></nav><div id="toast" role="status" hidden></div>
+<script>const svg=(v,s)=>'<svg viewBox="'+v+'" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">'+s+'</svg>';
+const glyphs={
+ map:"M3 5L9 3L15 5L21 3V19L15 21L9 19L3 21ZM9 3V19M15 5V21",
+ paw:"M6 17Q12 6 18 17C21 23 14 20 12 20S3 23 6 17ZM4 8a2 2 0 1 0 .1 0M9 3a2 2 0 1 0 .1 0M15 3a2 2 0 1 0 .1 0M20 8a2 2 0 1 0 .1 0",
+ compass:"M22 12A10 10 0 1 1 2 12A10 10 0 1 1 22 12M16 8L13 13L8 16L11 11Z",
+ star:"M12 2L15 9L22 12L15 15L12 22L9 15L2 12L9 9Z",
+ steps:"M7 16Q2 4 8 3Q13 4 11 15ZM7 19L11 18L11 21L8 22ZM15 11Q12 2 17 2Q21 3 19 12ZM15 14L19 15L18 18L15 17Z",
+ gps:"M5 10A7 7 0 1 1 19 10Q19 15 12 22Q5 15 5 10M15 10A3 3 0 1 1 9 10A3 3 0 1 1 15 10",
+ arrow:"M4 12H20M14 6L20 12L14 18",
+ heart:"M12 21L3 12C-2 5 7 0 12 7C17 0 26 5 21 12Z",
+ bag:"M4 20V10A8 7 0 0 1 20 10V20Q20 22 18 22H6Q4 22 4 20M9 3V1H15V3M8 21V13H16V21M8 8H16"
+};
+function icon(k){return svg("0 0 24 24",'<path d="'+glyphs[k]+'" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>')}
+function pet(n,level=0){
+ const fur=["#66dbb8","#aecfe8","#f4b65b","#b0b88e"][n], dark=["#299c8f","#526f98","#9e5632","#5c806c"][n];
+ const other=s=>s+'<g transform="translate(120) scale(-1 1)">'+s+'</g>';
+ const horns=[
+ '<path fill="#f3b551" d="M22 38Q15 23 23 7L42 30L60 10L78 30L97 7Q105 25 98 38Z"/>'+other('<path fill="#479f89" d="M29 49Q0 21 4 48L20 62Z"/>'),
+ other('<path fill="#5879a7" d="M15 53L13 4Q38 12 49 37Z"/><path fill="#edb8a1" d="M20 40L19 16L38 33Z"/>'),
+ other('<path fill="#ce8142" d="M14 49L9 14L48 29Z"/>'),
+ '<path fill="#71c676" d="M57 33Q59 7 88 8Q78 34 57 33Q22 28 32 9Q54 10 57 33"/>'][n];
+ const face=[
+ '<ellipse cx="60" cy="72" rx="26" ry="15" fill="#bef1c7"/><path d="M51 67h1m16 0h1" stroke="#226c62" stroke-width="4" stroke-linecap="round"/>',
+ '<path fill="#f5efdf" d="M12 60L34 64L60 48L86 64L108 60L95 82L60 96L26 82Z"/><path fill="#1b3444" d="M51 67Q60 64 69 67L60 75Z"/>',
+ other('<circle fill="#fff1d2" cx="39" cy="54" r="22"/>')+'<path d="M52 64L60 59L68 64L60 74Z" fill="#bf5825"/>',
+ '<path fill="#50725c" d="M20 33L44 25L40 40ZM99 33L76 23L80 41ZM24 69L42 82L21 80Z"/>'][n];
+ return svg("0 0 120 112",'<ellipse cx="60" cy="102" rx="42" ry="7" fill="#112d3233"/><g class="float">'+
+ (level?other('<path fill="#ffce72" d="M39 92Q3 51 1 75L9 78L4 88L22 88L20 99Z"/>'):'')+
+ '<ellipse cx="60" cy="84" rx="31" ry="20" fill="'+dark+'"/>'+horns+
+ '<path fill="'+dark+'" d="M16 51C18 6 101 6 104 51L111 72Q60 115 9 72Z"/>'+
+ '<path fill="'+fur+'" d="M16 50C18 9 101 9 104 50L109 68Q60 108 11 68Z"/>'+face+
+ '<path fill="#fff2a1" d="M60 22L66 31L60 40L54 31Z"/>'+
+ other('<g class="blink"><ellipse fill="#142d39" cx="39" cy="53" rx="10" ry="12"/><circle fill="#ffbf52" cx="39" cy="55" r="7"/><ellipse fill="#132731" cx="39" cy="53" rx="4" ry="8"/><circle fill="#fff" cx="35" cy="49" r="3"/></g><ellipse fill="'+fur+'" cx="38" cy="97" rx="12" ry="8"/>')+
+ (n===2?'':'<path d="M51 75Q60 83 69 75" stroke="#24534c" fill="none" stroke-width="2.5" stroke-linecap="round"/>')+
+ (level>1?'<path fill="#fff19e" d="M41 23L36 3L52 13L60 0L68 13L84 3L79 23Z"/>':'')+'</g>');
+}
+function landscape(){
+ let seed=127;
+ const rnd=()=>((seed=seed*16807%2147483647)/2147483647);
+ let trees="",glints="";
+ for(let y=-6;y<395;y+=16)for(let x=-15;x<425;x+=21){
+   let X=x+rnd()*18,Y=y+rnd()*13;
+   if(Math.abs(X-205)<105 && Y<95||Math.abs(X-210+94*Math.sin((Y-155)/65))<70||Math.abs(Y-190+X*.09)<40||rnd()<.17)continue;
+   trees+='<use href="#pine" transform="translate('+X+' '+Y+') scale('+(.56+rnd()*.85)+')"/>';
+ }
+ for(let i=0;i<66;i++)glints+='<circle cx="'+rnd()*400+'" cy="'+rnd()*370+'" r="'+(1+rnd()*1.7)+'" fill="#fff2a4" opacity=".65"/>';
+ const river="M-20 174Q49 220 124 185T266 157T430 136";
+ const trail="M190 389C358 301 300 260 195 244S80 156 144 114S332 121 234 -10";
+ return svg("0 0 400 365",`<defs>
+ <linearGradient id="meadow" x2="0" y2="1"><stop stop-color="#83bf8d"/><stop offset=".54" stop-color="#d0df8a"/><stop offset="1" stop-color="#619d6e"/></linearGradient>
+ <g id="pine"><ellipse rx="15" ry="7" fill="#183c343b"/><path fill="#675638" d="M-3 0V-18H3V0Z"/>
+ <path fill="#1e6654" d="M0 -47L-13 -21H-8L-19 -6Q0 1 19 -6L8 -21H13Z"/>
+ <path fill="#479964" d="M0 -47L-14 -20H-8L-18 -7L0 -12Z"/>
+ <path fill="#90be68" d="M0 -47L-10 -26L0 -31Z"/></g></defs>
+ <rect width="400" height="365" fill="url(#meadow)"/>
+ <g fill="#e1ec9955"><ellipse cx="138" cy="240" rx="106" ry="60"/><ellipse cx="290" cy="92" rx="101" ry="43"/></g>
+ <g fill="none" stroke-linecap="round"><path d="${trail}" stroke="#a5805366" stroke-width="32"/><path d="${trail}" stroke="#f8da99" stroke-width="26"/><path d="${trail}" stroke="#c59f62" stroke-dasharray="3 9" stroke-width="3"/>
+ <path d="${river}" stroke="#fcf5b0" stroke-width="49"/><path d="${river}" stroke="#469da1" stroke-width="42"/><path d="${river}" stroke="#65d2c9" stroke-width="34"/><path d="${river}" stroke="#baf0d9" stroke-width="2.5" stroke-dasharray="17 27"/></g>
+ <g transform="translate(111 190) rotate(-17)"><rect x="-20" y="-35" width="40" height="70" rx="4" fill="#805233"/>${Array.from({length:8},(_,i)=>'<rect x="-22" y="'+(i*9-35)+'" width="44" height="7" rx="2" fill="#dc9b56"/>').join("")}<path d="M-17 -34V35M17 -34V35" stroke="#75472e" stroke-width="4"/></g>
+ ${trees}${glints}<g transform="translate(321 205)"><rect width="45" height="31" fill="#eac57b"/><path d="M-8 0L22 -31L52 0Z" fill="#a54327"/><path d="M-8 -5L22 -34L52 -5" fill="none" stroke="#ffe29a" stroke-width="5"/><path d="M15 31V17Q22 6 30 17V31" fill="#59382a"/></g>`);
+}
+</script><script>"use strict";
+const $=id=>document.getElementById(id);
+const pets=[
+ ["Iskierka","Smok ognia","Rozgrzej jajko. Przytrzymaj runę, aż rozbłyśnie.","Złoty płomień"],
+ ["Lunek","Wilk księżycowy","Nie spłosz wilczka. Utrzymaj telefon nieruchomo przez 3 sekundy.","Tropienie"],
+ ["Mądruś","Sowa runiczna","Co po angielsku oznacza słowo „forest”?","Wskazówka"],
+ ["Kamyk","Kamienny golem","Obudź głaz. Dotknij trzech run w kolejności od najmniejszej do największej.","Kamienna tarcza"]
+];
+const trails=["Polana Księżycowa","Srebrny Potok","Las Szeptów","Most Strażnika"];
+const target=[30,50,70,90],storeKey="dolina-1";
+let state={trip:0,d:0,walked:0,fruit:3,pals:[{xp:0,form:0,born:Date.now()},null,null,null],lead:0};
+try {const saved=JSON.parse(localStorage.getItem(storeKey));if(saved&&saved.pals)state=saved;}catch(e){}
+function save(){try{localStorage.setItem(storeKey,JSON.stringify(state));}catch(e){say("Nie udało się zapisać gry.");}}
+let device={},mode="map",picked=0,walk="off",scan=false,hold=0,clock=0,order=0,notice;
+const today=()=>Math.floor((Date.now()-new Date().getTimezoneOffset()*60000)/86400000);
+function say(s){clearTimeout(notice);$("toast").hidden=false;$("toast").textContent=s;notice=setTimeout(()=>$("toast").hidden=true,2900);}
+const who=()=>[1,2,3,0][state.trip%4];
+const goal=()=>target[state.trip%4];
+const asking=()=>state.d>=goal();
+const xp=(n,amount)=>state.pals[n].xp+=amount;
+function phone(name,arg){if(window.Trail){if(name==="buzz")Trail.buzz();else Trail[name](arg);}}
+function cancel(){
+ clearInterval(clock);clock=0;hold=0;order=0;
+ phone("sense",false);if(scan){scan=false;phone("scan",false);}
+}
+function go(next){
+ unselect();cancel();if(walk!=="off"){walk="off";phone("walk",false);}
+ mode=next;render();window.scrollTo(0,0);
+}
+function button(fn,label,cls=""){return `<button class="${cls}" data-act="${fn}">${label}</button>`;}
+function progress(p){return '<div class="track"><i id="bar" style="width:'+Math.min(100,p)+'%"></i></div>';}
+const tabs=[["map","map","Wyprawa"],["pets","paw","Chowańce"],["nest","heart","Opieka"],["kit","bag","Plecak"]];
+function render(){
+ $("nav").innerHTML=tabs.map(([key,ico,title])=>button(key,icon(ico)+title,mode===key?"on":"")).join("");
+ $("app").innerHTML=`<header><h1>Dolina Iskierki</h1><div class="stats">${icon("star")} ${state.trip} <span style="opacity:.45">·</span> ${icon("paw")} ${state.pals.filter(Boolean).length}/4</div></header>`+
+ ({map:mapPage,pets:collection,nest:nest,kit:packPage,meet:encounter,win:reward})[mode]();
+ if(mode==="map")refresh();
+ if(mode==="meet")challenge();
+}
+function mapPage(){
+ const n=who(),pal=state.pals[state.lead];
+ return `<div class="map"><div id="viewport"><div class="world">${landscape()}<div id="grove"></div>
+ <div class="beacon"></div><div class="pin">${pet(n)}</div>
+ <div class="maplabel">${state.pals[n]?pets[n][0]:"Tajemnicze ślady"}</div>
+ <div class="hero" id="hero">${pet(state.lead,pal.form)}</div>
+ </div></div><button id="zoom" aria-label="Powiększenie mapy" data-act="zoom">+</button><button class="pill" data-act="chooser" id="pill">${icon("compass")} Tryb domowy</button></div>
+ <section class="panel"><div><div class="kicker">Szlak ${String(state.trip+1).padStart(2,"0")} · Tropienie</div>
+ <h2>${trails[state.trip%4]}</h2></div>
+ <div class="row"><span id="hint"></span><b id="meters"></b></div>${progress(0)}
+ <button class="primary" data-act="forward" id="forward"></button>
+ <button data-act="chooser" id="switch"></button>
+ <small id="status"></small></section>`;
+}
+function refresh(){
+ if(mode!=="map")return;
+ const f=Math.min(1,state.d/goal()),gps=walk!=="off";
+ $("grove").innerHTML=grove();
+ const points=[[66,90],[71,79],[63,71],[41,65],[28,55],[28,41],[37,31],[51,24]];
+ const i=Math.min(6,Math.floor(f*7)),t=f*7-i;
+ const coord=k=>points[i][k]*(1-t)+points[i+1][k]*t;
+ $("hero").style.left=coord(0)+"%";$("hero").style.top=coord(1)+"%";
+ $("hero").hidden=asking();$("hero").style.display=asking()?"none":"grid";
+ $("meters").textContent=state.d+" / "+goal()+" m";
+ $("hint").textContent=asking()?"Chowaniec odnaleziony!":f>.65?"Ślady są świeże!":"Do spotkania "+(goal()-state.d)+" m";
+ $("bar").style.width=f*100+"%";
+ $("forward").disabled=gps&&!asking();
+ $("forward").innerHTML=asking()?icon("paw")+" Rozpocznij spotkanie":gps?icon("steps")+" Spacer trwa":icon("steps")+" Zrób krok · +5 m";
+ $("pill").innerHTML=icon(gps?"gps":"compass")+(gps?"Spacer GPS":"Tryb domowy");
+ $("switch").innerHTML=gps?"Zakończ spacer":icon("gps")+" Spacer z GPS";
+ $("status").textContent=gps?(walk==="on"?"Dystans jest przybliżony. Po sygnale zatrzymaj się, zanim spojrzysz na ekran.":"Czekam na dokładny sygnał GPS. Wyjdź na otwartą przestrzeń."):"Dotknij owocu, żeby go zebrać. Szukaj ✦ na szlaku! Mapa jest bajkowa.";
+}
+function add(d,gps){
+ if(mode!=="map"||asking())return;
+ state.d=Math.min(goal(),state.d+d);
+ if(gps)state.walked+=d;
+ if(asking()){phone("buzz");if(walk!=="off"){phone("walk",false);walk="off";}}
+ save();refresh();
+}
+function chooser(){
+ if(asking())return say("Zatrzymaj się i rozpocznij spotkanie.");
+ if(walk!=="off"){phone("walk",false);walk="off";return refresh();}
+ if(!device.gps)return say("GPS niedostępny. Zagraj przyciskiem kroku.");
+ $("status").innerHTML='Wybierz z dorosłym bezpieczny szlak. Telefon liczy metry na pierwszym planie. Nie zapisuje trasy. Gdy odejdziesz z ekranu, pomiar się zatrzyma.';
+ $("switch").innerHTML="Włącz GPS na ten spacer";$("switch").dataset.act="start";
+}
+function encounter(){
+ const n=who();
+ return `<section class="panel center"><div class="kicker">Spotkanie · ${pets[n][1]}</div>
+ <div class="portrait">${pet(n)}</div><h2>${pets[n][0]}</h2>
+ <p id="task">${pets[n][2]}</p>${progress(0)}
+ <div id="actions"></div><small id="clue">Możesz wrócić do spotkania później.</small>${button("map","Wróć na szlak")}</section>`;
+}
+function challenge(){
+ const n=who(),a=$("actions");
+ if(n===2)a.innerHTML=["Most","Las","Kamień"].map((x,i)=>button(i===1?"answer":"wrong",x)).join("");
+ else if(n===3)a.innerHTML=[2,3,1].map(x=>button("r"+x,"◆ "+x)).join("");
+ else{
+   a.innerHTML='<button class="primary" style="touch-action:none" id="hold">Przytrzymaj runę</button>';
+   if(n===1&&device.accel){
+    $("clue").textContent="Możesz też przytrzymać runę zamiast używać czujnika.";
+    phone("sense",true);
+   }else if(n===1)$("task").textContent="Uspokój wilczka. Przytrzymaj runę przez 3 sekundy.";
+   const h=$("hold");
+   h.onpointerdown=e=>{
+    if(clock)return;
+    h.setPointerCapture(e.pointerId);hold=performance.now();clock=setInterval(()=>tick(true),50);
+   };
+   h.onpointercancel=h.onlostpointercapture=h.onpointerup=()=>{clearInterval(clock);clock=0;tick(false);};
+ }
+}
+function tick(still){
+ if(mode!=="meet")return;
+ const now=performance.now();
+ if(!still)hold=0;else if(!hold)hold=now;
+ const p=hold?(now-hold)/(who()===1?30:20):0;
+ $("bar").style.width=Math.min(100,p)+"%";
+ if(p>=100)win();
+}
+function win(){
+ if(mode!=="meet")return;
+ const n=who();picked=n;
+ if(!state.pals[n])state.pals[n]={xp:0,form:0,born:Date.now()};
+ xp(n,4);xp(state.lead,3);state.fruit+=2;state.trip++;state.d=0;state.harvest=0;state.secret=false;
+ phone("buzz");save();go("win");
+}
+function reward(){
+ return `<section class="panel center"><div class="kicker">Próba ukończona</div>
+ <div class="portrait">${pet(picked,state.pals[picked].form)}</div>
+ <h2>${pets[picked][0]} jest z Tobą!</h2><p>Zdobywasz 2 jagody. Twój towarzysz zyskuje 3 punkty doświadczenia.</p>
+ ${button("nest","Odwiedź chowańca","primary")}${button("map","Kolejna wyprawa")}</section>`;
+}
+function collection(){
+ return '<section class="panel"><h2>Moja drużyna</h2><p>Wybierz chowańca, aby zajrzeć do jego legowiska.</p><div class="grid">'+pets.map(([name,type],i)=>{
+ const p=state.pals[i];return button("pick"+i,pet(i,p&&p.form)+"<h3>"+(p?name:"???")+"</h3><small>"+(p?(state.lead===i?"Na wyprawie":p.xp+" PD"):type)+"</small>","animal"+(p?"":" off"));
+ }).join("")+'</div></section>';
+}
+function evolution(p){return p.form<2 && p.xp>=[8,24][p.form] && Date.now()-p.born>=[600000,172800000][p.form];}
+function nest(){
+ const p=state.pals[picked],name=pets[picked],goal=[8,24][p.form];
+ return `<section class="panel center"><div class="kicker">${["Maluch","Odkrywca","Strażnik"][p.form]} · ${name[1]}</div>
+ <div class="portrait">${pet(picked,p.form)}</div><h2>${name[0]}</h2>
+ <div class="card"><div class="row"><span>Doświadczenie</span><b>${p.xp} PD</b></div>${progress(goal?p.xp/goal*100:100)}
+ <small>${goal?"Przemiana po "+(p.form?"2 dniach":"10 minutach")+" i zdobyciu "+goal+" PD.":"Ostatnia forma · "+name[3]}</small></div>
+ ${evolution(p)?button("evolve","Rozpocznij przemianę","primary"):""}
+ ${state.pack.length?button("meal",fruit(state.pack[0].k)+" Nakarm · "+foods[state.pack[0].k][0],"primary"):""}
+ ${button("feed","Nakarm jagodą · zapas "+state.fruit)}
+ ${button("pet","Pogłaszcz")}
+ ${state.lead===picked?"<small>Towarzyszy Ci na szlaku</small>":button("lead","Zabierz na wyprawę","primary")}
+ ${button("pets","Wszystkie chowańce")}</section>`;
+}
+function supplies(){
+ const label=v=>v?"Dostępny":"Brak";
+ return `<section class="panel"><div class="card">
+ <div class="row">Zdobyte gwiazdy <b>${state.trip}</b></div><div class="row">Jagody <b>${state.fruit}</b></div><div class="row">Spacer GPS <b>${state.walked} m</b></div></div>
+ 
+ ${button("scan",scan?"Anuluj odczyt":"Włącz czytnik NFC","primary")}
+ <div class="card"><h3>Czujniki telefonu</h3>${[["GPS",device.gps],["Akcelerometr",device.accel],["Żyroskop",device.gyro],["NFC",device.nfc]].map(([k,v])=>'<div class="row">'+k+'<small>'+(k==="NFC"&&v&&!device.enabled?"Wyłączony":label(v))+'</small></div>').join("")}</div>
+ <small>Wersja 0.2 · Gra offline. Zapis zależy od przeglądarki.</small></section>`;
+}
+document.addEventListener("click",e=>{
+ const b=e.target.closest("[data-act]");if(!b)return;
+ const a=b.dataset.act;
+ if(tabs.some(t=>t[0]===a)){if(a==="nest"&&b.closest("nav"))picked=state.lead;return go(a);}
+ if(a==="secret"||a==="zoom"||/^find[012]$/.test(a))return atlas(a);
+ if(["pending","slot","snack","rotate","helpfit","leave"].includes(a))return packAction(a,b);
+ if(a==="forward"&&asking()&&state.found!=null){say("Najpierw spakuj owoc lub zostaw go na szlaku.");return go("kit");}
+ if(a==="forward")return asking()?go("meet"):add(5,false);
+ if(a==="chooser")return chooser();
+ if(a==="start"){b.dataset.act="chooser";phone("walk",true);return;}
+ if(a==="answer")return win();
+ if(a==="wrong")return say("Spróbuj jeszcze raz. Tu rosną drzewa.");
+ if(/^r[123]$/.test(a)){
+   if(+a[1]===order+1){order++;b.disabled=true;$("bar").style.width=order*100/3+"%";if(order===3)win();}
+   else say("Zacznij od najmniejszej wolnej runy.");
+   return;
+ }
+ if(a.startsWith("pick")){const id=+a[4];if(!state.pals[id])return say("Wypatruj śladów na kolejnych szlakach.");picked=id;return go("nest");}
+ if(a==="scan"){
+   if(state.tagDay===today())return say("Dzisiejsza jagoda już odebrana.");
+   if(!device.enabled)return say("Sprawdź, czy NFC jest włączone.");
+   scan=!scan;phone("scan",scan);render();if(scan)say("Przyłóż znacznik do tyłu telefonu.");return;
+ }
+ const p=state.pals[picked];
+ if(a==="lead")state.lead=picked;
+ if(a==="pet"){if(p.day!==today()){p.day=today();p.xp++;}say(pets[picked][0]+" przytula się do Ciebie.");}
+ if(a==="meal")return eat(0,picked);
+ if(a==="feed"){if(!state.fruit)return say("Jagody znajdziesz na wyprawie.");state.fruit--;p.xp++;say("Mniam! +1 PD");}
+ if(a==="evolve"&&evolution(p)){p.form++;phone("buzz");say("Nowa forma!");}
+ save();render();
+});
+window.receive=function(event,value){
+ if(event==="device"){device=value;if(mode==="kit")render();}
+ if(event==="walk"){walk=["search","on"].includes(value)?value:"off";if(value==="denied"||value==="disabled")say("Potrzebna jest dokładna lokalizacja i włączony GPS.");refresh();}
+ if(event==="distance"&&walk!=="off"){walk="on";add(value,true);}
+ if(event==="steady"&&!clock&&mode==="meet"&&who()===1)tick(value);
+ if(event==="tag"&&mode==="kit"&&scan&&state.tagDay!==today()){state.tagDay=today();state.fruit++;scan=false;save();render();say("Jagoda w plecaku!");}
+ if(event==="pause"){cancel();drag=null;if(mode==="meet"||mode==="kit")go("map");}
+};
+// Owoce na szlaku i układanka w plecaku
+const foods=[
+ ["Borówka","6051ad","aea2ff",[[0,0]],'<circle cx="25" cy="29" r="17" fill="#6554cf"/><path fill="#372981" d="M22 18l7 3 6-5-1 7 6 3-8 1-3 6-2-7-6-2 5-2Z"/>'],
+ ["Rajskie jabłka","b33e50","ff9891",[[0,0],[1,0]],'<path fill="#fc5052" d="M24 16C-1 4 3 47 20 44L25 43C45 54 54 3 24 16Z"/><path fill="#c52949" d="M10 34Q30 49 43 23Q39 50 25 43Q14 47 10 34"/>'],
+ ["Słoneczne gruszki","a16821","ffd769",[[0,0],[0,1],[1,1]],'<path fill="#ffce37" d="M18 15Q24 6 30 16C32 26 42 23 40 36C39 49 7 49 8 34C8 25 17 26 18 15"/><path fill="#f69730" d="M11 38Q30 45 37 26Q47 47 21 45Z"/>'],
+ ["Smocze śliwki","933782","ffade9",[[0,0],[1,0],[2,0],[1,1]],'<ellipse cx="24" cy="29" rx="16" ry="17" fill="#ed5cbe"/><path fill="#ac368e" d="M22 13Q39 34 14 42Q37 53 40 30Q38 12 22 13"/>']
+];
+function fruit(k){
+ return svg("0 0 48 48",'<path d="M24 18Q24 7 18 5" stroke="#674338" stroke-width="4" fill="none"/>'+foods[k][4]+'<path d="M24 13Q26 1 41 4Q38 15 24 13" fill="#94ef71"/><ellipse cx="16" cy="23" rx="3" ry="5" transform="rotate(32 16 23)" fill="#fff9dc"/>');
+}
+state.pack??=[];
+state.harvest??=0;
+let selected=-1,turn=0,drag;
+function unselect(){selected=-1;turn=0;drag=null;}
+function cells(k,r){
+ let a=foods[k][3];
+ for(let i=0;i<r;i++){
+  const h=Math.max(...a.map(c=>c[1]));
+  a=a.map(([x,y])=>[h-y,x]);
+ }
+ return a;
+}
+function occupant(x,y){
+ return state.pack.findIndex(p=>cells(p.k,p.r).some(([a,b])=>p.x+a===x&&p.y+b===y));
+}
+function fits(k,r,x,y){
+ return cells(k,r).every(([a,b])=>{
+  const id=occupant(x+a,y+b);
+  return x+a>=0&&x+a<5&&y+b>=0&&y+b<4&&(id<0||id===selected);
+ });
+}
+const activeFood=()=>selected<0?state.found:state.pack[selected].k;
+const tile=k=>'--shade:#'+foods[k][1]+';--rim:#'+foods[k][2];
+const countFood=()=>state.pack.reduce((s,p)=>s+foods[p.k][3].length,0);
+function preview(k){
+ const a=cells(k,turn),w=1+Math.max(...a.map(c=>c[0]));
+ return '<div class="sample" style="grid-template-columns:repeat('+w+',26px);'+tile(k)+'">'+a.map(([x,y])=>'<i style="grid-area:'+(y+1)+'/'+(x+1)+'">'+fruit(k)+'</i>').join("")+'</div>';
+}
+function packPage(){
+ const k=activeFood(),has=k!=null;
+ let grid="";
+ for(let y=0;y<4;y++)for(let x=0;x<5;x++){
+  const i=occupant(x,y),p=state.pack[i];
+  const edge=p?[[0,-1],[1,0],[0,1],[-1,0]].map(([a,b])=>occupant(x+a,y+b)===i?'0':'3px').join(" "):"";
+  grid+='<button data-act="slot" data-x="'+x+'" data-y="'+y+'" aria-label="'+(p?foods[p.k][0]:"Wolne")+' '+(x+1)+','+(y+1)+'" class="'+(p?i===selected?'chosen filled':'filled':'')+'" style="'+(p?tile(p.k)+';border-width:'+edge:'')+'">'+(p?fruit(p.k):'<span>+</span>')+'</button>';
+ }
+ return `<section class="panel bagpage">
+ <div class="row"><h2>Leśny plecak</h2><b>${countFood()} / 20</b></div>
+ <div class="satchel"><div class="lid"><i></i>${icon("paw")}<i></i></div><div id="slots">${grid}</div></div>
+ <div class="row packinfo">${has?preview(k):pet(state.lead,state.pals[state.lead].form)}
+ <div><b>${has?foods[k][0]:countFood()?"Co zjemy?":"Czas na zbiory!"}</b><small>${has?"Dotknij pola lub przeciągnij owoc.":countFood()?"Wybierz owoc, żeby go przełożyć lub nakarmić pupila.":"Dotknij jabłka na mapie."}</small></div></div>
+ ${has?'<div class="grid">'+button("rotate","↻ Obróć")+button("helpfit","✦ Pomóż mi")+'</div>':""}
+ ${selected>=0?button("snack",icon("heart")+" Nakarm · "+pets[state.lead][0],"primary"):""}
+ ${selected>=0&&state.found!=null?button("pending","Wróć do znaleziska"):""}
+ ${selected<0&&state.found!=null?button("leave","Zostaw na szlaku"):button("map","Wróć na szlak","primary")}
+ <details><summary>Zapasy · ${state.fruit} jagód</summary>${supplies()}</details></section>`;
+}
+function put(x,y){
+ const k=activeFood();
+ if(k==null)return;
+ if(!fits(k,turn,x,y))return say("Tu ciasno! Obróć albo spróbuj obok.");
+ const p={k,r:turn,x,y};
+ if(selected<0){state.pack.push(p);state.harvest|=1<<state.source;delete state.found;delete state.source;}
+ else state.pack[selected]=p;
+ unselect();save();render();phone("buzz");say("Pasuje! ✦");
+}
+function eat(i,n){
+ const p=state.pack.splice(i,1)[0],gain=foods[p.k][3].length;
+ xp(n,gain);unselect();save();render();say("Mniam! +"+gain+" PD");
+}
+function packAction(a,b){
+ if(a==="pending"){unselect();render();}
+ if(a==="leave"){delete state.found;delete state.source;save();go("map");}
+ if(a==="snack"&&selected>=0)eat(selected,state.lead);
+ if(a==="rotate"){turn=(turn+1)%4;render();}
+ if(a==="helpfit"){
+  for(let r=0;r<4;r++)for(let y=0;y<4;y++)for(let x=0;x<5;x++)
+   if(fits(activeFood(),r,x,y)){turn=r;return put(x,y);}
+  say("Nakarm pupila, żeby zrobić miejsce.");
+ }
+ if(a==="slot"){
+  const x=+b.dataset.x,y=+b.dataset.y,i=occupant(x,y);
+  if(i>=0&&i!==selected){selected=i;turn=state.pack[i].r;render();}
+  else if(activeFood()!=null)put(x,y);
+  else say("Poszukaj owoców na szlaku.");
+ }
+}
+document.addEventListener("pointerdown",e=>{
+ const b=e.target.closest("#slots button,.sample");
+ if(!b||!e.isPrimary)return;
+ const x=+b.dataset.x,y=+b.dataset.y,id=b.matches(".sample")?selected:occupant(x,y);
+ if(id<0&&!b.matches(".sample"))return;
+ const p=state.pack[id];
+ drag={id,sx:e.clientX,sy:e.clientY,dx:p&&b.dataset.x!=null?x-p.x:0,dy:p&&b.dataset.y!=null?y-p.y:0};
+});
+document.addEventListener("pointermove",e=>{
+ if(!drag||!e.isPrimary||mode!=="kit")return;
+ if(!drag.moved&&Math.hypot(e.clientX-drag.sx,e.clientY-drag.sy)<7)return;
+ if(selected!==drag.id){selected=drag.id;turn=state.pack[selected].r;}
+ drag.moved=true;
+ const rect=$("slots").getBoundingClientRect();
+ const x=drag.x=Math.floor((e.clientX-rect.left)*5/rect.width)-drag.dx;
+ const y=drag.y=Math.floor((e.clientY-rect.top)*4/rect.height)-drag.dy;
+ const k=activeFood(),ok=fits(k,turn,x,y);
+ Array.from($("slots").children).forEach(b=>b.style.boxShadow="");
+ for(const [a,b] of cells(k,turn)){
+  if(x+a>=0&&x+a<5&&y+b>=0&&y+b<4)$("slots").children[(y+b)*5+x+a].style.boxShadow="inset 0 0 0 5px "+(ok?"#aaff99":"#ff735e");
+ }
+});
+document.addEventListener("pointercancel",()=>{if(drag&&mode==="kit")render();drag=null;});
+document.addEventListener("pointerup",e=>{
+ if(!e.isPrimary)return;
+ const d=drag;drag=null;
+ if(d?.moved&&mode==="kit"){render();put(d.x,d.y);}
+});
+function grove(){
+ const f=state.d/goal(),secret=state.secret;
+ const paths=svg("0 0 400 365",'<g fill="none" stroke-linecap="round" stroke-width="6" stroke-dasharray="3 11" stroke="#fff4af"><path d="M170 241Q140 300 69 297"/>'+(f>=.33?'<path d="M111 155Q64 149 53 99"/>':'')+(secret?'<path d="M215 85C260 67 262 21 345 68"/>':'')+'</g>');
+ const spots=[[16,81],[14,30],[86,19]];
+ return paths+spots.map(([x,y],i)=>{
+  if((state.harvest>>i)&1||i===1&&f<.33||i===2&&f<.6)return "";
+  const locked=i===2&&!secret,k=kind(i);
+  return '<button style="left:'+x+'%;top:'+y+'%" class="crop '+(locked?"magic":"")+'" aria-label="'+(locked?"Odkryj ścieżkę":foods[k][0])+'" data-act="'+(locked?"secret":"find"+i)+'">'+(locked?"✦":fruit(k))+'</button>';
+ }).join("");
+}
+function kind(i){return i===2?3:(state.trip+i+1)%3;}
+function atlas(a){
+ if(a==="zoom"){
+  const box=$("viewport");
+  box.classList.toggle("near");
+  $("zoom").textContent=box.classList.contains("near")?"−":"+";
+  box.scrollLeft=(box.scrollWidth-box.clientWidth)/2;
+  box.scrollTop=(box.scrollHeight-box.clientHeight)/2;
+ }else if(a==="secret"){
+  state.secret=true;save();refresh();phone("buzz");say("Ukryty sad! Dotknij śliwki.");
+ }else{
+  const i=+a[4];
+  if(state.found==null){state.found=kind(i);state.source=i;save();}
+  go("kit");
+ }
+}
+render();
+</script></body></html>

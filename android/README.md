@@ -1,4 +1,14 @@
-# Dolina Iskierki 0.1.0 • Android
+# Dolina Iskierki 0.2 • Leśny plecak
+
+[Pobierz plik HTML](releases/Dolina-Iskierki.html) przyciskiem Download raw file i otwórz go w przeglądarce. To wersja domowa z osobnym zapisem, bez GPS i NFC. Lokalny zapis zależy od ustawień przeglądarki. Plik APK w tym katalogu nadal zawiera poprzednią wersję 0.1.
+
+Dotknij jabłka i wybierz wolne pole. Możesz obrócić owoce, przeciągnąć je albo poprosić o pomoc. Wybierz zapakowany owoc, aby nakarmić towarzysza. Liczba zajętych pól określa przyrost PD. Po czterech krokach pierwszej wyprawy dotknij gwiazdki w prawym górnym rogu mapy. Przyciskiem + powiększysz widok, a palcem przesuniesz go po ekranie.
+
+Kod Androida zachowuje poprzednie zapasy jagód. Zbieranie zatrzymuje pomiar spaceru. Pomiary wznawia się ręcznie na mapie. Układ dróg jest fikcyjny.
+
+Test logiki plecaka uruchom poleceniem `node android/pack.test.cjs`. Pełny test przeglądarkowy wymaga ponownego zbudowania APK.
+
+## Pierwsze wydanie 0.1.0 i budowanie Androida
 
 Samodzielny prototyp terenowy Hybrydy. Wymaga Androida 8 lub nowszego i aktualnego Android System WebView. Działa offline. Kampania na PC ma osobny zapis. Ta wersja nie obejmuje walki, AR ani synchronizacji z serwerem.
 

@@ -7,7 +7,7 @@ Zasada wyboru: zostaje to, przy czym dzieci będą się śmiać, biegać i opowi
 
 1. **Wróg się uczy.** Gdy dzieci dwa razy użyją tej samej drogi, przeciwnik ją komentuje („Znowu ta mina? Ćwiczyłem przed lustrem!”) i prosi o coś nowego. Droga nadal działa, tylko słabiej. W kreatorze: pole „Co mówi, gdy się powtarzacie”.
 2. **Plotka biegnie szybciej niż wy.** Czyn dzieci dostaje krótką plotkę, którą następna postać powtarza z przekręceniem. Pokonali goblina miną, a sowa słyszała, że zjedli goblinowi minę. W kreatorze: do kroku dopisuje się „co powiedzą o tym inni”.
-3. **Tajna misja.** Każde dziecko dostaje na starcie własny, wesoły sekret, np. „Trzy razy powiedz »ogórek« tak, by nikt nie zapytał dlaczego”. Na końcu wszyscy zgadują. Bez kar i bez punktów.
+3. **Tajna misja.** Każde dziecko dostaje na starcie własny, wesoły sekret na wydrukowanej karteczce (albo szeptem), np. „Trzy razy powiedz »ogórek« tak, by nikt nie zapytał dlaczego”. Na końcu wszyscy zgadują. Bez kar i bez punktów.
 4. **Wpadka otwiera drzwi.** Zła odpowiedź na zagadkę uruchamia krótką scenkę zamiast napisu „źle”. Odpowiedź „kamień” budzi kamień, który żąda przeprosin. W kreatorze: do każdej zmyłki pole „co się wtedy stanie”.
 5. **Pogoda zmienia krainę.** Prowadzący jednym przyciskiem włącza deszcz, wiatr albo zmierzch. Miejsce może mieć dla nich inną kwestię, a każda misja plan B pod dachem.
 6. **Losuj przygodę.** Kreator składa szkic z miejsc, postaci i rzeczy, które już są na mapie. Dorosły poprawia, zamiast zaczynać od pustej strony.
@@ -25,4 +25,4 @@ Zasada wyboru: zostaje to, przy czym dzieci będą się śmiać, biegać i opowi
 
 - Tajna misja nigdy nie każe kłamać w sprawach bezpieczeństwa, oddalać się ani chować przed opiekunem.
 - Przy każdym pomyśle działa „Kończymy po dobremu”, a dziecko może odmówić.
-- W kreatorze te pola są schowane pod „Więcej pomysłów”, żeby podstawowy ekran pozostał prosty.
+- Kreator jest dla dorosłego (zob. USTALENIA.md), więc te pola są normalną częścią formularzy. Dzieci nie mają komórek.

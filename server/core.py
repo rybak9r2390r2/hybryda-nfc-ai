@@ -205,10 +205,12 @@ class Game:
         for event in out:
             if event.get("type") == "render":
                 event["mode"] = self.state["mode"]
+                event["rules"] = MODE_HELP[self.state["mode"]]
                 if event["screen"] == "charging":
                     event["per_100ms"] = CHARGE_PER_100MS
         if self.state["mode"] in FULL_MODES:
-            meta = {str(k): {"symbol": v["symbol"], "name": v["name"], "color": v["color"]}
+            meta = {str(k): {"symbol": v["symbol"], "name": v["name"], "color": v["color"],
+                             "roles": v["roles"]}
                     for k, v in CARD_CATALOG.items()}
             for m in out:
                 if m.get("type") == "render":

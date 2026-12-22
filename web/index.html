@@ -4,23 +4,32 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Hybryda NFC-AI: symulator</title>
-<style>
-  body{font-family:sans-serif;background:#1b1b2f;color:#eee;margin:0;padding:16px;text-align:center}
-  #screen{width:min(320px,100% - 12px);height:auto;margin:12px auto;border:6px solid #444;border-radius:8px;background:#000;image-rendering:pixelated}
-  #cards{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:16px}
-  .card{background:var(--tone);margin:0;width:90px;height:120px;border-radius:10px;border:3px solid #fff3;color:#fff;font-weight:bold;
-        display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;user-select:none;touch-action:none}
-  .card small{font-weight:normal;opacity:.8;margin-top:4px}
-  .card.down{transform:scale(.95);border-color:#fff}
-  button{padding:8px 14px;margin:4px}
-  #status{font-size:13px;opacity:.7}
-</style>
+<link rel="stylesheet" href="/room.css">
 </head>
 <body>
-<h2>Konsola NFC-AI (symulator)</h2>
-<div id="status">łączenie…</div>
-<canvas id="screen" width="320" height="240"></canvas>
-<div id="cards"></div>
+<header><strong><span>✦</span> Hybryda</strong><div id="status">Łączenie…</div>
+<label><input type="checkbox" id="mute"> Wycisz narratora</label>
+<a href="/gm" target="_blank" rel="noopener">Pilot MG ↗</a></header>
+<main><aside><h3>Księga gier</h3><nav>
+  <button id="m1">Skaner i Ładowanie</button>
+  <button id="m2">Nie obudź smoka!</button>
+  <button id="m3">Strażnicy lasu</button>
+  <button id="m4">Ołtarz żywiołów</button>
+  <button id="m5">Katalog 12 kart</button>
+  <button id="m6">Walka RPG</button>
+  <button id="m7">Escape room</button>
+  <button id="m8">Quiz słówek</button>
+
+</nav>
+<details id="work"><summary>Warsztat</summary>
+<p>Ostatnie 40 komunikatów konsoli</p><pre id="events"></pre></details>
+</aside>
+<section>
+<div class="top"><h1 id="game">Skaner i ładowanie</h1><button id="reset">↺ Od nowa</button></div>
+<div class="stage"><div class="frame"><canvas id="screen" width="320" height="240"></canvas><i id="led"></i></div>
+<div class="guide"><h3>✧ &nbsp; Jak grać</h3><p id="rules"></p>
+<button id="read">▷ &nbsp; Czytaj zasady</button>
+<blockquote id="voice" aria-live="polite"></blockquote></div></div>
 <div id="ctx" style="display:none;margin:8px">Kontekst kart:
   <select id="ctxsel"><option value="rpg">RPG</option><option value="edu">Edukacja</option>
   <option value="field">Teren</option><option value="escape">Escape room</option></select></div>
@@ -32,19 +41,10 @@
   Dźwięk (mikrofon): <input type="range" id="s_sound" min="0" max="100" value="50"><br>
   <small>Zielony kolor, ruch ≤15, światło ≤20 lub dźwięk ≤10 przez wymagany czas zalicza zadanie.</small>
 </div>
-<div>
-  Skaner: klik = skan, przytrzymanie = ładowanie. Smok: klik właściwej karty = cicho, zła karta lub przytrzymanie = hałas. Ołtarz: powtórz pokazaną kolejność kart.<br>
-  <button id="m1">Skaner i Ładowanie</button>
-  <button id="m2">Nie obudź smoka!</button>
-  <button id="m3">Strażnicy lasu</button>
-  <button id="m4">Ołtarz żywiołów</button>
-  <button id="m5">Katalog 12 kart</button>
-  <button id="m6">Walka RPG</button>
-  <button id="m7">Escape room</button>
-  <button id="m8">Quiz słówek</button>
-  <button id="reset">Reset</button>
-  <label><input type="checkbox" id="mute"> Wycisz narratora</label>
-</div>
+
+<div id="deck"><h3>Twoje karty</h3><div id="cards"></div></div>
+</section></main>
+<script src="/room.js"></script>
 <script>
 const DEVICE = "sim_web";
 const CARDS = {
@@ -70,7 +70,7 @@ function post(msg){
   if(msg.type==="sensors"){                       // nieaktualne odczyty nie mają sensu po powrocie sieci
     for(let i=sendQueue.length-1;i>0;i--) if(sendQueue[i].type==="sensors") sendQueue.splice(i,1);
   }
-  sendQueue.push({device:DEVICE,...msg}); pump();
+  record("↑",msg); sendQueue.push({device:DEVICE,...msg}); pump();
 }
 async function pump(){
   if(sending) return; sending = true; let tries = 0;
@@ -111,7 +111,7 @@ function draw(m){
   ++altarToken;
   g.fillStyle="#000"; g.fillRect(0,0,320,240);
   g.textAlign="center"; g.fillStyle="#fff"; g.font="16px sans-serif";
-  if(m.screen==="idle"){ g.fillText("Przyłóż kartę",160,125); return; }
+  if(m.screen==="idle"){ drawNight(g); return; }
   if(m.screen==="paused"){ g.textAlign="center"; g.fillStyle="#ffb300"; g.font="bold 28px sans-serif"; g.fillText("PAUZA",160,125); return; }
   if(m.screen.startsWith("dragon")){ drawDragon(m); return; }
   if(m.screen.startsWith("forest")){ drawForest(m); return; }
@@ -235,7 +235,7 @@ function drawForest(m){
   if(m.screen==="forest_win"){
     g.fillStyle="#43a047"; g.fillText("WSZYSTKIE SKARBY LASU!",160,60);
   } else {
-    g.fillText(m.label,160,50);
+    g.fillText(m.label,160,50,304);
     g.font="12px sans-serif"; g.fillStyle="#aaa";
     g.fillText("Zadanie "+m.task_no+"/"+m.task_total+" • czujnik: "+m.sensor,160,75);
     g.strokeStyle="#fff"; g.lineWidth=2; g.strokeRect(40,95,240,22);
@@ -244,7 +244,7 @@ function drawForest(m){
   }
   g.font="12px sans-serif"; g.fillStyle="#fff";
   const names={crystal_nature:"Natura",crystal_balance:"Równowaga",spell_shadow:"Cień",skill_stealth:"Skradanie"};
-  g.fillText("Zdobyte: "+(m.inventory.map(i=>names[i]).join(", ")||"nic"),160,215);
+  g.fillText("Zdobyte: "+(m.inventory.map(i=>names[i]).join(", ")||"nic"),160,215,304);
 }
 
 function drawDragon(m){
@@ -277,21 +277,22 @@ function beep(kind){
 }
 
 function speak(text, scene, lang, rate){
-  if(document.getElementById("mute").checked) return;
-  speechSynthesis.cancel();
+  if(lang!=="en-US" && !lang?.startsWith("en")) byId("voice").textContent=text;
+  if(document.getElementById("mute").checked || !window.speechSynthesis) return;
+  window.speechSynthesis?.cancel();
   const u = new SpeechSynthesisUtterance(text); u.lang=lang||"pl-PL"; u.rate=rate||1;
   // pomiń nieaktualne wypowiedzi po zmianie sceny
-  u.onstart = ()=>{ if(scene < currentScene) speechSynthesis.cancel(); };
+  u.onstart = ()=>{ if(scene < currentScene) window.speechSynthesis?.cancel(); };
   speechSynthesis.speak(u);
 }
 
 function connect(){
   const es = new EventSource("/api/stream?device="+DEVICE);
-  es.onopen = ()=>{ document.getElementById("status").textContent="połączono jako "+DEVICE;
+  es.onopen = ()=>{ currentScene=0; finish(true); document.getElementById("status").textContent="połączono jako "+DEVICE;
     post({type:"device_hello",role:"console"}); };
   es.onerror = ()=>{ document.getElementById("status").textContent="rozłączono, ponawiam…"; };
   es.onmessage = e=>{
-    const m = JSON.parse(e.data);
+    const m = JSON.parse(e.data); record("↓",m);
     if(m.scene_id < currentScene) return;       // nieaktualne
     currentScene = m.scene_id;
     if(m.type==="render"){
@@ -306,7 +307,8 @@ function connect(){
       const isCatalog = m.screen==="catalog";
       document.getElementById("ctx").style.display = isCatalog ? "block" : "none";
       if(isCatalog) document.getElementById("ctxsel").value = m.context;
-      if(micArmed) speechSynthesis.cancel();
+      if(micArmed) window.speechSynthesis?.cancel();
+      updateRoom(m);
       draw(m);
       if(m.screen==="charging") previewCharge(m);
     }
@@ -318,15 +320,15 @@ function connect(){
 </script>
 <script src="/cards.js"></script>
 <script>
-document.getElementById("m1").onclick = ()=>{ speechSynthesis.cancel(); post({type:"set_mode",mode:"scan_and_charge"}); };
-document.getElementById("m2").onclick = ()=>{ speechSynthesis.cancel(); post({type:"set_mode",mode:"dragon"}); };
-document.getElementById("m3").onclick = ()=>{ speechSynthesis.cancel(); micArmed=false; post({type:"set_mode",mode:"forest_quest"}); };
-document.getElementById("m4").onclick = ()=>{ speechSynthesis.cancel(); micArmed=false; post({type:"set_mode",mode:"altar"}); };
-document.getElementById("m5").onclick = ()=>{ speechSynthesis.cancel(); micArmed=false; post({type:"set_mode",mode:"catalog"}); };
+document.getElementById("m1").onclick = ()=>{ window.speechSynthesis?.cancel(); post({type:"set_mode",mode:"scan_and_charge"}); };
+document.getElementById("m2").onclick = ()=>{ window.speechSynthesis?.cancel(); post({type:"set_mode",mode:"dragon"}); };
+document.getElementById("m3").onclick = ()=>{ window.speechSynthesis?.cancel(); micArmed=false; post({type:"set_mode",mode:"forest_quest"}); };
+document.getElementById("m4").onclick = ()=>{ window.speechSynthesis?.cancel(); micArmed=false; post({type:"set_mode",mode:"altar"}); };
+document.getElementById("m5").onclick = ()=>{ window.speechSynthesis?.cancel(); micArmed=false; post({type:"set_mode",mode:"catalog"}); };
 document.getElementById("ctxsel").onchange = e=>post({type:"set_context",context:e.target.value});
 for(const [id,mode] of [["m6","rpg_battle"],["m7","escape"],["m8","edu_quiz"]])
-  document.getElementById(id).onclick = ()=>{ speechSynthesis.cancel(); micArmed=false; post({type:"set_mode",mode}); };
-document.getElementById("reset").onclick = ()=>{ speechSynthesis.cancel(); post({type:"reset"}); };
+  document.getElementById(id).onclick = ()=>{ window.speechSynthesis?.cancel(); micArmed=false; post({type:"set_mode",mode}); };
+document.getElementById("reset").onclick = ()=>{ window.speechSynthesis?.cancel(); post({type:"reset"}); };
 draw({screen:"idle"});
 
 // Czujniki: wysyłamy aktualne odczyty co 500 ms, tylko w trybie lasu.
@@ -336,7 +338,7 @@ const origDraw = draw;
 draw = function(m){ forestMode = !!m.screen && m.screen.startsWith("forest");
   document.getElementById("sensors").style.display = forestMode ? "block" : "none"; origDraw(m); };
 setInterval(()=>{
-  if(!forestMode) return;
+  if(!forestMode || locked) return;
   const v = id=>+document.getElementById(id).value;
   post({type:"sensors",readings:{
     color:hexToRgb(document.getElementById("s_color").value),

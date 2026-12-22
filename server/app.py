@@ -122,7 +122,7 @@ def make_handler(srv: GameServer):
         def do_GET(self):
             url = urlparse(self.path)
             q = parse_qs(url.query)
-            if url.path in ("/cards.js",):
+            if url.path in ("/cards.js", "/room.css", "/room.js"):
                 body = (WEB / url.path[1:]).read_bytes()
                 self.send_response(200)
                 mime = "text/css" if url.path.endswith(".css") else "text/javascript"

@@ -1,0 +1,61 @@
+*{box-sizing:border-box}
+:root{color-scheme:dark;--gold:#e4c28a;--line:#354448;--dim:#b3c5c6}
+body{margin:0;color:#f6ebd9;background:radial-gradient(ellipse at 70% 20%,#193939,transparent 58%),#0a161c;min-height:100vh;font:15px/1.5 "Segoe UI",sans-serif}
+button,a,summary{font:inherit;cursor:pointer;color:inherit;text-decoration:none}
+button,a{border:1px solid var(--line);border-radius:8px;background:#17282e;padding:9px 14px}
+button:hover,a:hover{border-color:var(--gold);color:var(--gold)}
+:focus-visible{outline:3px solid #fff;outline-offset:3px}
+header,main,.top,.stage{display:flex;align-items:center;gap:22px}
+header{background:#0b171ed9;padding:16px max(3%,(100vw - 1140px)/2);border-bottom:1px solid var(--line);font-size:14px;color:var(--dim)}
+strong{font:26px Georgia;color:var(--gold);letter-spacing:1px}
+#status{margin-right:auto;font-size:12px}
+#status:before{content:"";display:inline-block;width:6px;height:6px;margin-right:8px;background:currentColor;border-radius:50%}
+main{align-items:flex-start;width:min(94%,1140px);margin:32px auto;gap:4%}
+aside{width:218px;flex-shrink:0}
+section{min-width:0;flex:1}
+h3{margin:16px 0;color:var(--gold);font:600 12px "Segoe UI",sans-serif;letter-spacing:2px;text-transform:uppercase}
+nav{display:grid;gap:5px;counter-reset:mode}
+nav button{text-align:left;padding:13px 10px;background:transparent;border-color:transparent;color:var(--dim);font-size:14px}
+nav button:before{counter-increment:mode;content:counter(mode,decimal-leading-zero);color:#89a7a5;font:12px Georgia;margin-right:12px}
+nav button[aria-pressed=true]{color:#ffe0a6;border-color:#81684a;background:linear-gradient(100deg,#4c3a28,#202728)}
+details{margin-top:24px;padding-top:18px;border-top:1px solid var(--line);font-size:14px;color:var(--dim)}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:300px;overflow:auto;font-size:12px}
+.top{justify-content:space-between;margin:6px 0 22px}
+h1{font:normal clamp(27px,3vw,39px) Georgia;margin:0}
+#reset{font-size:14px;white-space:nowrap}
+.stage{background:linear-gradient(120deg,#1d3539,#102228);border:1px solid #425455;border-radius:20px;padding:24px;gap:6%}
+.frame{position:relative;padding:14px 14px 23px;border:1px solid #9a805c;background:linear-gradient(145deg,#54412c,#1c1e1e 40%,#372c23);box-shadow:inset 0 0 0 5px #171e20,0 12px 24px #0005;border-radius:17px}
+#screen{width:320px;max-width:100%;height:auto;display:block;border-radius:6px;background:#000}
+#led{position:absolute;bottom:8px;left:46%;width:8%;height:5px;border-radius:9px;box-shadow:0 0 10px #b4e8d988}
+.guide{flex:1;min-width:200px;max-width:360px}
+.guide h3{margin-top:0}
+#rules{font-size:17px}
+#read{background:transparent;color:var(--gold);font-size:14px;border-color:#77654b}
+blockquote{margin:16px 0 0;border-left:2px solid #71948b;padding-left:14px;color:var(--dim);font:italic 16px/1.4 Georgia}
+blockquote:empty{display:none}
+#deck h3{margin:26px 0 15px}
+#cards{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.card{--glow:color-mix(in srgb,var(--tone) 65%,#ffe4b2);position:relative;display:grid;place-items:center;gap:5px;padding:20px 4px 16px;color:#fff4db;font:21px Georgia;user-select:none;touch-action:none;border-radius:14px;border-color:color-mix(in srgb,var(--glow) 62%,#122028);background:radial-gradient(ellipse at 50% 32%,color-mix(in srgb,var(--tone) 34%,#14232c),#101b23 90%);transition:transform .15s}
+.card:before{content:"";position:absolute;inset:5px;border:1px solid var(--glow);border-radius:10px;opacity:.28;pointer-events:none}
+.card:after{content:attr(data-slot);color:var(--glow);position:absolute;top:11px;left:14px;font:12px Georgia}
+.card small{font:13px "Segoe UI";color:var(--glow)}
+.card svg{height:60px;width:60px;stroke:var(--glow);stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 9px var(--tone));margin-bottom:6px}
+.card:is(:hover,.chosen,.down){border-color:var(--glow);box-shadow:0 0 17px color-mix(in srgb,var(--tone) 30%,transparent);transform:translateY(-3px)}
+.card.down{transform:scale(.97)}
+#cards[data-count="12"]{grid-template-columns:repeat(6,1fr);gap:10px}
+[data-count="12"] .card{padding:12px 2px;font-size:17px;gap:2px}
+[data-count="12"] svg{height:34px;margin-bottom:3px}
+[data-count="12"] small{font-size:12px}
+#sensors{line-height:2;color:var(--dim)}
+@media(max-width:1030px){
+ main{display:block;margin:16px auto}aside{width:auto}nav{grid-template-columns:repeat(4,1fr)}nav button{padding:7px}nav button:before,aside h3{display:none}details{margin:8px 0;padding:6px}.stage{gap:4%}}
+@media(max-width:720px){
+ header{gap:12px;flex-wrap:wrap;font-size:13px;padding:10px}strong{font-size:20px}#status{order:4;width:100%}header a{padding:4px 6px;margin-left:auto}
+ nav{grid-template-columns:1fr 1fr;gap:2px}nav button{font-size:13px}
+ .stage{flex-direction:column;padding:10px;gap:14px}.guide{min-width:0;max-width:100%;width:100%}.guide h3{display:none}#rules{margin:0 0 8px;font-size:15px}
+ .frame{max-width:100%}.top{margin:12px 0}.card{font-size:17px}.card svg{width:38px;height:38px}
+ #cards,#cards[data-count="12"]{grid-template-columns:repeat(2,1fr);gap:8px}
+ #cards[data-count="12"]{grid-template-columns:repeat(3,1fr)}
+ [data-count="12"] small{font-size:11px;overflow-wrap:anywhere}
+ .card:after{left:9px;font-size:10px}}
+@media(prefers-reduced-motion:reduce){.card{transition:none}}

@@ -49,6 +49,8 @@ function buildCards(list) {
     el.textContent = c.name;
     const label = document.createElement("small");
     label.textContent = "Slot " + slot;
+    el.prepend(emblem(slot));
+    el.dataset.slot = slot;
     el.append(label);
     el.onpointerdown = e => {
       if (e.button || !e.isPrimary || gesture || locked) return;

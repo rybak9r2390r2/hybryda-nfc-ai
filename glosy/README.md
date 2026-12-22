@@ -1,10 +1,19 @@
-# Głosy Doliny • pierwsza próba w domu
+# Głosy Doliny • jeden komputer
+
+Rozpakuj ZIP, otwórz **Jeden-komputer.html** w Chrome lub Edge albo kliknij **START.bat**. Nie wpisuj adresu IP ani kodów. Ten symulator nie uruchamia serwera i nie wymaga Pythona.
+
+- Kliknij Zawołaj. Wybierz polski głos dla aktywnej maskotki i kliknij Sprawdź głos. Możesz też wpisać własne zdanie.
+- Odtwórz wyprawę uruchamia cztery stacje po kolei. Zmiana roli zamienia dwie postacie miejscami. Stop przerywa kolejkę.
+- Jeśli lektor nie działa, sprawdź głośność, wyciszenie karty i dostępność polskiej mowy w systemie. Możesz też wybrać z dysku plik audio dla każdej postaci. Zastępuje on podstawowe zawołanie, również podczas wyprawy. Własne teksty i podpowiedzi nadal używają syntezy.
+- Pliki audio pozostają na komputerze. Ustawienia są tymczasowe. Głosy sieciowe mogą wysłać tekst do usługi głosowej. Do próby bez internetu wybierz głos lokalny lub własne nagranie.
+
+## Opcjonalny tryb wielu telefonów
 
 Potrzebujesz komputera z Windows i Pythonem 3.10 lub nowszym, OnePlusa w roli pilota oraz jednego lub kilku starych telefonów z przeglądarką obsługującą syntezę mowy. Telefon może korzystać ze swojego głośnika lub własnego głośnika Bluetooth. Nie trzeba instalować APK. Prototyp działa oddzielnie od gry.
 
 ## Uruchomienie
 
-1. Rozpakuj cały ZIP. Podłącz sprzęt do jednej zaufanej sieci domowej. Na komputerze uruchom START.bat. Jeśli widzisz kilka adresów, wybierz numer odpowiadający karcie domowego Wi-Fi. Adres 127.0.0.1 służy wyłącznie do testu na komputerze.
+1. Rozpakuj cały ZIP. Podłącz sprzęt do jednej zaufanej sieci domowej. Na komputerze uruchom START-SIEC.bat. Jeśli widzisz kilka adresów, wybierz numer odpowiadający karcie domowego Wi-Fi. Adres 127.0.0.1 służy wyłącznie do testu na komputerze.
 2. Na OnePlusie otwórz dokładny adres http z konsoli, łącznie z portem 8787. Wpisz prywatny kod pilota i wybierz **Pilot prowadzącego**. Zamiast OnePlusa możesz skopiować pełny link pilota do przeglądarki na komputerze.
 3. Na każdym starym telefonie otwórz ten sam krótki adres. Wpisz kod maskotek, wybierz **Maskotka**, dotknij **Włącz i przetestuj głos**. Zapamiętaj usłyszany numer. Zacznij przy małej głośności. Upewnij się, że test jest słyszalny i poprawnie czytany po polsku.
 4. W pilocie wybierz przy tym numerze Sowę, Smoka, Wilczka lub Golema. **Zawołaj** uruchamia zaproszenie do gry. **Podpowiedź** daje drugą kwestię. Możesz również wpisać własny tekst do 280 znaków. Kolejna wypowiedź tej samej postaci przerywa poprzednią. Przydzielenie roli innemu urządzeniu odbiera ją poprzedniemu.

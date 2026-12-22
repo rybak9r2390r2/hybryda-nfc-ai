@@ -4,3 +4,7 @@ __pycache__/
 .pytest_cache/
 data/profile.json
 data/*.tmp
+
+android/build/
+*.p12
+*.jks

@@ -1,0 +1,44 @@
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{color-scheme:dark;--pine:#103738;--gold:#ffda8b;--mint:#a2e8c8;--line:#ffffff26;--muted:#bad2ca}
+body{background:#09292c;color:#fff4d8;margin:0;font:15px/1.45 system-ui,sans-serif}
+main,nav{max-width:560px;margin:auto}
+main{min-height:100vh;background:linear-gradient(150deg,#174848,#0b282f 68%);padding-bottom:105px}
+header,.row,button,nav,.stats{display:flex;align-items:center}
+header,.row,.stats{justify-content:space-between;gap:8px}
+header{height:67px;padding:8px 17px}
+h1,h2,h3,p{margin:0}h1,h2,h3{font-family:Georgia,serif;font-weight:normal}
+h1{font-size:clamp(22px,6.6vw,32px)}h2{font-size:26px;line-height:1.2}h3{font-size:21px}
+small,.hint{color:var(--muted);font-size:13px}
+.kicker{font-size:11px;letter-spacing:1.7px;font-weight:750;color:var(--gold);text-transform:uppercase}
+button{color:inherit;background:#ffffff0b;font:600 14px system-ui;border:1px solid var(--line);border-radius:14px;min-height:46px;justify-content:center;gap:7px;cursor:pointer;padding:9px 14px;touch-action:manipulation;user-select:none}
+button:active{transform:scale(.97)}button:disabled{opacity:.5}
+button svg,.stats svg,.row>svg{width:20px;height:20px;flex-shrink:0}
+.primary{color:#143330;background:linear-gradient(#ffe49c,#f7bc64);box-shadow:0 3px 0 #ad7439;min-height:50px;border:0;width:100%;font-size:16px}
+.stats{color:var(--gold);background:#071d2677;border-radius:20px;padding:7px 12px;font-weight:700}
+.map{position:relative;overflow:hidden;border-block:1px solid #cce79366}
+.map>svg{width:100%;display:block}
+.pin,.hero,.beacon{position:absolute;transform:translate(-50%,-50%);left:51%;top:24%;width:17%;aspect-ratio:1;border-radius:50%;background:#164942;border:3px solid #fff4bb;box-shadow:0 6px 12px #0e392a70;display:grid;place-items:center}
+.pin svg,.hero svg{width:88%}.pin:after,.hero:after{content:"";position:absolute;bottom:-9px;border:5px solid transparent;border-top:7px solid #fff4bb;border-bottom:0}
+.beacon{background:#ffc94c2e;border-color:#fff8baaa;animation:ping 2.4s ease-out infinite;box-shadow:none}
+.hero{width:13%;background:#123739;transition:left .7s,top .7s}
+.maplabel{position:absolute;left:50%;top:36%;transform:translateX(-50%);background:#153633ee;border-radius:15px;padding:4px 11px;font-size:12px;font-weight:600;white-space:nowrap}
+.map .pill{position:absolute;top:10px;left:12px;font-size:11px;color:#efffd9;background:#123932ed;border-radius:22px;min-height:34px;padding:7px 11px}
+.pill svg{width:15px;height:15px}
+.panel{padding:18px 20px;display:grid;gap:13px}
+.panel>p{color:#daebe4}.card{padding:15px;border:1px solid var(--line);border-radius:18px;background:#ffffff08;display:grid;gap:10px}
+.track{background:#071d25;border-radius:20px;height:9px;overflow:hidden}
+.track i{height:100%;display:block;border-radius:20px;background:linear-gradient(90deg,#64cfa7,#dfed92);transition:width .25s}
+nav{position:fixed;inset:auto 0 0;z-index:4;background:#0d292e;border-top:1px solid #ffffff24;padding:8px 6px 10px}
+nav button{flex:1;background:none;color:#b1c8c0;border:none;display:grid;justify-items:center;gap:5px;font-size:12px;padding:6px 2px}
+nav button svg{width:23px;height:23px}nav button.on{background:#224441;color:var(--gold)}
+.center{text-align:center}.portrait{width:55%;max-width:240px;margin:10px auto;filter:drop-shadow(0 10px 24px #77faba40)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.animal{display:flex;flex-direction:column;gap:4px;padding:13px 3px}
+.animal svg{width:90%;height:auto;max-height:125px}.animal.off svg{filter:brightness(.34)}
+.float{animation:bob 3s ease-in-out infinite}.blink{transform-origin:center;transform-box:fill-box;animation:blink 4.8s infinite}
+#toast{position:fixed;bottom:95px;left:50%;transform:translateX(-50%);color:#152f31;background:#f9e1a8;padding:12px 17px;box-shadow:0 3px 20px #0005;border-radius:14px;z-index:8;width:max-content;max-width:92%}
+@keyframes bob{50%{transform:translateY(-3px)}}
+@keyframes blink{0%,89%,95%,100%{transform:scaleY(1)}92%{transform:scaleY(.08)}}
+@keyframes ping{0%{opacity:1}100%{transform:translate(-50%,-50%) scale(2.1);opacity:0}}
+@media(max-height:780px){.map>svg{margin:-3% 0 -7%}.panel{padding:14px;gap:10px}header{height:57px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}

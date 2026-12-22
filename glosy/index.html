@@ -50,10 +50,14 @@ function pet(n,level=0){
 </script>
 <script>
 const $=id=>document.getElementById(id);
+// Zachowaj słowa takie jak „huśtawka”. Pomijaj samodzielne odgłosy na początku kwestii.
+function dialogue(line){
+ return line.trim().replace(/^(?:(?:hu+|auu+|wrr+|grr+|miau+|hau+|ćwir)(?:[\s,.!?…:–—-]+|$))+/iu,"");
+}
 const roles={
- sowa:[2,"Sowa Mądruś",.88,1.18,"Hu, hu! Poszukajcie czerwonego jabłka. Gdy je znajdziecie, zawołajcie smoka!","Co ma zęby, ale nigdy nie gryzie?"],
+ sowa:[2,"Sowa Mądruś",.88,1.18,"Poszukajcie czerwonego jabłka. Gdy je znajdziecie, zawołajcie smoka!","Co ma zęby, ale nigdy nie gryzie?"],
  smok:[0,"Smok Iskierka",.86,.72,"Czuję zapach jabłka! Potrzebuję jeszcze trzech cichych klaśnięć. Potem nasłuchujcie wilczka.","Spróbujcie jeszcze raz, tym razem tak cicho jak motyle."],
- wilk:[1,"Wilczek Lunek",1,1.32,"Tu jestem! Ułóżcie z dłoni serce i pokażcie je Kamykowi.","Auuu! Czy umiecie odpowiedzieć mi takim samym dźwiękiem?"],
+ wilk:[1,"Wilczek Lunek",1,1.32,"Tu jestem! Ułóżcie z dłoni serce i pokażcie je Kamykowi.","Czy potraficie zawyć jak wilczek?"],
  kamyk:[3,"Golem Kamyk",.78,.82,"Widziałem wasze serce. Obudziliście las! Wracajcie razem do opiekuna po skarb.","Zastygnijcie jak kamienie, aż doliczę do trzech. Jeden. Dwa. Trzy!"]
 };
 let key="",pilot=false,token="",seq=-1,ready=false,ack=-1,status="",role="",generation=0,voice;
@@ -112,7 +116,7 @@ function update(data){
     const sel=el.querySelector("select");sel.value=s.role;sel.onchange=()=>send("assign",{id:s.id,role:sel.value});
     if(r){
      const area=el.querySelector("textarea");area.value=r[4];
-     el.querySelectorAll("button").forEach((btn,i)=>btn.onclick=()=>send("say",{id:s.id,role:s.role,msg:i===2?area.value:r[4+i]}))
+     el.querySelectorAll("button").forEach((btn,i)=>btn.onclick=()=>i===2&&!dialogue(area.value)?note("Dodaj słowa dialogu po odgłosie."):send("say",{id:s.id,role:s.role,msg:i===2?dialogue(area.value):r[4+i]}))
     }
    }
    el.querySelector("small").textContent=!s.online?"Rozłączono":!s.ready?"Włącz głos na telefonie":s.status==="Czeka"?"Gotowy":s.status;

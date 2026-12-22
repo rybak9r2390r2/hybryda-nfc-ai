@@ -78,10 +78,14 @@ function pet(n,level=0){
 }
 </script>
 <script>
+// Zachowaj słowa takie jak „huśtawka”. Pomijaj samodzielne odgłosy na początku kwestii.
+function dialogue(line){
+ return line.trim().replace(/^(?:(?:hu+|auu+|wrr+|grr+|miau+|hau+|ćwir)(?:[\s,.!?…:–—-]+|$))+/iu,"");
+}
 const roles={
- sowa:[2,"Sowa Mądruś",.88,1.18,"Hu, hu! Poszukajcie czerwonego jabłka. Gdy je znajdziecie, zawołajcie smoka!","Co ma zęby, ale nigdy nie gryzie?"],
+ sowa:[2,"Sowa Mądruś",.88,1.18,"Poszukajcie czerwonego jabłka. Gdy je znajdziecie, zawołajcie smoka!","Co ma zęby, ale nigdy nie gryzie?"],
  smok:[0,"Smok Iskierka",.86,.72,"Czuję zapach jabłka! Potrzebuję jeszcze trzech cichych klaśnięć. Potem nasłuchujcie wilczka.","Spróbujcie jeszcze raz, tym razem tak cicho jak motyle."],
- wilk:[1,"Wilczek Lunek",1,1.32,"Tu jestem! Ułóżcie z dłoni serce i pokażcie je Kamykowi.","Auuu! Czy umiecie odpowiedzieć mi takim samym dźwiękiem?"],
+ wilk:[1,"Wilczek Lunek",1,1.32,"Tu jestem! Ułóżcie z dłoni serce i pokażcie je Kamykowi.","Czy potraficie zawyć jak wilczek?"],
  kamyk:[3,"Golem Kamyk",.78,.82,"Widziałem wasze serce. Obudziliście las! Wracajcie razem do opiekuna po skarb.","Zastygnijcie jak kamienie, aż doliczę do trzech. Jeden. Dwa. Trzy!"]
 };
 
@@ -177,7 +181,7 @@ function stop(){
 }
 let lastPlay;
 function play(i,kind,tour=false,own=""){
- stop();const id=run,k=slots[i],r=roles[k],text=own||r[kind];
+ stop();const id=run,k=slots[i],r=roles[k],text=dialogue(own||r[kind]);
  lastPlay={k,kind,own};show(k,text);$("step").textContent=tour?"Wyprawa · "+(i+1)+" / 4":"Stacja 0"+(i+1);
  $("state").textContent="Przygotowuję głos…";
  let finished=false;
@@ -215,6 +219,10 @@ function play(i,kind,tour=false,own=""){
    if(cartoon)colorClip(audio,k);
    audio.onended=()=>done(true);audio.onerror=()=>done(false);
    audio.play().catch(()=>done(false));return
+  }
+  if(!text){
+   $("state").textContent=wait?"Sam dźwięk postaci":"Wpisz słowa dialogu albo włącz dźwięk postaci.";
+   return
   }
   guard=setTimeout(()=>done(false),60000);
   speakPart(0)

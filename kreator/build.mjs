@@ -1,0 +1,5 @@
+import { build } from 'esbuild';
+import { rm, writeFile } from 'node:fs/promises';
+await rm('dist', { recursive: true, force: true });
+await build({ entryPoints: ['src/main.jsx'], outdir: 'dist', entryNames: 'app', bundle: true, minify: true, format: 'iife', target: ['chrome120', 'firefox121', 'safari17'], jsx: 'automatic', jsxImportSource: 'preact', loader: { '.woff2': 'dataurl', '.png': 'dataurl', '.svg': 'dataurl' }, legalComments: 'linked' });
+await writeFile('dist/index.html', `<!doctype html><html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="strict-origin-when-cross-origin"><title>Kreator przygód</title><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2L15 9L22 12L15 15L12 22L9 15L2 12L9 9Z' fill='%23ff6b3d'/%3E%3C/svg%3E"><link rel="stylesheet" href="app.css"></head><body><div id="root"></div><script src="app.js"></script></body></html>\n`);

@@ -1,7 +1,7 @@
 // Wymiana gotowych elementów opowieści przez dorosłych. Bez sieci i profili publicznych.
 const clubs=[
  ["♫ Muzyka","Orkiestra na molo","Wymyślcie początek melodii. Wystukajcie go na stole.","Posłuchajcie początku, powtórzcie go razem i wymyślcie zakończenie.",["dwa klaśnięcia","stuk i szelest","trzy ciche pstryknięcia"],["głośne ta-dam","mruczący refren","wielka cisza i ukłon"]],
- ["✎ Rysowanie","Zwierzak z dwóch stron","Narysujcie górę stworka. Zróbcie mu znak szczególny.","Odtwórzcie górę z opisu. Dorysujcie dół i pokażcie, jak stworzenie się porusza.",["kocie uszy","smoczy czubek","rogi z liści"],["płetwy w kaloszach","kółka od walizki","ogon jak sprężyna"]],
+ ["✎ Rysowanie","Zwierzak z dwóch stron","Narysujcie górę stworka. Zróbcie mu znak szczególny.","Odtwórzcie górę z opisu. Dorysujcie dół i pokażcie, jak stworzenie się porusza.",guestTops,guestBottoms],
  ["⚙ Wynalazki","Poczta przez ocean","Z papieru zbudujcie maszynę, która przewiezie list. Wybierzcie napęd.","Zbudujcie własną wersję maszyny. Pokażcie, jak dostarczy list na ląd.",["żagiel z gazety","mechaniczne łapki","koło z tektury"],["zjeżdżalnia listów","port na poduszce","winda z koperty"]],
  ["☘ Przyroda","Hotel dla skrzatów","Wybierzcie wzór dachu. Znajdźcie go w otoczeniu lub narysujcie.","Zaprojektujcie wejście pasujące do dachu. Narysujcie szyld hotelu.",["żyłki liścia","paski jak u pszczoły","łuski szyszki"],["drzwi w kształcie kropli","tunel z płatków","brama z wąsami"]]
 ];
@@ -35,9 +35,9 @@ function mailHome(msg=""){
  (msg?'<b>'+msg+'</b>':'')+'<h3>Rozpocznijcie wspólną misję</h3><div class="double">'+options("postStart",clubs.map(c=>c[0]))+'</div>'+
  '<h3>Macie kod?</h3>'+field("postCode","Zaproszenie (7 cyfr) lub odpowiedź (9 cyfr)","",12)+primary("postRead","Otwórz pocztówkę")+
  '<small>Na jednym komputerze przepiszcie zaproszenie na kartkę i przekażcie klawiaturę drugiej grupie. Kody są umowne i nie potwierdzają tożsamości.</small>'+
- '<details><summary>Wysłane zaproszenia ('+mail.out.length+')</summary>'+mail.out.slice().reverse().map(address).join("")+'</details>'+
+ '<details><summary>Wysłane zaproszenia ('+mail.out.length+')</summary>'+mail.out.slice().reverse().map(code=>address(code)+(parseCard(code).club===1&&!mail.album.some(k=>parseCard(k).base===parseCard(code).base)?btn("postSolo","Nikt nie odpisze? Nela przyniesie drugą połowę","",code):"")).join("")+'</details>'+
  '<details><summary>Do dokończenia ('+mail.received.length+')</summary>'+mail.received.map(code=>btn("postOpen",clubs[parseCard(code).club][1]+" · "+code,"",code)).join("")+'</details>'+
- '<details><summary>Album wspólnych misji ('+mail.album.length+')</summary>'+mail.album.slice().reverse().map(address).join("")+'</details>'+
+ '<details><summary>Album wspólnych misji ('+mail.album.length+')</summary>'+mail.album.slice().reverse().map(code=>address(code)+(parseCard(code).club===1?btn("postInvite","Zaproś do portu","gold",code):"")).join("")+'</details>'+
  '<small>Na wspólnym komputerze archiwum widzą kolejne grupy. Poczta ma osobny zapis lokalny do 100 kart w każdej sekcji. Nie trafia do kopii JSON.</small>'+
  btn("postClear","Wyczyść pocztę tego stanowiska","danger")+'<small>'+paperError+'</small>')
 }
@@ -50,10 +50,33 @@ function rememberCard(code){
  if(!mail.album.includes(code))mail.album=[...mail.album,code].slice(-100);
  mail.received=mail.received.filter(k=>parseCard(k).base!==parseCard(code).base);postSave()
 }
+function inviteCheck(top,bottom,solo){
+ const g={top,bottom};
+ show("Zaproś do portu",'<div class="guest">'+guestArt(g)+'</div>'+(solo?quote("Nela","Drugą połowę przyniosłam z Urzędu Pocztowego Nieodebranych Ogonów. Pasuje jak ulał. Prawie."):"")+
+  '<div class="paper"><b>Do zapisu gry trafią tylko dwie cechy</b>'+guestTops[top]+' + '+guestBottoms[bottom]+'</div>'+
+  '<small>Kod pocztówki, nadawca, pozdrowienie i reszta albumu zostają w poczcie. Wyczyszczenie poczty nie usunie stworka z portu. Inna rodzina z tymi samymi cechami zobaczy takiego samego stworka.</small>'+
+  primary("postWelcome","Zaproś do portu",""+top+bottom)+btn("postHome","Wróć do poczty"))
+}
 function post(a,v){
  if(a==="postHome")return mailHome();
+ if(a==="postInvite"){
+  const p=parseCard(v);
+  if(!p||p.club!==1||p.b===null||!mail.album.includes(v))return mailHome();
+  return inviteCheck(p.a,p.b,false)
+ }
+ if(a==="postSolo"){
+  const p=parseCard(v);
+  if(!p||p.club!==1||p.b!==null||!mail.out.includes(v))return mailHome();
+  return show("Druga połowa od Neli",quote("Nela","Druga grupa jeszcze nie odpisała? Nic nie szkodzi. W urzędzie leżą trzy nieodebrane połowy. Która pasuje do waszej góry?")+
+   '<p>Góra • '+guestTops[p.a]+'. Wybierzcie dół. Zaproszenie dla drugiej grupy nadal działa.</p>'+guestBottoms.map((t,i)=>btn("postSoloPick",t,"",""+p.a+i)).join(""))
+ }
+ if(a==="postSoloPick"||a==="postWelcome"){
+  if(!/^[0-2][0-2]$/.test(v||""))return mailHome();
+  if(a==="postSoloPick")return inviteCheck(+v[0],+v[1],true);
+  return guestWelcome(+v[0],+v[1])
+ }
  if(a==="postClear"){
-  if(confirm("Usunąć lokalne zaproszenia i pocztówki? Gra zostanie zachowana.")){mail={out:[],received:[],album:[]};postSave();mailHome()}
+  if(confirm("Usunąć lokalne zaproszenia i pocztówki? Gra zostanie zachowana. Stworek zaproszony do portu zostaje w zapisie gry.")){mail={out:[],received:[],album:[]};postSave();mailHome()}
   return
  }
  if(a==="postStart"){

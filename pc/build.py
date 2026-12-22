@@ -8,7 +8,7 @@ def bundle():
     page = read("index.html")
     for marker, source in [("PETS",read("../android/assets/art.js").split("function landscape")[0]),
                            ("STYLE",read("style.css")),("PORT",read("port.js")),
-                           ("RULES",read("rules.js")),("APP",read("app.js")),("MAIL",read("mail.js"))]:
+                           ("RULES",read("rules.js")),("APP",read("app.js")),("MAIL",read("mail.js")),("GUEST",read("guest.js"))]:
         page = page.replace("/*"+marker+"*/",source)
     return page
 if __name__ == "__main__":

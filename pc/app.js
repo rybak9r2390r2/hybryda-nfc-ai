@@ -7,8 +7,10 @@ const box=(id,label,v)=>'<label>'+label+'<textarea id="'+id+'" maxlength="250">'
 const val=id=>$(id).value.trim();
 const sel=(a,list,v,i=0)=>'<select aria-label="'+esc(a)+'" data-pick="'+a+'" data-i="'+i+'">'+list.map((k,j)=>'<option value="'+j+'" '+(j===v?"selected":"")+'>'+esc(k)+'</option>').join("")+'</select>';
 const quote=(name,line,pic=nela())=>'<div class="quote">'+pic+'<div><b>'+esc(name)+'</b><p>'+esc(line)+'</p></div></div>';
+// Starsze zapisy nie znają startów ani gościa z poczty.
+function upgrade(x){if(x&&typeof x==="object"){if(!x.starts)x.starts=[0,1];if(!("guest" in x))x.guest=null}return x}
 let s=fresh(),point=0,draft,notice,reading=false,blocked=false;
-try{const raw=localStorage.getItem(key);if(raw){const old=JSON.parse(raw);if(old&&!old.starts)old.starts=[0,1];if(valid(old))s=old;else blocked=true}}catch{blocked=true}
+try{const raw=localStorage.getItem(key);if(raw){const old=JSON.parse(raw);upgrade(old);if(valid(old))s=old;else blocked=true}}catch{blocked=true}
 function save(){
  try{if(blocked)throw Error();localStorage.setItem(key,JSON.stringify(s));$("saveState").textContent="✓ Zapisano w tej przeglądarce"}
  catch{$("saveState").textContent="Brak automatycznego zapisu • użyj Zapis gry → Pobierz kopię"}
@@ -32,7 +34,7 @@ function render(){
  $("day").textContent=(s.phase==="end"?"Dzień 2 · Poranek":s.phase==="camp"?"Dzień 1 · Ognisko":"Dzień 1 · Wybrzeże")+"  /  Rozdział I";
  $("steps").innerHTML=["Budowa","Drużyna","Sekret","Starcie","Ognisko","Poranek"].map((n,i)=>'<span class="'+(idx===i?'on':idx>i?'past':'')+'">'+(idx>i?'✓':i+1)+' '+n+'</span>').join("");
  $("chart").innerHTML=coast(s);$("crew").innerHTML=crew();
- $("info").innerHTML=s.phase==="fight"?boardInfo():'<div class="line"><span>Dotknij miejsca na mapie, aby je odwiedzić.</span>'+btn("side",esc(s.npc)+(s.side?" ✓":" · misja poboczna"))+'</div>';
+ $("info").innerHTML=s.phase==="fight"?boardInfo():'<div class="line"><span>Dotknij miejsca na mapie, aby je odwiedzić.</span><span class="row">'+guestBadge()+btn("side",esc(s.npc)+(s.side?" ✓":" · misja poboczna"))+'</span></div>';
  $("story").innerHTML=({build,gear,reveal,fight,camp,end})[s.phase]()
 }
 function build(){
@@ -69,7 +71,7 @@ function fight(){
 function camp(){
  return '<div class="eyebrow">Ognisko · zwycięstwo</div><h2>Statek w porcie!</h2><p>'+esc(s.result)+'</p>'+quote("Nela","Admirał oddał lampy! I przysłał nam rachunek za ser. Co tu wpisać w rubryce „liczba myszy”?")+
  '<p>Rozłóżcie koc. Wybierzcie wspólny skarb od załogi i opowiedzcie, co zapamiętacie z wyprawy.</p><div class="row">'+["Łuk Gwiazdy","Tarcza Odbić"].map(t=>btn("treasure",t,s.treasure===t?"chosen":"",t)).join("")+'</div>'+
- field("memory","Do kroniki • pamiątka drużyny",s.memory,100)+
+ field("memory","Do kroniki • pamiątka drużyny",s.memory,100)+guestCamp()+
  '<small>Sen rozpocznie nowy dzień. Aby wrócić później do ogniska, wystarczy zamknąć grę po zapisie.</small>'+primary("sleep","Śpimy do rana ☾")
 }
 function end(){
@@ -115,6 +117,7 @@ function speak(){
 function handle(a,v){
  if(a==="voice")return speak();
  if(a.startsWith("post")){if(reading)quiet();return post(a,v)}
+ if(a.startsWith("guest")){if(reading)quiet();return guestAct(a,v)}
  if(a==="help")return show("Pierwsza wyprawa",'<p>Usiądźcie razem przy komputerze. Każde dziecko wybiera bohatera. Przy jednym dziecku drugą rolę bierze dorosły.</p><div class="paper"><b>Na stole lub w pokoju</b><ol><li>Narysujcie trzy kartki • Molo, Rynek, Latarnia. Na Molo połóżcie klucz i papierową gwiazdkę, drugą schowajcie na Rynku pod kartką z chmurą.</li><li>Zbudujcie latarnię z pudełka. Wybierzcie własny sygnał powrotu.</li><li>Podczas gry przesuwajcie też papierowe gwiazdki. Po każdym ruchu w świecie wybierajcie akcję na ekranie.</li></ol></div><p>Można zagrać w całości myszką. Ustawienia dla dorosłego znajdziesz pod przyciskiem „Prowadzący”. Po przygotowaniu zamknij je przed przekazaniem komputera dzieciom.</p>'+primary("close","Zaczynamy!"));
  if(reading)quiet();
  if(a==="close")return leaveDialog();
@@ -133,9 +136,9 @@ function handle(a,v){
  if(a==="solved"&&!s.side){s.side=true;log(s,s.npc+" • zadanie wykonane");leaveDialog();say("Rano przyjdzie wiadomość!")}
  if(a==="loc"){
   const i=+v;
-  return show(zones[i],'<p>Wasze miejsce • '+esc(s.places[i])+'</p><p>'+["Tu przybijają statki. Znajdziecie tu schowek na światło.","Na środku targu stoi wielkie lustro.","Tu stoi wasza latarnia. "+esc(s.tower)][i]+'</p>'+(i===s.home?btn("side","Porozmawiaj • "+esc(s.npc)):"")+(s.phase==="fight"&&legal(s).some(o=>o.id==="move"+i)?primary("action","Przejdź tutaj","move"+i):""))
+  return show(zones[i],'<p>Wasze miejsce • '+esc(s.places[i])+'</p><p>'+["Tu przybijają statki. Znajdziecie tu schowek na światło.","Na środku targu stoi wielkie lustro.","Tu stoi wasza latarnia. "+esc(s.tower)][i]+'</p>'+(i===s.home?btn("side","Porozmawiaj • "+esc(s.npc)):"")+guestAt(i)+(s.phase==="fight"&&legal(s).some(o=>o.id==="move"+i)?primary("action","Przejdź tutaj","move"+i):""))
  }
- if(a==="journal")return show("Kronika drużyny",'<p>'+esc(s.names.join(" i "))+'　•　'+esc(s.tower)+'</p>'+(s.log.length?'<ol>'+s.log.map(t=>'<li>'+esc(t)+'</li>').join("")+'</ol>':'<p>Pierwszy wpis powstanie po ukończeniu latarni.</p>')+btn("download","Pobierz zapis gry"))
+ if(a==="journal")return show("Kronika drużyny",'<p>'+esc(s.names.join(" i "))+'　•　'+esc(s.tower)+'</p>'+(s.log.length?'<ol>'+s.log.map(t=>'<li>'+esc(t)+'</li>').join("")+'</ol>':'<p>Pierwszy wpis powstanie po ukończeniu latarni.</p>')+guestJournal()+btn("download","Pobierz zapis gry"))
  if(a==="save")return saveMenu();
  if(a==="download"){
   const url=URL.createObjectURL(new Blob([JSON.stringify(s)],{type:"application/json"})),link=document.createElement("a");
@@ -145,7 +148,7 @@ function handle(a,v){
  if(a==="reset"||a==="again"){
   if(!confirm("Rozpocząć nową grę? Bieżący zapis zostanie zastąpiony."))return;
   const old=s;s=fresh();blocked=false;
-  if(a==="again")for(const k of ["names","points","starts","places","tower","color","signal","npc","home","secret","quest","reward"])s[k]=old[k];
+  if(a==="again")for(const k of ["names","points","starts","places","tower","color","signal","npc","home","secret","quest","reward","guest"])s[k]=old[k];
   leaveDialog()
  }
  if(a==="color")s.color=colors[+v];
@@ -207,7 +210,7 @@ $("importer").onchange=async e=>{
  const f=e.target.files[0];e.target.value="";if(!f)return;
  try{
   if(f.size>150000)throw Error();
-  const x=JSON.parse(await f.text());if(!valid(x))throw Error();
+  const x=upgrade(JSON.parse(await f.text()));if(!valid(x))throw Error();
   if(!confirm("Wczytać tę przygodę zamiast bieżącego zapisu?"))return;
   s=x;blocked=false;leaveDialog();render();say("Wczytano zapis")
  }catch{leaveDialog();say("Niepoprawny zapis. Bieżąca gra jest bez zmian.")}

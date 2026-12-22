@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="pl"><head><meta charset="utf-8"><title>Kreator przygód</title>
+<meta name="claude:search" content="Klikalna makieta kreatora rodzinnych przygód. Dorosły rysuje na mapie miejsca, obszary i trasy, tworzy postacie, przeciwników, przedmioty i misje z klocków, a potem rozgrywa przygodę na podglądzie telefonu. Kolorowa mapa parku, duże przyciski. Edytor gry terenowej, edytor questów.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700&family=Nunito:wght@500;700;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1b1733);--ink:light-dark(#241d47,#f3f0ff);--soft:light-dark(#f1effa,#2a2549);--line:light-dark(#d9d4ee,#443d6e);--mut:light-dark(#5d5680,#b9b2dc);--deep:#2b2458;--hot:#ff6b3d;--sun:#ffc93c}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.45 Nunito,system-ui,sans-serif;display:grid;grid-template:auto minmax(0,1fr)/92px minmax(0,1fr);overflow:hidden}
+h1,h2,h3{font-family:"Baloo 2",Nunito,sans-serif;line-height:1.1;margin:0;font-weight:700}h1{font-size:23px}h2{font-size:27px}h3{font-size:19px}p{margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:var(--soft);border-radius:14px;min-height:44px;padding:9px 15px;font-weight:800}
+button:hover{filter:brightness(.96)}button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+.go{background:var(--hot);color:#2a0d00}.warn{color:light-dark(#a32600,#ffae95)}
+input,select,textarea{width:100%;font-size:16px;min-height:46px;padding:10px 12px;border:2px solid var(--line);border-radius:12px;background:var(--bg)}
+textarea{min-height:76px;resize:vertical}label{display:grid;gap:5px;font-weight:800;font-size:15px}
+svg{display:block}.i{width:24px;height:24px;flex:none}
+header{grid-column:1/-1;background:var(--deep);color:#fff;display:flex;align-items:center;gap:10px;padding:10px 16px}
+header h1{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}header button{background:#443a80;display:flex;gap:8px;align-items:center}header .go{background:var(--hot)}
+nav{background:var(--soft);display:flex;flex-direction:column;gap:6px;padding:12px 8px}
+nav button{background:none;display:grid;justify-items:center;gap:2px;padding:9px 2px;font-size:13px}
+nav button[aria-current=page]{background:var(--deep);color:#fff}
+main{overflow:auto;position:relative}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.col{display:grid;gap:14px;align-content:start}
+.pad{padding:22px clamp(16px,3vw,36px) 40px;max-width:1240px;margin:auto}
+.note{color:var(--mut);font-size:15px}
+#mapv{display:grid;grid-template-columns:minmax(0,1fr) 340px;height:100%}
+#stage{position:relative;overflow:hidden;background:#a9d387}
+#map{width:100%;height:100%;touch-action:none;cursor:grab}#map.draw{cursor:crosshair}
+#map text{font:800 19px Nunito,sans-serif;text-anchor:middle;paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round;fill:#241d47;pointer-events:none}
+#map .osm{font-size:15px;font-weight:700;fill:#48604a;stroke-width:4px}
+.pin{cursor:pointer}
+.tools{position:absolute;left:12px;right:12px;top:12px;display:flex;gap:8px;flex-wrap:wrap;pointer-events:none}
+.tools>*{pointer-events:auto}.float{background:var(--bg);box-shadow:0 3px 0 #0003;display:flex;gap:7px;align-items:center}
+.on{background:var(--deep)!important;color:#fff}
+.zoom{position:absolute;right:12px;bottom:34px;display:grid;gap:8px}.attr{position:absolute;right:0;bottom:0;background:#fffd;color:#241d47;font-size:13px;padding:2px 8px}
+#say{position:absolute;left:12px;bottom:14px;right:80px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--deep);color:#fff;padding:10px 14px;border-radius:16px;font-weight:700}
+#ins{padding:18px;overflow:auto;border-left:2px solid var(--line)}
+.list{display:grid;gap:8px}.list button{display:flex;gap:10px;align-items:center;text-align:left}
+.two{display:grid;grid-template-columns:290px minmax(0,1fr);gap:28px}
+.face{width:46px;height:46px;flex:none}.big{width:min(100%,230px);margin:auto}
+.hero{background:var(--c);border-radius:26px;padding:16px;display:grid;align-content:center}
+.edit{display:grid;grid-template-columns:260px minmax(0,1fr);gap:22px}
+.sw{width:44px;height:44px;padding:0;border-radius:50%;border:4px solid var(--bg);box-shadow:0 0 0 2px var(--line)}.sw[aria-pressed=true]{box-shadow:0 0 0 4px var(--hot)}
+.pick button{padding:5px;width:58px;height:58px}.pick [aria-pressed=true]{background:var(--sun)}
+.mood{display:flex;gap:5px}.mood i{flex:1;height:18px;border-radius:9px;background:var(--line)}.mood .f{background:var(--hot)}
+.ways{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.steps{display:grid;gap:12px;counter-reset:s}.step{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:12px;align-items:start;background:var(--soft);border-radius:18px;padding:12px}
+.step .b{width:52px;height:52px;border-radius:15px;display:grid;place-items:center;color:#241d47;background:var(--c)}
+.step .row button{padding:8px;background:var(--bg)}
+.items{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}.item{background:var(--soft);border-radius:20px;padding:14px;display:grid;gap:10px}
+.ok{background:light-dark(#d6f5df,#1d4a35);border-radius:16px;padding:12px 14px}.bad{background:light-dark(#ffe3d8,#5a2718);border-radius:16px;padding:12px 14px;display:grid;gap:8px}.bad button{background:var(--bg);text-align:left}
+#play{display:grid;grid-template-columns:auto minmax(0,1fr);gap:40px;align-items:start}
+.phone{width:min(360px,100%);height:690px;background:#15112b;border-radius:46px;padding:13px;margin:auto;box-shadow:0 12px 0 #0002}
+.scr{height:100%;border-radius:34px;overflow:hidden;background:#fff;color:#241d47;color-scheme:light;display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+.scr header{padding:14px 18px;display:block}.scr header small{display:block;font-size:14px;color:#d8d1ff}
+.scr .mid{overflow:auto;display:grid;align-content:center;gap:14px;padding:16px;text-align:center;font-size:18px}.scr .mid button,.scr .bag{background:#f1effa}.scr .mid .go{background:var(--hot);min-height:58px;font-size:18px}
+.scr .bag{display:flex;gap:8px;padding:10px 16px;align-items:center;min-height:64px;font-size:14px;font-weight:800}.scr .bag span{background:var(--sun);border-radius:12px;padding:7px;color:#241d47}
+.say{background:#f1effa;border-radius:20px;padding:14px;font-weight:700}.scr .mood i{background:#ddd8ef}.scr .mood .f{background:var(--hot)}
+@media(max-width:1050px){.edit,.two{grid-template-columns:minmax(0,1fr)}.two .list{display:flex;overflow-x:auto;padding:4px}.two .list button{flex:none}#mapv{grid-template-columns:minmax(0,1fr) 290px}.ways{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){body{grid-template:auto minmax(0,1fr) auto/minmax(0,1fr)}nav{order:3;flex-direction:row;padding:6px;gap:2px}nav button{flex:1;font-size:13px;padding:5px 0}header .t{display:none}header{padding:8px 12px}h1{font-size:19px}
+#mapv{grid-template:minmax(0,1.25fr) minmax(0,1fr)/minmax(0,1fr)}#ins{border:0;border-top:2px solid var(--line);padding:14px 16px}.tools .t{display:none}.tools .on .t{display:inline}
+#play{grid-template-columns:minmax(0,1fr);gap:24px}.step{grid-template-columns:44px minmax(0,1fr)}.step .b{width:44px;height:44px}.step>.row{grid-column:2}}
+</style></head><body>
+<header><h1 id="ttl"></h1><button id="undo" aria-label="Cofnij"></button><button class="go" id="run"></button></header>
+<nav id="nav" aria-label="Pracownia"></nav><main id="main"></main>
+<script>{
+const G={map:"M3 5L9 3L15 5L21 3V19L15 21L9 19L3 21ZM9 3V19M15 5V21",paw:"M6 17Q12 6 18 17C21 23 14 20 12 20S3 23 6 17ZM4 8a2 2 0 1 0 .1 0M9 3a2 2 0 1 0 .1 0M15 3a2 2 0 1 0 .1 0M20 8a2 2 0 1 0 .1 0",foe:"M4 9L2 3L8 6Q12 4 16 6L22 3L20 9Q22 21 12 21Q2 21 4 9M7 11L10 13M17 11L14 13M9 17Q12 15 15 17",bag:"M4 20V10A8 7 0 0 1 20 10V20Q20 22 18 22H6Q4 22 4 20M9 3V1H15V3M8 21V13H16V21",quest:"M5 3H17V21H5ZM9 8H13M9 12H13M17 6H20V21H8",pin:"M5 10A7 7 0 1 1 19 10Q19 15 12 22Q5 15 5 10M15 10A3 3 0 1 1 9 10A3 3 0 1 1 15 10",area:"M4 8L12 3L21 9L17 20L6 18Z",route:"M5 20Q15 19 11 13Q7 7 18 5M5 20h.1M18 5h.1",hand:"M5 3L19 12L12 13L9 20Z",undo:"M9 5L4 10L9 15M4 10H14Q20 10 20 15Q20 20 14 20H11",play:"M7 4L20 12L7 20Z",eye:"M2 12Q12 1 22 12Q12 23 2 12M15 12A3 3 0 1 1 9 12A3 3 0 1 1 15 12",talk:"M3 4H21V16H11L6 21V16H3Z",ask:"M8 9Q8 4 12 4Q17 4 16 9Q15 12 12 13V16M12 20h.1",table:"M3 9H21M6 9V20M18 9V20M9 5H15",up:"M12 20V5M6 11L12 5L18 11",down:"M12 4V19M6 13L12 19L18 13",x:"M5 5L19 19M19 5L5 19",plus:"M12 4V20M4 12H20",minus:"M4 12H20",heart:"M12 21L3 12C-2 5 7 0 12 7C17 0 26 5 21 12Z",star:"M12 2L15 9L22 12L15 15L12 22L9 15L2 12L9 9Z",key:"M10 8A4 4 0 1 1 2 8A4 4 0 1 1 10 8M10 8H22V13M17 8V12",scroll:"M6 3H20V17M6 3V18Q6 21 9 21H20Q22 21 22 17H9V18",berry:"M20 14A8 7 0 1 1 4 14A8 7 0 1 1 20 14M12 7Q12 3 17 2"};
+const I=k=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${G[k]}" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const E=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
+const uid=()=>'n'+Math.random().toString(36).slice(2,8);
+const COL=['#8f7bea','#ff9f5a','#62c98b','#5cb8e6','#f078a4','#a7a3b8'];
+const SH={kot:'Kot',sowa:'Sowa',goblin:'Goblin',smok:'Smok',wilk:'Wilk',golem:'Golem'};
+function face(s,c){const d=`color-mix(in srgb,${c} 62%,#241d47)`,l=`color-mix(in srgb,${c} 45%,#fff)`,m=g=>g+`<g transform="translate(120) scale(-1 1)">${g}</g>`;
+ const ear={kot:m(`<path d="M20 52L20 12L50 32Z" fill="${c}"/><path d="M27 40L27 24L40 33Z" fill="#ffb3b3"/>`),wilk:m(`<path d="M24 50L14 4L52 32Z" fill="${d}"/>`),goblin:m(`<path d="M28 58Q4 50 0 30Q22 32 36 44Z" fill="${c}"/>`),smok:m(`<path d="M34 34Q22 22 28 4Q42 14 48 28Z" fill="#ffc93c"/>`),sowa:m(`<path d="M22 46L18 14L52 30Z" fill="${d}"/>`),golem:`<path d="M48 26L52 8L66 12L70 26Z" fill="#62c98b"/>`}[s]||'';
+ const head=s=='golem'?`<path d="M22 38L40 24L84 26L100 44L98 92L78 106L36 104L20 88Z" fill="${c}"/><path d="M84 26L100 44L98 92L78 106L82 60Z" fill="${d}" opacity=".5"/>`:`<ellipse cx="60" cy="66" rx="44" ry="41" fill="${c}"/><path d="M60 107A44 41 0 0 0 98 46Q96 92 60 107" fill="${d}" opacity=".45"/>`;
+ const eye=s=='sowa'?m(`<circle cx="42" cy="58" r="18" fill="#fff"/><circle cx="44" cy="59" r="8" fill="#241d47"/><circle cx="47" cy="56" r="3" fill="#fff"/>`):m(`<circle cx="43" cy="60" r="8" fill="#241d47"/><circle cx="46" cy="57" r="3" fill="#fff"/>`);
+ const mouth={sowa:'<path d="M52 72H68L60 86Z" fill="#ff9f1c"/>',goblin:`<ellipse cx="60" cy="72" rx="9" ry="7" fill="${d}"/><path d="M42 84Q60 98 78 84" fill="none" stroke="#241d47" stroke-width="4" stroke-linecap="round"/><path d="M50 88L54 80L58 90Z" fill="#fff"/>`,golem:'<path d="M46 84H74" stroke="#241d47" stroke-width="5" stroke-linecap="round"/>'}[s]||`<ellipse cx="60" cy="81" rx="21" ry="14" fill="${l}"/><path d="M54 75H66L60 81Z" fill="#241d47"/><path d="M50 86Q56 91 60 84Q64 91 70 86" fill="none" stroke="#241d47" stroke-width="3" stroke-linecap="round"/>`;
+ const hat=s=='kot'?'<path d="M30 34Q34 6 66 10Q98 12 92 34Q62 24 30 34" fill="#2b2458"/><circle cx="66" cy="9" r="5" fill="#ffc93c"/>':'';
+ return `<svg class="face" viewBox="0 0 120 120" aria-hidden="true">${ear}${head}${eye}${mouth}${hat}</svg>`}
+const T={go:['Idź do','pin','#8fd0f0','places'],talk:['Porozmawiaj z','talk','#ffc93c','friend'],find:['Znajdź','bag','#9be0b3','items'],riddle:['Zagadka','ask','#c9bcff',0],table:['Zadanie w świecie','table','#ffb48f',0],meet:['Spotkanie','foe','#ff8fa8','foe']};
+const st=(t,to,x={})=>({t,to,...x});
+const seed=()=>({title:'Goblin od skarpetek',
+ places:[{id:'p1',name:'Ławka przy furtce',fn:'Poczta Neli',x:215,y:500,who:'c1',open:'GPS'},{id:'p2',name:'Mostek',fn:'Most Mgieł',x:455,y:400,who:'',open:'GPS'},{id:'p3',name:'Stary dąb',fn:'Dziupla Mądrusia',x:690,y:215,who:'c2',open:'Kod QR'},{id:'p4',name:'Altana',fn:'Jaskinia Skarpetnika',x:800,y:480,who:'f1',open:'Kod QR'}],
+ areas:[{id:'a1',name:'Trawnik',fn:'Miasto Iskierki',tint:'#ffc93c',pts:[[90,400],[330,390],[350,580],[130,610]]},{id:'a2',name:'Zagajnik',fn:'Szeptany Gaj',tint:'#8f7bea',pts:[[560,90],[840,80],[880,300],[600,330]]}],
+ routes:[{id:'r1',name:'Droga listonoszki',pts:[[215,500],[455,400],[690,215],[800,480]]}],
+ chars:[{id:'c1',role:'friend',name:'Nela',shape:'kot',color:COL[1],want:'Odnaleźć lewe skarpetki całego miasta',hi:'Ktoś ukradł wszystkie lewe skarpetki! Chodzę w dwóch prawych i ciągle skręcam w prawo.'},{id:'c2',role:'friend',name:'Profesor Mądruś',shape:'sowa',color:COL[3],want:'Udowodnić, że zgubił okulary naukowo',hi:'Po długich badaniach stwierdzam, że ktoś tędy biegł. I miał zimny nos.'},
+ {id:'f1',role:'foe',name:'Skarpetnik',shape:'goblin',color:COL[2],want:'Ogrzać sobie nos, bo goblinom zawsze marznie',hi:'Moje skarpetki! To znaczy… wasze. To znaczy… ciepłe!',mood:4,plan:'Zaraz schowam skarpetki do dziury!',ser:'Zapytajcie, czemu kradnie skarpetki',spr:'Udawajcie, że nadchodzi wielki pies',odw:'Pojedynek na najgroźniejszą minę'}],
+ items:[{id:'i1',name:'Ciepła Jagoda',icon:'berry',act:'Uspokaja przeciwnika'},{id:'i2',name:'Mosiężny klucz',icon:'key',act:'Otwiera zamknięte miejsce'},{id:'i3',name:'Zwój wspomnień',icon:'scroll',act:'Daje podpowiedź'}],
+ quests:[{id:'q1',name:'Zaginione lewe skarpetki',steps:[st('go','p1'),st('talk','c1'),st('go','p2'),st('table','',{txt:'Most jest zaczarowany! Przejdźcie go, nadeptując tylko na cienie.'}),st('go','p3'),st('talk','c2'),st('riddle','',{txt:'Co ma zęby, ale nigdy nie gryzie?',ok:'Grzebień',b1:'Pióro',b2:'Kamień'}),st('find','i1'),st('go','p4'),st('meet','f1')]}]});
+const READY=[['Płaszcz dla wiatru',[st('table','',{txt:'Pokażcie ruchem to, co narysowano w liście od krawcowej.'}),st('table','',{txt:'Ułóżcie z papieru płaszcz dla kogoś, kto nie ma rąk.'}),st('riddle','',{txt:'Dla kogo jest ten płaszcz?',ok:'Dla wiatru',b1:'Dla konia',b2:'Dla stołu'})]],['Kichnięcie pod pomostem',[st('go',''),st('table','',{txt:'Coś kicha! Wskażcie, skąd dobiega dźwięk.'}),st('table','',{txt:'Pokażcie dłońmi, jak obłok odbija się trzy razy i ląduje na niebie.'})]],['Urząd Nadawania Imion Ziemniakom',[st('table','',{txt:'Wymyślcie ziemniakowi imię, tytuł i sposób witania się.'}),st('table','',{txt:'Przywitajcie go tak, jak na dostojnego kartofla przystało.'})]]];
+let S=seed(),tab='mapa',tool='sel',sel='p4',draft=[],land=false,cur='c1',q=0,P=null,H=[],V={x:0,y:0,w:1000};
+try{const o=JSON.parse(localStorage.kreator1||'0');if(o&&o.places)S=o}catch{}
+if(self.claude?.hot?.data?.S)S=claude.hot.data.S;self.claude?.hot?.snapshot?.(()=>({S}));
+const $=s=>document.querySelector(s),M=$('#main');
+const save=()=>{try{localStorage.kreator1=JSON.stringify(S)}catch{}$('#ttl').textContent=S.title;$('#undo').disabled=!H.length};
+const act=f=>{H.push(JSON.stringify(S));if(H.length>60)H.shift();f();save();draw()};
+const by=(l,id)=>S[l].find(o=>o.id==id),any=id=>['places','areas','routes'].map(l=>[l,by(l,id)]).find(x=>x[1])||[];
+const opts=(l,v,e)=>`<option value="">${e}</option>`+l.map(o=>`<option value="${E(o.id)}" ${o.id==v?'selected':''}>${E(o.fn||o.name)}</option>`).join('');
+const role=r=>S.chars.filter(c=>c.role==r);
+/* data-f="lista:id:pole" zapisuje pole bez przerysowania formularza */
+const F=(l,o,k,lab,area)=>`<label>${lab}${area?`<textarea id="${o.id+k}" data-f="${l}:${o.id}:${k}">${E(o[k])}</textarea>`:`<input id="${o.id+k}" data-f="${l}:${o.id}:${k}" value="${E(o[k])}">`}</label>`;
+function base(){const tree=(x,y,r)=>`<ellipse cx="${x+6}" cy="${y+8}" rx="${r}" ry="${r*.8}" fill="#24603b" opacity=".25"/><circle cx="${x}" cy="${y}" r="${r}" fill="${land?'#4b8f8a':'#6fae62'}"/><circle cx="${x-r*.25}" cy="${y-r*.3}" r="${r*.55}" fill="${land?'#6bb5a6':'#8cc878'}"/>`;
+ const trees=[[600,130,30],[660,120,26],[730,125,32],[800,130,27],[620,270,29],[780,250,34],[850,220,26],[835,290,22],[90,120,30],[150,85,24],[60,200,24],[930,380,28],[940,580,30],[380,640,26],[560,630,30],[300,110,24],[930,120,30],[690,215,40]];
+ return `<rect x="-600" y="-500" width="2200" height="1700" fill="${land?'#b8dcae':'#cfe8b8'}"/><path d="M-600 660Q300 690 500 670T1600 700V1200H-600Z" fill="${land?'#e8cf96':'#e9e6df'}"/>
+ <path d="M400-500Q360 60 430 180T420 400T500 640L480 1200H540Q600 700 520 560T500 380T520 160T470-500Z" fill="${land?'#58a6d6':'#9fd0ec'}"/><path d="M440 180Q490 260 460 340" fill="none" stroke="#fff" stroke-width="4" opacity=".6"/>
+ <path d="M120 680Q200 560 230 500T455 400T640 380T800 480T870 690M455 400Q300 290 210 190T200-200M640 380Q700 330 690 215" fill="none" stroke="#fff" stroke-width="26" stroke-linecap="round"/><path d="M120 680Q200 560 230 500T455 400T640 380T800 480T870 690M455 400Q300 290 210 190T200-200M640 380Q700 330 690 215" fill="none" stroke="${land?'#f1c27a':'#efe3c4'}" stroke-width="18" stroke-linecap="round"/>
+ <path d="M405 378L515 384L513 418L403 414Z" fill="#b9824d"/><path d="M425 380V414M447 381V415M469 382V416M491 383V417" stroke="#8d5d31" stroke-width="3"/>
+ ${trees.map(t=>tree(...t)).join('')}<path d="M765 455L800 430L835 455V505H765Z" fill="#d9774d"/><path d="M800 430L835 455V505H800Z" fill="#b45a35"/><rect x="190" y="512" width="54" height="13" rx="3" fill="#8d5d31"/>
+ <circle cx="270" cy="250" r="44" fill="#f0d68a"/><path d="M250 270L262 232H284L296 270M262 232L284 270" stroke="#e4572e" stroke-width="5" fill="none"/>
+ ${land?'':'<text class="osm" x="470" y="595">Strumień</text><text class="osm" x="270" y="312">Plac zabaw</text><text class="osm" x="650" y="735">Ulica</text>'}`}
+function mapSvg(){const pt=p=>p.map(a=>a.join()).join(' '),mid=(p,i)=>p.reduce((s,a)=>s+a[i],0)/p.length;
+ return base()+S.areas.map(a=>`<g class="pin" data-id="${a.id}"><polygon points="${pt(a.pts)}" fill="${a.tint}" fill-opacity="${land?.55:.3}" stroke="${a.id==sel?'#ff6b3d':a.tint}" stroke-width="${a.id==sel?8:5}" stroke-linejoin="round"/><text x="${mid(a.pts,0)}" y="${Math.max(...a.pts.map(p=>p[1]))-22}">${E(land?a.fn:a.name)}</text></g>`).join('')
+ +S.routes.map(r=>`<g class="pin" data-id="${r.id}"><polyline points="${pt(r.pts)}" fill="none" stroke="${r.id==sel?'#ff6b3d':'#2b2458'}" stroke-width="6" stroke-dasharray="2 15" stroke-linecap="round" stroke-linejoin="round"/></g>`).join('')
+ +S.places.map(p=>{const c=by('chars',p.who),on=p.id==sel;return `<g class="pin" data-id="${p.id}" transform="translate(${p.x} ${p.y})"><ellipse rx="13" ry="5" fill="#241d47" opacity=".3"/><path d="M0 0Q-34-34-34-58A34 34 0 1 1 34-58Q34-34 0 0" fill="${on?'#ff6b3d':c?.role=='foe'?'#e0416b':'#2b2458'}"/><circle cy="-58" r="27" fill="#fff"/><g transform="translate(-24 -83)">${c?face(c.shape,c.color).replace('class="face"','width="48" height="48"'):`<path transform="translate(12 13)" d="${G.star}" fill="#ffc93c"/>`}</g><text y="25">${E(land?p.fn:p.name)}</text></g>`}).join('')
+ +(draft.length?`<polyline points="${pt(draft)}" fill="${tool=='area'?'#ff6b3d55':'none'}" stroke="#ff6b3d" stroke-width="6" stroke-linejoin="round"/>`+draft.map(d=>`<circle cx="${d[0]}" cy="${d[1]}" r="9" fill="#fff" stroke="#ff6b3d" stroke-width="5"/>`).join(''):'')}
+function paint(){const m=$('#map');if(m){const r=m.getBoundingClientRect();m.setAttribute('viewBox',`${V.x} ${V.y} ${V.w} ${V.w*r.height/(r.width||1)}`);m.innerHTML=mapSvg()}}
+const HINT={place:'Kliknij na mapie, gdzie ma być miejsce.',area:'Klikaj rogi obszaru, potem „Gotowe”.',route:'Klikaj kolejne punkty trasy, potem „Gotowe”.'};
+function vMap(){const [l,o]=any(sel);let ins;
+ if(l=='places')ins=`<h2>Miejsce</h2>${F(l,o,'name','Jak jest naprawdę')}${F(l,o,'fn','Jak nazywa się w krainie')}<label>Kto tu czeka<select id="pwho" data-s="places:${o.id}:who">${opts(S.chars,o.who,'Nikt')}</select></label><label>Jak dzieci je odkryją<select id="popen" data-s="places:${o.id}:open">${['GPS','Kod QR','Naklejka NFC','Zalicza dorosły'].map(x=>`<option ${x==o.open?'selected':''}>${x}</option>`).join('')}</select></label>${F(l,o,'secret','Sekret, który widzisz tylko Ty',1)}`;
+ else if(l=='areas')ins=`<h2>Obszar</h2>${F(l,o,'name','Jak jest naprawdę')}${F(l,o,'fn','Jak nazywa się w krainie')}<b>Kolor krainy</b><div class="row">${['#ffc93c',...COL].map(c=>`<button class="sw" style="background:${c}" aria-label="Kolor ${c}" aria-pressed="${c==o.tint}" data-a="set:areas:${o.id}:tint:${c}"></button>`).join('')}</div>`;
+ else if(l=='routes')ins=`<h2>Trasa</h2>${F(l,o,'name','Nazwa trasy')}<p class="note">Kropkowana linia prowadzi dzieci od miejsca do miejsca.</p>`;
+ else ins=`<h2>Co jest na mapie</h2><p class="note">Wybierz coś z listy albo dodaj nowe przyciskami nad mapą.</p><div class="list">${[...S.places.map(x=>['pin',x]),...S.areas.map(x=>['area',x]),...S.routes.map(x=>['route',x])].map(([k,x])=>`<button data-a="sel:${x.id}">${I(k)}<span>${E(x.fn||x.name)}</span></button>`).join('')}</div>`;
+ if(o)ins+=`<div class="row"><button data-a="sel:">Zamknij</button><button class="warn" data-a="del:${l}:${o.id}">Usuń</button></div>`;
+ M.innerHTML=`<div id="mapv"><div id="stage"><svg id="map" class="${tool!='sel'?'draw':''}" role="application" aria-label="Mapa przygody"></svg><div class="tools">${[['sel','hand','Przesuwaj'],['place','pin','Miejsce'],['area','area','Obszar'],['route','route','Trasa']].map(t=>`<button class="float ${tool==t[0]?'on':''}" aria-label="${t[2]}" aria-pressed="${tool==t[0]}" data-a="tool:${t[0]}">${I(t[1])}<span class="t">${t[2]}</span></button>`).join('')}<button class="float ${land?'on':''}" aria-pressed="${land}" data-a="land">${I('eye')}<span>Oczami dzieci</span></button></div>
+ <div class="zoom"><button class="float" aria-label="Przybliż" data-a="zoom:.8">${I('plus')}</button><button class="float" aria-label="Oddal" data-a="zoom:1.25">${I('minus')}</button></div><div class="attr">Rysunek zamiast mapy OpenStreetMap</div>
+ ${tool!='sel'?`<div id="say"><span>${HINT[tool]}</span>${draft.length>1?`<button class="go" data-a="done">Gotowe</button>`:''}</div>`:''}</div><aside id="ins" class="col">${ins}</aside></div>`;paint()}
+function vChars(r){const L=role(r);let o=L.find(c=>c.id==cur)||L[0];cur=o?.id;const foe=r=='foe';
+ M.innerHTML=`<div class="pad two"><div class="col"><h2>${foe?'Przeciwnicy':'Postacie'}</h2><div class="list">${L.map(c=>`<button class="${c.id==cur?'on':''}" data-a="cur:${c.id}">${face(c.shape,c.color)}<span>${E(c.name)}</span></button>`).join('')}</div><button class="go" data-a="addc:${r}">${foe?'Dodaj przeciwnika':'Dodaj postać'}</button></div>
+ ${o?`<div class="col"><div class="edit"><div class="hero" style="--c:color-mix(in srgb,${o.color} 35%,var(--bg))">${face(o.shape,o.color).replace('class="face"','class="big"')}</div><div class="col">${F('chars',o,'name','Imię')}<div class="row pick">${Object.keys(SH).map(s=>`<button aria-label="${SH[s]}" title="${SH[s]}" aria-pressed="${s==o.shape}" data-a="set:chars:${o.id}:shape:${s}">${face(s,o.color)}</button>`).join('')}</div><div class="row">${COL.map(c=>`<button class="sw" style="background:${c}" aria-label="Kolor ${c}" aria-pressed="${c==o.color}" data-a="set:chars:${o.id}:color:${c}"></button>`).join('')}</div></div></div>
+ ${F('chars',o,'hi','Co mówi na powitanie',1)}${F('chars',o,'want','Czego naprawdę chce')}${foe?`<h3>Złość na start</h3><div class="row"><button aria-label="Mniej złości" data-a="mood:-1">${I('minus')}</button><div class="mood" style="flex:1">${[1,2,3,4,5,6].map(i=>`<i class="${i<=o.mood?'f':''}"></i>`).join('')}</div><button aria-label="Więcej złości" data-a="mood:1">${I('plus')}</button></div>${F('chars',o,'plan','Co zapowiada, że zrobi')}<h3>Trzy drogi do zwycięstwa</h3><div class="ways">${F('chars',o,'ser','Serce: rozmowa i pomoc',1)}${F('chars',o,'spr','Spryt: podstęp',1)}${F('chars',o,'odw','Odwaga: zabawowe wyzwanie',1)}</div><p class="note">Nikt nie ginie. Gdy złość spadnie do zera, przeciwnik zostaje przyjacielem, zawiera umowę albo ucieka i oddaje łup.</p>`:''}<div class="row"><button class="warn" data-a="del:chars:${o.id}">Usuń: ${E(o.name)}</button></div></div>`:''}</div>`}
+const ACTS=['Uspokaja przeciwnika','Otwiera zamknięte miejsce','Daje podpowiedź','Odkrywa ukryte miejsce','Pamiątka'];
+function vItems(){M.innerHTML=`<div class="pad col"><div class="row"><h2 style="flex:1">Przedmioty</h2><button class="go" data-a="addi">Dodaj przedmiot</button></div><div class="items">${S.items.map(o=>`<div class="item"><div class="row">${['berry','key','scroll','heart','star'].map(k=>`<button style="padding:10px;${k==o.icon?'background:var(--sun);color:#241d47':'background:var(--bg)'}" aria-label="Ikona ${k}" aria-pressed="${k==o.icon}" data-a="set:items:${o.id}:icon:${k}">${I(k)}</button>`).join('')}</div>${F('items',o,'name','Nazwa')}<label>Co robi<select id="${o.id}act" data-s="items:${o.id}:act">${ACTS.map(a=>`<option ${a==o.act?'selected':''}>${a}</option>`).join('')}</select></label><button class="warn" data-a="del:items:${o.id}">Usuń</button></div>`).join('')}</div></div>`}
+const lst=k=>k=='places'?S.places:k=='items'?S.items:role(k);
+function check(Q){const r=[];Q.steps.forEach((s,i)=>{const t=T[s.t];if(t[3]&&!lst(t[3]).some(o=>o.id==s.to))r.push([`Krok ${i+1}: wybierz, ${s.t=='go'?'dokąd iść':s.t=='find'?'co znaleźć':'kogo spotkać'}.`,'']);else if((s.t=='talk'||s.t=='meet')&&!S.places.some(p=>p.who==s.to))r.push([`${by('chars',s.to).name} nie stoi nigdzie na mapie.`,'mapa']);if(s.t=='riddle'&&!(s.txt&&s.ok))r.push([`Krok ${i+1}: zagadka nie ma pytania lub odpowiedzi.`,''])});if(!Q.steps.length)r.push(['Misja nie ma jeszcze kroków.','']);return r}
+function vQuests(){q=Math.min(q,S.quests.length-1);const Q=S.quests[q],w=check(Q);
+ M.innerHTML=`<div class="pad col"><div class="row"><h2 style="flex:1">Misje</h2>${S.quests.length>1?`<button class="warn" data-a="delq">Usuń misję</button>`:''}</div><div class="row">${S.quests.map((x,i)=>`<button class="${i==q?'on':''}" data-a="q:${i}">${E(x.name)}</button>`).join('')}<button data-a="addq">Nowa misja</button></div>
+ <div style="max-width:560px">${F('quests',Q,'name','Nazwa misji')}</div>
+ ${w.length?`<div class="bad"><b>Do poprawienia przed grą</b>${w.map(x=>x[1]?`<button data-a="tab:${x[1]}">${E(x[0])} Otwórz mapę</button>`:`<span>${E(x[0])}</span>`).join('')}</div>`:'<div class="ok"><b>Misję da się przejść od początku do końca.</b></div>'}
+ <div class="steps">${Q.steps.map((s,i)=>{const t=T[s.t],k=(n,l)=>`<label>${l}<input id="s${i}${n}" data-k="${i}:${n}" value="${E(s[n])}"></label>`;return `<div class="step"><div class="b" style="--c:${t[2]}">${I(t[1])}</div><div class="col" style="gap:9px"><h3>${i+1}. ${t[0]}</h3>${t[3]?`<select id="s${i}to" aria-label="${t[0]}" data-k="${i}:to">${opts(lst(t[3]),s.to,'Wybierz…')}</select>`:`<textarea id="s${i}txt" aria-label="Treść" data-k="${i}:txt">${E(s.txt)}</textarea>`}${s.t=='riddle'?`<div class="ways">${k('ok','Dobra odpowiedź')}${k('b1','Zmyłka')}${k('b2','Druga zmyłka')}</div>`:''}</div><div class="row"><button aria-label="Wyżej" ${i?'':'disabled'} data-a="mv:${i}:-1">${I('up')}</button><button aria-label="Niżej" ${i<Q.steps.length-1?'':'disabled'} data-a="mv:${i}:1">${I('down')}</button><button aria-label="Usuń krok" data-a="ds:${i}">${I('x')}</button></div></div>`}).join('')}</div>
+ <h3>Dołóż klocek</h3><div class="row">${Object.entries(T).map(([k,t])=>`<button style="background:${t[2]};color:#241d47;display:flex;gap:8px;align-items:center" data-a="as:${k}">${I(t[1])}${t[0]}</button>`).join('')}</div>
+ <h3>Gotowe misje z Doliny Iskierki</h3><div class="row">${READY.map((r,i)=>`<button data-a="rq:${i}">${r[0]}</button>`).join('')}</div></div>`}
+const start=()=>P={i:0,bag:[],mood:null,use:{},msg:'',end:''};
+const END={ser:n=>`${n} zostaje waszym przyjacielem i oddaje wszystko, co zabrał.`,spr:n=>`${n} zawiera z wami umowę i oddaje łup.`,odw:n=>`${n} ucieka ze śmiechem i zostawia łup.`};
+function vPlay(){P||start();const Q=S.quests[q],s=Q.steps[P.i],o=s&&(by('chars',s.to)||by('places',s.to)||by('items',s.to));let h,b=(a,t,c='go')=>`<button class="${c}" data-a="${a}">${t}</button>`,F2=c=>face(c.shape,c.color).replace('class="face"','class="big" style="width:170px;height:170px"');
+ const nm=E(o?.fn||o?.name||'?');
+ if(!s)h=`<div style="color:#ff6b3d">${I('star').replace('class="i"','style="width:110px;margin:auto"')}</div><h2>Udało się!</h2><p>${E(P.end||'Misja skończona.')}</p><p>Nela wpisała was do kroniki.</p>${b('rst','Zagraj jeszcze raz')}`;
+ else if(P.end)h=`${F2(o)}<div class="say">${E(P.end)}</div>${b('nx','Dalej')}`;
+ else if(s.t=='go')h=`<svg viewBox="0 0 24 24" style="width:110px;margin:auto;color:#ff6b3d"><path d="${G.pin}" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><p>Idźcie do miejsca</p><h2>${nm}</h2><p>Schowajcie telefon i szukajcie!</p>${b('nx',o?.open=='Kod QR'?'Skanuj kod':o?.open=='Naklejka NFC'?'Przyłóż do naklejki':'Jesteśmy na miejscu')}`;
+ else if(s.t=='talk')h=o?`${F2(o)}<h2>${nm}</h2><div class="say">${E(o.hi)}</div>${b('nx','Pomożemy!')}`:b('nx','Dalej');
+ else if(s.t=='find')h=`<div style="color:#8f7bea">${I(o?.icon||'star').replace('class="i"','style="width:110px;margin:auto"')}</div><p>Znajdźcie</p><h2>${nm}</h2>${b('get','Mamy to!')}`;
+ else if(s.t=='table')h=`<h2>Zadanie</h2><div class="say">${E(s.txt)}</div><p>Telefon może poczekać w kieszeni.</p>${b('nx','Zrobione!')}`;
+ else if(s.t=='riddle')h=`<h2>${E(s.txt)}</h2>${[s.b1,s.ok,s.b2].map((x,i)=>x?b(i==1?'nx':'no',E(x),''):'').join('')}${P.msg?`<div class="say">${P.msg}</div>`:''}`;
+ else if(!o)h=b('nx','Dalej');
+ else{P.mood??=o.mood;h=`${F2(o).replaceAll('170px','120px')}<h2>${nm}</h2><div class="mood" role="img" aria-label="Złość ${P.mood} z ${o.mood}">${Array.from({length:o.mood},(_,i)=>`<i class="${i<P.mood?'f':''}"></i>`).join('')}</div><div class="say">${E(P.msg||o.plan||o.hi)}</div>${[['ser','heart','Serce'],['spr','star','Spryt'],['odw','paw','Odwaga']].map(w=>`<button data-a="hit:${w[0]}" style="display:flex;gap:10px;text-align:left;align-items:center">${I(w[1])}<span>${w[2]}<br><small style="font-size:14px;font-weight:600">${E(o[w[0]])}</small></span></button>`).join('')}`}
+ const gm={go:'Pomóż im znaleźć miejsce, jeśli błądzą.',talk:'Zagraj tę postać na głos albo puść nagranie.',find:'Rekwizyt powinien już leżeć ukryty.',riddle:'Zła odpowiedź niczego nie psuje.',table:'Ty decydujesz, kiedy zadanie jest zrobione.',meet:'Dzieci mówią, co robią, a Ty odgrywasz reakcję.'};
+ M.innerHTML=`<div class="pad" id="play"><div class="phone"><div class="scr"><header><small>${E(Q.name)}</small>${s?`Krok ${P.i+1} z ${Q.steps.length}`:'Koniec wyprawy'}</header><div class="mid">${h}</div><div class="bag">Plecak ${P.bag.map(i=>by('items',i)).filter(Boolean).map(i=>s?.t=='meet'&&!P.end&&i.act==ACTS[0]?`<button style="background:var(--sun);color:#241d47;padding:7px 10px" data-a="gift:${i.id}">Daj: ${E(i.name)}</button>`:`<span title="${E(i.name)}">${I(i.icon)}</span>`).join('')||'jest pusty'}</div></div></div>
+ <div class="col"><h2>Telefon prowadzącego</h2><p>${s?gm[s.t]:'Brawo. Pozbierajcie rekwizyty i zapytajcie, co było najśmieszniejsze.'}</p>${s?`<div class="row"><button data-a="nx">Zalicz krok</button><button data-a="idea">Dzieci wymyśliły coś innego</button>${s.t=='meet'&&!P.end?'<button data-a="nice">Kończymy po dobremu</button>':''}</div>`:''}<h3>Przebieg</h3><div class="col" style="gap:6px">${Q.steps.map((x,i)=>{const t=lst(T[x.t][3])?.find?.(y=>y.id==x.to);return `<div class="row" style="flex-wrap:nowrap;opacity:${i<P.i?.55:1};font-weight:${i==P.i?800:500}"><span style="background:${T[x.t][2]};color:#241d47;border-radius:10px;padding:6px">${I(T[x.t][1])}</span><span>${T[x.t][0].replace(/ (do|z)$/,'')}${t?': '+E(t.fn||t.name):''}${i<P.i?' (zrobione)':i==P.i?' (teraz)':''}</span></div>`}).join('')}</div><div class="row"><button data-a="rst">Od początku</button><button data-a="tab:misje">Zmień misję</button></div></div></div>`}
+const NAV=[['mapa','map','Mapa'],['friend','paw','Postacie'],['foe','foe','Wrogowie'],['items','bag','Rzeczy'],['misje','quest','Misje']];
+function draw(){$('#nav').innerHTML=NAV.map(n=>`<button data-a="tab:${n[0]}" ${tab==n[0]?'aria-current="page"':''}>${I(n[1])}${n[2]}</button>`).join('');const y=M.scrollTop;({mapa:vMap,friend:()=>vChars('friend'),foe:()=>vChars('foe'),items:vItems,misje:vQuests,play:vPlay})[tab]();M.scrollTop=y}
+const next=()=>{P.i++;P.mood=null;P.msg='';P.use={};if(S.quests[q].steps[P.i])P.end=''};
+const calm=(n,w)=>{const o=by('chars',S.quests[q].steps[P.i].to);P.mood=Math.max(0,P.mood-n);P.use[w]=(P.use[w]||0)+1;P.msg=P.mood>1?'Hm… Tego się nie spodziewałem!':'No dobrze, to było naprawdę niezłe…';if(!P.mood)P.end=END[Object.entries(P.use).sort((a,b)=>b[1]-a[1])[0][0]](o.name)};
+const A={tab(t){tab=t;draft=[];tool='sel';if(t=='play')start();M.scrollTop=0},tool(t){tool=t;draft=[];if(t!='sel')sel=''},sel(i){sel=i},land(){land=!land},zoom(k){const n=Math.min(1700,Math.max(350,V.w*k)),r=$('#map').getBoundingClientRect(),d=V.w-n;V.x+=d/2;V.y+=d/2*r.height/r.width;V.w=n},cur(i){cur=i},q(i){q=+i},
+ rst(){start()},nx(){next()},no(){P.msg='Hu, hu! Prawie. Pomyślcie jeszcze raz.'},get(){P.bag.push(S.quests[q].steps[P.i].to);next()},hit(w){calm(1,w)},gift(i){P.bag=P.bag.filter(x=>x!=i);calm(2,'ser')},idea(){const s=S.quests[q].steps[P.i];if(s.t=='meet'&&!P.end)calm(2,'spr');else next()},nice(){calm(99,'ser')}};
+const B={done(){const id=uid();if(tool=='area'){if(draft.length<3)return;S.areas.push({id,name:'Nowy obszar',fn:'Nowa kraina',tint:COL[S.areas.length%6],pts:draft})}else S.routes.push({id,name:'Nowa trasa',pts:draft});draft=[];tool='sel';sel=id},
+ del(l,i){S[l]=S[l].filter(o=>o.id!=i);if(l=='chars')S.places.forEach(p=>{if(p.who==i)p.who=''});if(sel==i)sel=''},set(l,i,k,v){by(l,i)[k]=v},mood(d){const o=by('chars',cur);o.mood=Math.min(6,Math.max(1,o.mood+ +d))},
+ addc(r){cur=uid();S.chars.push({id:cur,role:r,name:r=='foe'?'Nowy przeciwnik':'Nowa postać',shape:r=='foe'?'smok':'wilk',color:COL[S.chars.length%6],hi:'Dzień dobry!',want:'',mood:3,plan:'',ser:'',spr:'',odw:''})},addi(){S.items.push({id:uid(),name:'Nowy przedmiot',icon:'star',act:ACTS[4]})},
+ addq(){S.quests.push({id:uid(),name:'Nowa misja',steps:[]});q=S.quests.length-1},rq(i){S.quests.push({id:uid(),name:READY[i][0],steps:structuredClone(READY[i][1])});q=S.quests.length-1;M.scrollTop=0},delq(){S.quests.splice(q,1);q=0},as(t){S.quests[q].steps.push(st(t,''))},ds(i){S.quests[q].steps.splice(i,1)},mv(i,d){const a=S.quests[q].steps;i=+i;[a[i],a[i+ +d]]=[a[i+ +d],a[i]]}};
+addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const [n,...a]=b.dataset.a.split(':');if(A[n]){A[n](...a);draw()}else act(()=>B[n](...a))});
+let snap=null;addEventListener('focusin',e=>{if(e.target.matches('[data-f],[data-k],[data-s]'))snap=JSON.stringify(S)});
+addEventListener('input',e=>{const t=e.target,d=t.dataset,f=d.f||d.s;if(!f&&!d.k)return;if(snap){H.push(snap);snap=null}if(f){const [l,i,k]=f.split(':');by(l,i)[k]=t.value}else{const [i,k]=d.k.split(':');S.quests[q].steps[i][k]=t.value}save();if(tab=='mapa')paint()});
+addEventListener('change',e=>{const t=e.target;if(t.dataset.k||t.dataset.f)setTimeout(()=>{if(tab!='mapa'&&!document.activeElement?.matches('input,textarea,select'))draw()},120);if(t.dataset.k&&t.tagName=='SELECT'){draw();$('#'+t.id)?.focus()}});
+$('#undo').innerHTML=I('undo')+'<span class="t">Cofnij</span>';$('#run').innerHTML=I('play')+'<span>Zagraj</span>';
+$('#undo').onclick=()=>{if(H.length){S=JSON.parse(H.pop());save();if(tab=='play')start();draw()}};$('#run').onclick=()=>{A.tab('play');draw()};
+let D=null;const XY=e=>{const m=$('#map'),p=new DOMPoint(e.clientX,e.clientY).matrixTransform(m.getScreenCTM().inverse());return[Math.round(p.x),Math.round(p.y)]};
+addEventListener('pointerdown',e=>{if(!e.target.closest?.('#map'))return;const [x,y]=XY(e);if(tool=='place'){act(()=>{sel=uid();S.places.push({id:sel,name:'Nowe miejsce',fn:'Tajemnicze miejsce',x,y,who:'',open:'GPS'});tool='sel'});return}if(tool!='sel'){draft.push([x,y]);draw();return}
+ const id=e.target.closest('.pin')?.dataset.id;D={id,x,y,cx:e.clientX,cy:e.clientY,v:{...V},was:JSON.stringify(S),mv:0}});
+addEventListener('pointermove',e=>{if(!D)return;if(!D.mv&&Math.hypot(e.clientX-D.cx,e.clientY-D.cy)<6)return;D.mv=1;const p=D.id&&by('places',D.id);if(p){[p.x,p.y]=XY(e)}else{const k=V.w/$('#map').getBoundingClientRect().width;V.x=D.v.x-(e.clientX-D.cx)*k;V.y=D.v.y-(e.clientY-D.cy)*k}paint()});
+addEventListener('pointerup',()=>{if(!D)return;if(D.mv){if(by('places',D.id)){H.push(D.was);save()}}else{sel=D.id||'';draw()}D=null});addEventListener('pointercancel',()=>D=null);
+new ResizeObserver(()=>tab=='mapa'&&paint()).observe(M);
+save();draw();if(innerWidth<760){V={x:560,y:150,w:480};paint()}
+}</script></body></html>

@@ -1,0 +1,527 @@
+<!doctype html>
+<html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline';style-src 'unsafe-inline';base-uri 'none';object-src 'none'">
+<title>Port Gwiazd • Dolina Iskierki</title><style>*{box-sizing:border-box}body{margin:0;color:#163e40;background:#f8f2e3;font:16px/1.45 'Segoe UI',system-ui,sans-serif;--dark:#113b40;--teal:#176655;--gold:#ffda8b}
+h1,h2,h3,p{margin:0}h1,h2,h3,.brand{font-family:Georgia,serif;font-weight:normal;line-height:1.12}h1{font-size:clamp(35px,4vw,54px)}h2{font-size:31px}h3{font-size:22px}
+header,.brand,.top,nav,.row,#steps,footer,.line{display:flex;align-items:center;gap:10px}header,.top,footer,.line{justify-content:space-between}
+header{background:#103b40;color:#fff4d8;padding:14px max(3vw,(100vw - 1380px)/2);flex-wrap:wrap}
+.brand{font-size:25px;gap:12px}.brand i{width:42px;height:42px;border-radius:50%;border:1px solid #ffdc8c;padding:6px;color:var(--gold)}.brand small{display:block;color:#ffdc8c;font:700 10px system-ui;letter-spacing:2.5px;margin-top:3px}
+nav,.top,.row,footer{flex-wrap:wrap}button,input,select,textarea{font-family:inherit;font-size:15px;color:inherit;min-width:0;max-width:100%;padding:11px 14px;min-height:44px;background:#fffcf2;border:1px solid #c9c6af;border-radius:13px}
+button{font-weight:650;cursor:pointer;transition:background .15s,box-shadow .15s}button:hover{box-shadow:0 0 0 3px #dca85580}button:active{scale:.98}button:disabled{opacity:.55;cursor:default}
+nav button{background:#ffffff09;color:#fff3ce;border-color:#ffffff30;font-size:14px}nav button:last-child{background:#245056}
+main{width:min(94%,1380px);margin:auto}.top{margin:22px 0 18px}.eyebrow{font:bold 11px/1.5 system-ui;letter-spacing:2px;text-transform:uppercase;color:#95702d}
+#steps{gap:4px;flex-wrap:wrap}#steps span{font-size:13px;padding:8px 11px;border-radius:24px;color:#546966}#steps .on{background:#1b5b51;color:white}#steps .past{color:#176655;font-weight:bold}
+.layout{display:grid;grid-template-columns:1.65fr 1fr;gap:22px;align-items:start}.left,section,.stack,#modal{min-width:0;gap:14px}.left,section,.stack,dialog[open]{display:grid}
+.chart{position:relative;isolation:isolate;border-radius:25px;overflow:hidden;background:#6cbdbe;border:4px solid #fffdf6;box-shadow:0 4px 15px #52311117}
+.chart>svg{width:100%;display:block}
+.pin{position:absolute;transform:translate(-50%,-50%);border-radius:23px;background:#123d41;color:white;border:2px solid #fff3c9;box-shadow:0 4px 10px #123b4059;padding:7px 13px;min-height:39px;font-size:14px;white-space:nowrap;z-index:2}
+.pin.sel{background:#ffdb82;color:#143b3c;outline:3px dashed #fff9d1;outline-offset:3px}.pin .pawn{position:absolute;bottom:115%;left:50%;transform:translateX(-50%);display:flex;gap:4px}
+.pawn i{font:700 17px system-ui;display:grid;place-items:center;width:34px;height:34px;background:#9c4e44;color:white;border:3px solid #fff6cf;border-radius:50%}.pawn i.blue{background:#365897}
+#crew,.double{display:grid;grid-template-columns:1fr 1fr;gap:10px}.player{display:flex;gap:12px;align-items:center;text-align:left;background:#fffdf5;border-radius:17px;border:1px solid #dcd5c1;padding:13px;min-width:0;overflow-wrap:anywhere}
+.player svg{width:60px;flex-shrink:0}.player.active{border:2px solid var(--teal);background:#e2f0de}.player strong{font:600 19px Georgia}.player small{display:block;margin-top:3px}.player.done{opacity:.68}
+small,footer{font-size:13px;color:#506960}.muted{color:#526a61;font-size:14px}
+section,dialog{background:#fffdf6;border:1px solid #ded5bd;padding:clamp(16px,2vw,28px);border-radius:24px;box-shadow:0 5px 15px #6441110d;overflow-wrap:anywhere}
+section{align-content:start}section .row>button{flex:auto}
+.hero{font:21px/1.35 Georgia}.paper,.quote,.hint{display:grid;gap:6px;padding:14px;border-radius:16px;background:#f5ecd4}.quote{background:#154c4c;color:#fff8df;grid-template-columns:72px 1fr;align-items:center}.quote svg{width:72px}.quote b{color:#ffdc92}.hint{background:#e4efdf}
+.primary{background:#146352;color:white;border:0;min-height:50px;font-size:16px;box-shadow:0 3px #093f37}.gold{background:#ffda8b;color:#213b39;border-color:#cb9547}.chosen{outline:2px solid var(--teal);background:#e6f3df}.sub{color:#426459;background:transparent}
+#info{font-size:14px}footer{margin:24px 0;padding:14px 0;border-top:1px solid #daceaf}
+label{display:grid;gap:5px;font-weight:600;font-size:14px}input,select,textarea{width:100%;background:white}input[type=color]{height:48px;padding:4px}textarea{resize:vertical}
+dialog{color:inherit;max-width:min(620px,96vw);width:100%;max-height:92vh}dialog::backdrop{background:#041f26a6}
+#toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--dark);color:white;max-width:92%;width:max-content;padding:14px 20px;z-index:5;border-radius:14px;pointer-events:none}
+#studio{max-width:min(900px,96vw)}.danger{color:#953828}details{font-size:15px}summary{cursor:pointer;font-weight:650}li{margin-bottom:6px}
+@media(max-width:950px){.layout{grid-template-columns:1.25fr 1fr;gap:12px}.player{display:grid;gap:4px}.player svg{width:44px}.pin{font-size:12px;padding:5px 9px}}
+@media(max-width:760px){.layout{grid-template-columns:1fr}#steps span{font-size:11px;padding:5px}nav{gap:4px}nav button{font-size:12px;padding:7px}header{gap:14px}.top{margin:14px 0}.pin{font-size:11px;min-height:32px;padding:4px 7px}.pawn i{width:23px;height:23px;font-size:12px}.player{padding:9px}.player strong{font-size:16px}.player small{font-size:12px}#crew{gap:6px}.quote{grid-template-columns:50px 1fr}.quote svg{width:48px}.double{grid-template-columns:1fr}}dialog.wide{max-width:min(760px,96vw)}.warning{position:absolute;left:8px;top:8px;background:#ffe8ac;padding:8px;border-radius:10px}.wide .chart{cursor:crosshair}.wide .chart>svg{max-height:unset}.wide .chart{width:min(100%,500px);margin:auto}#story,#info,header,nav,.player{min-width:0}input,textarea{font-family:inherit}#steps span{white-space:nowrap}
+@media(min-width:1000px) and (max-height:850px){
+ main{width:min(96%,1200px)}header{padding-block:8px}.top{margin:8px 0 12px}h1{font-size:36px}h2{font-size:26px}
+ .layout{grid-template-columns:1.55fr 1fr;gap:16px}section{gap:9px;padding:15px}body{font-size:15px}button,input,textarea,select{min-height:39px;padding:8px 11px}.primary{min-height:43px}.quote{padding:9px;grid-template-columns:58px 1fr}.quote svg{width:55px}.player{padding:9px}.player svg{width:50px}.left{gap:9px}.row{gap:7px}.paper{padding:10px}
+}
+@media(min-width:1000px){.left{position:sticky;top:8px}}
+@media(max-height:730px){.left{position:static}}
+
+.stamp{font-size:clamp(22px,6vw,36px);letter-spacing:4px;font-variant-numeric:tabular-nums}nav button.gold{color:#193c39}dialog details button{display:block;width:100%;margin:8px 0}
+</style></head>
+<body><header><div class="brand"><i id="mark"></i><div>Dolina Iskierki<small>RODZINNE WYPRAWY</small></div></div>
+<nav><button class="gold" data-a="postHome">✉ Poczta Kuzynów</button><button data-a="help">Jak grać?</button><button data-a="voice" id="voice">▷ Posłuchaj</button><button data-a="journal">Kronika</button><button data-a="save">Zapis gry</button><button data-a="gm">⚙ Prowadzący</button></nav></header>
+<main><div class="top"><div><div class="eyebrow" id="day"></div><h1>Port Gwiazd</h1></div><div id="steps"></div></div>
+<div class="layout"><div class="left"><div class="chart" id="chart"></div><div id="crew"></div><div id="info"></div></div><section id="story"></section></div>
+<footer><span id="saveState"></span><span>PC　/　01　 •　Wspólna gra przy jednym ekranie</span></footer></main>
+<dialog id="modal"></dialog><div id="toast" role="status" hidden></div>
+<input id="importer" type="file" accept="application/json,.json" hidden>
+<script>const svg=(v,s)=>'<svg viewBox="'+v+'" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">'+s+'</svg>';
+const glyphs={
+ map:"M3 5L9 3L15 5L21 3V19L15 21L9 19L3 21ZM9 3V19M15 5V21",
+ paw:"M6 17Q12 6 18 17C21 23 14 20 12 20S3 23 6 17ZM4 8a2 2 0 1 0 .1 0M9 3a2 2 0 1 0 .1 0M15 3a2 2 0 1 0 .1 0M20 8a2 2 0 1 0 .1 0",
+ compass:"M22 12A10 10 0 1 1 2 12A10 10 0 1 1 22 12M16 8L13 13L8 16L11 11Z",
+ star:"M12 2L15 9L22 12L15 15L12 22L9 15L2 12L9 9Z",
+ steps:"M7 16Q2 4 8 3Q13 4 11 15ZM7 19L11 18L11 21L8 22ZM15 11Q12 2 17 2Q21 3 19 12ZM15 14L19 15L18 18L15 17Z",
+ gps:"M5 10A7 7 0 1 1 19 10Q19 15 12 22Q5 15 5 10M15 10A3 3 0 1 1 9 10A3 3 0 1 1 15 10",
+ arrow:"M4 12H20M14 6L20 12L14 18",
+ heart:"M12 21L3 12C-2 5 7 0 12 7C17 0 26 5 21 12Z",
+ bag:"M4 20V10A8 7 0 0 1 20 10V20Q20 22 18 22H6Q4 22 4 20M9 3V1H15V3M8 21V13H16V21M8 8H16"
+};
+function icon(k){return svg("0 0 24 24",'<path d="'+glyphs[k]+'" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>')}
+function pet(n,level=0){
+ const fur=["#66dbb8","#aecfe8","#f4b65b","#b0b88e"][n], dark=["#299c8f","#526f98","#9e5632","#5c806c"][n];
+ const other=s=>s+'<g transform="translate(120) scale(-1 1)">'+s+'</g>';
+ const horns=[
+ '<path fill="#f3b551" d="M22 38Q15 23 23 7L42 30L60 10L78 30L97 7Q105 25 98 38Z"/>'+other('<path fill="#479f89" d="M29 49Q0 21 4 48L20 62Z"/>'),
+ other('<path fill="#5879a7" d="M15 53L13 4Q38 12 49 37Z"/><path fill="#edb8a1" d="M20 40L19 16L38 33Z"/>'),
+ other('<path fill="#ce8142" d="M14 49L9 14L48 29Z"/>'),
+ '<path fill="#71c676" d="M57 33Q59 7 88 8Q78 34 57 33Q22 28 32 9Q54 10 57 33"/>'][n];
+ const face=[
+ '<ellipse cx="60" cy="72" rx="26" ry="15" fill="#bef1c7"/><path d="M51 67h1m16 0h1" stroke="#226c62" stroke-width="4" stroke-linecap="round"/>',
+ '<path fill="#f5efdf" d="M12 60L34 64L60 48L86 64L108 60L95 82L60 96L26 82Z"/><path fill="#1b3444" d="M51 67Q60 64 69 67L60 75Z"/>',
+ other('<circle fill="#fff1d2" cx="39" cy="54" r="22"/>')+'<path d="M52 64L60 59L68 64L60 74Z" fill="#bf5825"/>',
+ '<path fill="#50725c" d="M20 33L44 25L40 40ZM99 33L76 23L80 41ZM24 69L42 82L21 80Z"/>'][n];
+ return svg("0 0 120 112",'<ellipse cx="60" cy="102" rx="42" ry="7" fill="#112d3233"/><g class="float">'+
+ (level?other('<path fill="#ffce72" d="M39 92Q3 51 1 75L9 78L4 88L22 88L20 99Z"/>'):'')+
+ '<ellipse cx="60" cy="84" rx="31" ry="20" fill="'+dark+'"/>'+horns+
+ '<path fill="'+dark+'" d="M16 51C18 6 101 6 104 51L111 72Q60 115 9 72Z"/>'+
+ '<path fill="'+fur+'" d="M16 50C18 9 101 9 104 50L109 68Q60 108 11 68Z"/>'+face+
+ '<path fill="#fff2a1" d="M60 22L66 31L60 40L54 31Z"/>'+
+ other('<g class="blink"><ellipse fill="#142d39" cx="39" cy="53" rx="10" ry="12"/><circle fill="#ffbf52" cx="39" cy="55" r="7"/><ellipse fill="#132731" cx="39" cy="53" rx="4" ry="8"/><circle fill="#fff" cx="35" cy="49" r="3"/></g><ellipse fill="'+fur+'" cx="38" cy="97" rx="12" ry="8"/>')+
+ (n===2?'':'<path d="M51 75Q60 83 69 75" stroke="#24534c" fill="none" stroke-width="2.5" stroke-linecap="round"/>')+
+ (level>1?'<path fill="#fff19e" d="M41 23L36 3L52 13L60 0L68 13L84 3L79 23Z"/>':'')+'</g>');
+}
+</script><script>function nela(){
+ const cheek='<path d="M18 45L15 10Q18 4 46 28" fill="#e69a54"/><path d="M23 36L22 19L37 29" fill="#f3b3a5"/><ellipse cx="39" cy="56" rx="8" ry="11" fill="#203841"/><circle cx="37" cy="52" r="3" fill="white"/><path d="M27 67L5 63M26 73L6 78" stroke="#573522" stroke-width="2"/>';
+ return svg("0 0 120 112",'<ellipse cx="60" cy="89" rx="32" ry="19" fill="#c5783b"/><rect x="14" y="24" width="92" height="66" rx="32" fill="#ffc378"/><ellipse cx="60" cy="69" rx="26" ry="20" fill="#fff3d4"/>'+cheek+'<g transform="translate(120) scale(-1 1)">'+cheek+'</g><path d="M54 63H66L60 69Z" fill="#a24d48"/><path d="M49 73Q55 80 60 69Q65 80 71 73" fill="none" stroke="#61352c" stroke-width="2"/><g transform="rotate(13 66 25)"><ellipse cx="69" cy="20" rx="36" ry="13" fill="#233e64"/><rect x="44" y="24" width="50" height="9" rx="4" fill="#34517d"/><circle cx="69" cy="6" r="5" fill="#e7ad55"/><path fill="#fdd074" d="M76 14L80 20L87 21L80 25L76 30L73 24L66 21L73 19Z"/></g><path fill="#ec6b49" d="M33 87Q60 96 87 87L78 99L55 103Z"/>')
+}
+const matePic=k=>k===0?nela():pet(3);
+function coast(s,edit=false){
+ let seed=1345;
+ const rnd=()=>((seed=seed*16807%2147483647)/2147483647);
+ const night=s.phase==="camp",dawn=s.phase==="end";
+ const pts=s.points.map(([x,y])=>[x*7.6,y*4.9]);
+ const use=(id,x,y,z=1)=>'<use href="#'+id+'" transform="translate('+x+' '+y+') scale('+z+')"/>';
+ const trail=pts.map(([x,y])=>x+','+y).join(' ');
+ const waves=Array.from({length:110},()=>'<path d="M'+rnd()*760+' '+rnd()*490+'q6 5 12 0t12 0" fill="none" stroke="#e4ffff" opacity=".39" stroke-width="2"/>').join('');
+ const trees=Array.from({length:58},(_,i)=>use("tree",i<24?rnd()*260:270+rnd()*456,i<24?20+rnd()*116:10+rnd()*56,.42+rnd()*.7)).join("");
+ const [lx,ly]=pts[2],color=s.color;
+ const light=s.turn?.lights||0;
+ return svg("0 0 760 490",`<defs>
+ <linearGradient id="sea" x2=".28" y2="1"><stop stop-color="#98ded3"/><stop offset="1" stop-color="#368ea1"/></linearGradient>
+ <linearGradient id="grass" x2=".25" y2="1"><stop stop-color="#70a67a"/><stop offset="1" stop-color="#c1d881"/></linearGradient>
+ <g id="tree"><ellipse rx="19" ry="7" fill="#294c4140"/><path d="M0 -23V0" stroke="#795439" stroke-width="7"/><path fill="#1e6352" d="M0 -67L-17 -36H-11L-22 -18H-15L-25 -5Q0 3 25 -5L15 -18H22L11 -36H17Z"/><path fill="#459563" d="M0 -67L-17 -36H-10L-22 -18H-14L-25 -6L-1 -15Z"/><path fill="#a3c95e" d="M0 -67L-12 -43L0 -47Z"/></g>
+ <g id="house"><ellipse cy="1" rx="41" ry="9" fill="#36584944"/><path fill="#fff0b5" d="M-32 0V-40L-13 -67L32 -40V0Z"/><path fill="#e1ae6d" d="M6 -40H32V0H6Z"/><path fill="#c3583b" d="M-13 -68H18L43 -34H9Z"/><path d="M-39 -34L-13 -68L12 -34" stroke="#853c2b" stroke-width="6" fill="none"/><rect x="-20" y="-25" width="14" height="25" rx="6" fill="#73503e"/><rect x="14" y="-27" width="11" height="13" fill="#31666b"/></g>
+ <g id="ship"><ellipse cy="8" rx="42" ry="10" fill="#14647a66"/><path d="M-41 -11H39L27 8H-27Z" fill="#8f4e3a"/><path d="M0 -11V-85" stroke="#69432b" stroke-width="4"/><path fill="#fff4cc" d="M-4 -74L-36 -18H-4ZM4 -62Q36 -45 34 -20H4Z"/><path fill="#f16f46" d="M0 -85L-28 -78L0 -73Z"/></g>
+ </defs><rect width="760" height="490" fill="url(#sea)"/>${waves}
+ <path d="M-30 -30H810V106Q730 91 649 198T499 256Q447 230 386 279T228 256Q165 205 100 247T-30 260Z" fill="url(#grass)" stroke="#ffedb9" stroke-width="18"/>
+ <path fill="#579f73" d="M-10 42L88 -40L175 37L268 -18L370 45L502 -32L661 32L741 -9L784 49V83H-10Z"/>${trees}
+ <g fill="#c3da88" stroke="#fff1bc" stroke-width="10">${pts.map(([x,y],i)=>'<ellipse cx="'+x+'" cy="'+(y-14)+'" rx="'+(i===1?101:86)+'" ry="62"/>').join("")}</g>
+ <polyline points="${trail}" fill="none" stroke="#896649" stroke-width="27" stroke-linejoin="round"/><polyline points="${trail}" fill="none" stroke="#f6c783" stroke-width="21" stroke-linejoin="round"/><polyline points="${trail}" fill="none" stroke="#b4814c" stroke-width="3" stroke-dasharray="4 9"/>
+ <g transform="translate(${pts[0].join(" ")})"><g transform="rotate(15)">${Array.from({length:10},(_,i)=>'<rect x="-26" y="'+(23+i*10)+'" width="52" height="10" rx="2" fill="#c88952" stroke="#905936"/>').join("")}</g>${use("house",-17,-23,.87)}${use("tree",39,-18,.9)}${use("tree",67,-28,.57)}</g>
+ <g transform="translate(${pts[1].join(" ")})">${use("tree",-76,-28,.84)}${use("house",-37,-30,.89)}${use("house",22,-40,1.18)}${use("house",62,-18,.7)}<path d="M-63 -15H12V-44H-63Z" fill="#805338"/><path d="M-70 -38H19L11 -57H-61Z" fill="#fff2c2"/>${[-60,-40,-20,0].map(x=>'<path d="M'+x+' -57h10l4 19h-12Z" fill="#dc6440"/>').join("")}</g>
+ <g transform="translate(${lx} ${ly})">${use("tree",-48,-28,.88)}${use("tree",40,-20,.64)}
+ <path d="M-32 -19L-19 -111H19L32 -19Z" fill="#fff2d1" stroke="#af7942" stroke-width="2"/><path d="M-27 -54L-23 -81H23L27 -54Z" fill="${color}"/>
+ <path d="M-8 -19V-37Q0 -48 8 -37V-19Z" fill="#60463a"/><rect x="-17" y="-139" width="34" height="28" fill="#f8cb6d" stroke="#3b5350" stroke-width="5"/><path fill="${color}" d="M-26 -139L0 -161L26 -139Z"/><path d="M-26 -110H26" stroke="#524838" stroke-width="7"/>
+ ${[0,1].map(i=>'<circle cx="'+(i*15-7.5)+'" cy="-67" r="6" fill="'+(light>i||dawn?'#fff5a4':'#25495a')+'"/>').join("")}
+ ${s.phase!=="build"?'<path fill="#fff498" opacity=".46" d="M-17 -126L-190 -154V-85Z"/>':""}</g>
+ ${use("ship",dawn?136:370,425,1.04)}${use("ship",503,363,.51)}
+ <g transform="translate(696 423)"><circle r="39" fill="#ffefc9" stroke="#bd975a" stroke-width="3"/><path d="M0 -32L8 -8L32 0L8 8L0 32L-8 8L-32 0L-8 -8Z" fill="#256064"/><path d="M0 -32L8 -8L0 0L-8 -8Z" fill="#bd513f"/><circle r="5" fill="#eeb657"/></g>
+ ${night?'<rect width="760" height="490" fill="#101e50" opacity=".54"/><circle cx="552" cy="65" r="32" fill="#ffe3a3"/><circle cx="566" cy="53" r="30" fill="#28405a"/>':""}
+ `)+s.points.map(([x,y],i)=>'<button data-a="'+(edit?'place':'loc')+'" data-v="'+i+'" style="left:'+x+'%;top:'+y+'%" class="pin '+((edit?point:currentZone())===i?'sel':'')+'">'+
+ (!edit&&s.phase==='fight'?'<span class="pawn">'+s.turn.pos.map((v,j)=>v===i?'<i class="'+(j?'blue':'')+'">'+(j+1)+'</i>':'').join('')+'</span>':'')+zones[i]+'</button>').join("")
+}
+</script><script>"use strict";
+const zones=["Molo","Rynek","Latarnia"],stages=["build","gear","reveal","fight","camp","end"];
+const mates=["Nela","Kamyk"],tools=["Bez broni","Miecz Przecinka","Tarcza Odbić"];
+const signals=["Dwa krótkie błyski","Trzy ruchy kocich uszu","Dwa klaśnięcia i pauza"];
+const colors=["#cf583d","#147e77","#745ca3","#ca871e"];
+const intent=["Zabiorę wolny klucz na Rynek i zamknę drogę do latarni na jedną rundę!","Zdmuchnę chmurę ze światłem na Molo!","Odwrócę lustro w stronę miasta!","Siadam. Kalosze są za duże. Może ja po prostu źle widzę?"];
+function fresh(){return {
+ phase:"build",starts:[0,1],points:[[18,62],[49,41],[81,58]],places:["Stół","Dywan","Półka"],names:["Maja","Olek"],tower:"Kocia Przystań",
+ color:colors[0],signal:signals[0],secret:"W latarni śpi mała gwiazda. Odpowiada waszym znakiem i pyta, jak trafić do domu.",
+ npc:"Tola",quest:"Zróbcie z dłoni lunetę. Jedno z was pokazuje gwiazdę, drugie szuka jej przez lunetę.",
+ reward:"Tola zostawiła wam na śniadanie dwa ciasteczka w kształcie gwiazdek.",side:false,home:1,
+ weapons:[1,2],pets:[0,1],result:"",memory:"",treasure:"",note:"",turn:null,log:[]}}
+function startTurn(){return {pos:[0,1],active:0,round:1,used:[false,false],moved:[false,false],passed:[false,false],help:[false,false],gear:[false,false],bag:[0,0],lights:0,key:0,cloud:1,mirror:false,asked:false,closed:0,delay:false,bridge:false,guard:false,sender:-1}}
+function log(s,msg){s.log.push(msg);if(s.log.length>60)s.log.shift()}
+function win(s,result){s.result=result;s.phase="camp";log(s,"Zwycięstwo • "+result)}
+function resolve(s){
+ const t=s.turn,n=t.round,events=[];
+ if(n===1&&t.key===0){t.key=1;events.push("Klucz trafia na Rynek.")}
+ if(n===1&&t.delay)events.push("Przecinek opóźnia zamknięcie o rundę.");
+ if((n===1&&!t.delay)||(n===2&&t.delay)){
+  if(t.bridge)events.push("Kamyk podtrzymuje przejście.");
+  else {t.closed=n+1;events.push("Droga zamknięta na następną rundę.")}
+ }
+ if(n===2&&t.cloud>=0){t.cloud=0;events.push("Chmura trafia na Molo.")}
+ if(n===3&&t.mirror&&!t.guard){t.mirror=false;events.push("Admirał odwraca lustro.")}
+ t.round++;t.active=0;t.passed=[false,false];t.used=[false,false];t.moved=[false,false];t.guard=false;
+ log(s,"Po rundzie "+n+" • "+(events.join(" ")||"Admirał nie zdołał wam przeszkodzić."))
+}
+function legal(s){
+ const t=s.turn,i=t.active,z=t.pos[i],free=!t.used[i],options=[];
+ const add=(id,label)=>options.push({id,label});
+ if(!t.moved[i])for(let n=0;n<3;n++)if(Math.abs(n-z)===1&&!(t.closed===t.round&&Math.max(z,n)===2))add("move"+n,"→ "+zones[n]);
+ if(free){
+  if(z===0&&t.key===0)add("chest","Otwórz schowek ★");
+  if(z===1&&t.key===1)add("key","Odzyskaj klucz i odeślij na Molo");
+  if(t.cloud===z)add("cloud","Odsuń chmurę ★");
+  if(z===2&&t.bag[i])add("light","Włóż światło do latarni");
+  if(!t.asked)add("ask","Zapytaj, czemu zasłania oczy");
+  if(z===1&&!t.mirror)add("mirror","Obróć lustro ku wodzie");
+  if(t.lights>0&&z===2&&t.sender<0)add("send","Nadaj wasz sygnał");
+  if(t.sender>=0&&t.sender!==i)add("answer","Powtórz znak i wprowadź statek");
+  if(s.weapons[i]===1&&t.round===1&&!t.delay)add("sword","Miecz • opóźnij zamknięcie");
+ }
+ if(s.weapons[i]===2&&!t.gear[i]&&t.round===3&&t.mirror&&!t.guard)add("shield","Tarcza • osłoń lustro");
+ if(!t.help[i]){
+  if(s.pets[i]===0&&t.cloud>=0&&t.cloud!==z)add("cat","Nela • przyciągnij chmurę");
+  if(s.pets[i]===1&&!t.bridge&&(t.closed===t.round||t.round===1||t.round===2&&t.delay))add("rock","Kamyk • przytrzymaj przejście");
+ }
+ add("pass","Zakończ turę");
+ return options
+}
+function act(s,id){
+ if(s.phase!=="fight")return false;
+ const a=legal(s).find(x=>x.id===id);if(!a)return false;
+ const t=s.turn,i=t.active;
+ log(s,"R"+t.round+" · "+s.names[i]+" — "+a.label);
+ if(id.startsWith("move")){t.pos[i]=+id[4];t.moved[i]=true}
+ else if(id==="pass"){
+  t.passed[i]=true;
+  if(t.passed[1-i])resolve(s);else t.active=1-i
+ }else if(id==="rock"){t.help[i]=true;t.bridge=true;t.closed=0}
+ else if(id==="cat"){t.help[i]=true;t.cloud=t.pos[i]}
+ else if(id==="shield"){t.gear[i]=true;t.guard=true}
+ else{
+  t.used[i]=true;
+  if(id==="chest"){t.key=-1;t.bag[i]++}
+  if(id==="cloud"){t.cloud=-1;t.bag[i]++}
+  if(id==="key")t.key=0;
+  if(id==="light"){t.lights++;t.bag[i]--}
+  if(id==="mirror")t.mirror=true;
+  if(id==="ask"){t.asked=true;log(s,"Admirał • Światło odbite od lustra razi moją załogę!")}
+  if(id==="sword"){t.delay=true;t.gear[i]=true}
+  if(id==="send")t.sender=i;
+  if(id==="answer")win(s,"Własny sygnał latarni");
+  else if(t.lights===2)win(s,"Dwa światła dla portu");
+  else if(t.asked&&t.mirror)win(s,"Porozumienie z Admirałem")
+ }
+ return true
+}
+function valid(x){
+ if(!x||!stages.includes(x.phase)||!colors.includes(x.color))return false;
+ const list=(a,n,test)=>Array.isArray(a)&&a.length===n&&a.every(test);
+ const num=n=>v=>Number.isSafeInteger(v)&&v>=0&&v<=n;
+ const str=v=>typeof v==="string"&&v.length<=512;
+ for(const [k,v] of Object.entries(fresh()))if(typeof v==="string"&&!str(x[k]))return false;
+ if(!list(x.starts,2,num(2))||!list(x.points,3,p=>list(p,2,num(90))&&p[0]>=11&&p[0]<=89&&p[1]>=36&&p[1]<=78)||!list(x.places,3,str)||!list(x.names,2,str)||!num(2)(x.home)||typeof x.side!=="boolean"||!list(x.weapons,2,num(2))||!list(x.pets,2,num(1))||!Array.isArray(x.log)||x.log.length>60||!x.log.every(str))return false;
+ if(stages.indexOf(x.phase)<3)return x.turn===null;
+ const t=x.turn;
+ if(!t||!num(1)(t.active)||!num(50000)(t.round)||!t.round||!num(50000)(t.closed)||!num(2)(t.lights)||!list(t.pos,2,num(2))||!list(t.bag,2,num(2)))return false;
+ if(![-1,0,1].includes(t.sender)||![-1,0,1].includes(t.key)||![-1,0,1,2].includes(t.cloud))return false;
+ for(const k of ["used","moved","passed","help","gear"])if(!list(t[k],2,v=>typeof v==="boolean"))return false;
+ for(const k of ["mirror","asked","delay","bridge","guard"])if(typeof t[k]!=="boolean")return false;
+ return t.lights+t.bag[0]+t.bag[1]+Number(t.key!==-1)+Number(t.cloud!==-1)===2
+}
+</script><script>const $=id=>document.getElementById(id), key="dolina-port-pc-1",modal=$("modal");
+const esc=x=>String(x).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;");
+const btn=(a,t,c="",v="")=>'<button data-a="'+a+'" data-v="'+esc(v)+'" class="'+c+'">'+t+'</button>';
+const primary=(a,t,v)=>btn(a,t,"primary",v);
+const field=(id,label,v,max=28)=>'<label>'+label+'<input autocomplete="off" id="'+id+'" maxlength="'+max+'" value="'+esc(v)+'"></label>';
+const box=(id,label,v)=>'<label>'+label+'<textarea id="'+id+'" maxlength="250">'+esc(v)+'</textarea></label>';
+const val=id=>$(id).value.trim();
+const sel=(a,list,v,i=0)=>'<select aria-label="'+esc(a)+'" data-pick="'+a+'" data-i="'+i+'">'+list.map((k,j)=>'<option value="'+j+'" '+(j===v?"selected":"")+'>'+esc(k)+'</option>').join("")+'</select>';
+const quote=(name,line,pic=nela())=>'<div class="quote">'+pic+'<div><b>'+esc(name)+'</b><p>'+esc(line)+'</p></div></div>';
+let s=fresh(),point=0,draft,notice,reading=false,blocked=false;
+try{const raw=localStorage.getItem(key);if(raw){const old=JSON.parse(raw);if(old&&!old.starts)old.starts=[0,1];if(valid(old))s=old;else blocked=true}}catch{blocked=true}
+function save(){
+ try{if(blocked)throw Error();localStorage.setItem(key,JSON.stringify(s));$("saveState").textContent="✓ Zapisano w tej przeglądarce"}
+ catch{$("saveState").textContent="Brak automatycznego zapisu • użyj Zapis gry → Pobierz kopię"}
+}
+function say(t){clearTimeout(notice);$("toast").hidden=false;$("toast").textContent=t;notice=setTimeout(()=>$("toast").hidden=true,3200)}
+function show(title,html,wide=false){
+ modal.className=wide?"wide":"";
+ modal.innerHTML='<div class="line"><h2>'+esc(title)+'</h2>'+btn("close","Zamknij")+'</div>'+html;
+ if(!modal.open)modal.showModal();modal.scrollTop=0
+}
+function currentZone(){return s.phase==="fight"?s.turn.pos[s.turn.active]:2}
+function crew(){
+ return s.names.map((name,i)=>{
+  const t=s.turn,f=s.phase==="fight",active=f&&i===t.active;
+  return '<div class="player '+(active?'active':f&&t.passed[i]?'done':'')+'">'+matePic(s.pets[i])+'<div><strong>'+(i+1)+' · '+esc(name)+'</strong><small>'+tools[s.weapons[i]]+' · '+mates[s.pets[i]]+'</small>'+
+   (f?'<small>'+zones[t.pos[i]]+' · '+(t.bag[i]?'★ '+t.bag[i]:'bez światła')+' · '+(t.passed[i]?'po turze':active?'gra':'czeka')+'</small>':"")+'</div></div>'
+ }).join("")
+}
+function render(){
+ save();const idx=stages.indexOf(s.phase);
+ $("day").textContent=(s.phase==="end"?"Dzień 2 · Poranek":s.phase==="camp"?"Dzień 1 · Ognisko":"Dzień 1 · Wybrzeże")+"  /  Rozdział I";
+ $("steps").innerHTML=["Budowa","Drużyna","Sekret","Starcie","Ognisko","Poranek"].map((n,i)=>'<span class="'+(idx===i?'on':idx>i?'past':'')+'">'+(idx>i?'✓':i+1)+' '+n+'</span>').join("");
+ $("chart").innerHTML=coast(s);$("crew").innerHTML=crew();
+ $("info").innerHTML=s.phase==="fight"?boardInfo():'<div class="line"><span>Dotknij miejsca na mapie, aby je odwiedzić.</span>'+btn("side",esc(s.npc)+(s.side?" ✓":" · misja poboczna"))+'</div>';
+ $("story").innerHTML=({build,gear,reveal,fight,camp,end})[s.phase]()
+}
+function build(){
+ return '<div class="eyebrow">Warsztat dzieci　/　01</div><h2>Zbudujcie latarnię</h2>'+quote("Nela · kocia poczta","Statki znowu parkują w piekarni! Potrzebuję waszej pomocy.")+
+ '<p>Z pudełka i papieru zróbcie latarnię lub ułóżcie ją tutaj. Wymyślcie znak, który oznacza „wróć do domu”.</p>'+
+ '<div class="double">'+s.names.map((n,i)=>field("name"+i,"Gracz "+(i+1),n,16)).join("")+'</div>'+field("tower","Nazwa waszej latarni",s.tower)+
+ '<label>Kolor dachu i pasa</label><div class="row">'+colors.map((c,i)=>btn("color",["Koral","Morski","Fiolet","Złoto"][i],s.color===c?"chosen":"",i)).join("")+'</div>'+
+ field("signal","Wasz znak powrotu",s.signal,70)+'<div class="row">'+signals.map((v,i)=>btn("signal",["Błyski","Uszy","Klaśnięcia"][i],"",i)).join("")+'</div>'+
+ primary("built","Gotowe! Wybierzcie drużynę →")
+}
+function gear(){
+ return '<div class="eyebrow">Przymierzalnia</div><h2>Kto idzie z wami?</h2><p>Każdy wybiera kartę broni i pomocnika. Zamiana pupila wymienia ich miejscami.</p>'+
+ s.names.map((n,i)=>'<div class="paper"><b>'+esc(n)+'</b>'+sel("Broń",tools,s.weapons[i],i)+'<small>'+["Wszystkie drogi zwycięstwa pozostają dostępne.","W pierwszej rundzie zużyj akcję, aby opóźnić zamknięcie drogi.","W trzeciej rundzie osłoń obrócone lustro bez wydawania akcji."][s.weapons[i]]+'</small>'+sel("Pomocnik",mates,s.pets[i],i)+'<small>'+(s.pets[i]?"Raz przytrzyma lub otworzy przejście.":"Raz przyciągnie chmurę ze światłem do ciebie.")+'</small></div>').join("")+
+ primary("ready","Ruszamy do portu →")+btn("back","Wróć do warsztatu")
+}
+function reveal(){
+ return '<div class="eyebrow">Niespodzianka w porcie</div><h2>'+esc(s.tower)+'</h2><p class="hero">'+esc(s.secret)+'</p>'+quote("Nela","Ktoś nam odpowiada! Pokażcie swój znak. Ja będę statkiem. A gdzie moje pudełko?")+'<div class="paper"><b>'+esc(s.signal)+'</b>Teraz odegrajcie znak razem, z dala od ekranu.</div>'+btn("side","Odwiedź · "+esc(s.npc)+(s.side?" ✓":""))+primary("arrive","Nadpływa Admirał! →")
+}
+function boardInfo(){
+ const t=s.turn;
+ return '<div class="paper"><div class="line"><b>Latarnia '+["☆ ☆","★ ☆","★ ★"][t.lights]+'</b><b>'+(t.closed===t.round?"Droga do latarni zamknięta":"Droga otwarta")+'</b></div><div>'+
+ ['Schowek '+(t.key<0?"pusty":"· klucz na "+(t.key?"Rynku":"Molo")),t.cloud<0?"Chmura znikła":"Chmura · "+zones[t.cloud],"Lustro → "+(t.mirror?"woda":"miasto")].join("　/　")+'</div>'+
+ (t.asked?"<b>Admirał mówi, że odbity blask razi załogę.</b>":"")+(t.sender>=0?"<b>Sygnał czeka na odpowiedź • "+esc(s.signal)+"</b>":"")+'<small>'+esc(s.log.slice(-2).join("　•　"))+'</small></div>'
+}
+function fight(){
+ const t=s.turn,i=t.active;
+ return '<div class="eyebrow">Runda '+t.round+'　/　Admirał Ciemnooki</div><div class="paper"><b>„'+intent[Math.min(3,t.round-1)]+'”</b>'+(t.delay&&t.round===2?'Po tej rundzie spróbuję zamknąć drogę.':'')+'</div>'+
+ '<h2>'+esc(s.names[i])+' · '+zones[t.pos[i]]+'</h2><p>Przynieście dwa światła do latarni lub pomóżcie Admirałowi. Dlaczego zasłania oczy?</p>'+
+ '<small>'+(t.moved[i]?'✓ Po ruchu':'1 ruch')+'　•　'+(t.used[i]?'✓ Po akcji':'1 akcja')+'　•　'+mates[s.pets[i]]+(t.help[i]?' śpi':' czuwa')+'</small>'+
+ (t.sender>=0?'<b>Odpowiedzcie na znak • '+esc(s.signal)+'</b>':"")+
+ '<div class="row">'+legal(s).map(o=>btn("action",o.label,o.id==="pass"?"primary":o.id.startsWith("move")?"sub":"gold",o.id)).join("")+'</div>'+
+ '<details><summary>Jak wygrać? Trzy sposoby</summary><ol><li>Na Molo otwórzcie schowek. Na Rynku zabierzcie światło z chmury. Każde trzeba włożyć do latarni.</li><li>Zapytajcie Admirała o oczy i obróćcie lustro na Rynku.</li><li>Włóżcie jedno światło, nadajcie przy latarni swój znak i odpowiedzcie drugim bohaterem.</li></ol><p>Ruch i akcja w dowolnej kolejności. Kolejnego gracza włącza „Zakończ turę”. Po trzeciej rundzie Admirał odpoczywa. Czas na dokończenie próby jest nieograniczony.</p></details>'+btn("idea","Mamy własne rozwiązanie")
+}
+function camp(){
+ return '<div class="eyebrow">Ognisko · zwycięstwo</div><h2>Statek w porcie!</h2><p>'+esc(s.result)+'</p>'+quote("Nela","Admirał oddał lampy! I przysłał nam rachunek za ser. Co tu wpisać w rubryce „liczba myszy”?")+
+ '<p>Rozłóżcie koc. Wybierzcie wspólny skarb od załogi i opowiedzcie, co zapamiętacie z wyprawy.</p><div class="row">'+["Łuk Gwiazdy","Tarcza Odbić"].map(t=>btn("treasure",t,s.treasure===t?"chosen":"",t)).join("")+'</div>'+
+ field("memory","Do kroniki • pamiątka drużyny",s.memory,100)+
+ '<small>Sen rozpocznie nowy dzień. Aby wrócić później do ogniska, wystarczy zamknąć grę po zapisie.</small>'+primary("sleep","Śpimy do rana ☾")
+}
+function end(){
+ return '<div class="eyebrow">List od załogi</div><h2>Dzień dobry, budowniczowie!</h2><p class="hero">„'+esc(s.tower)+'” świeci na waszą cześć. Załoga pamięta znak. '+esc(s.signal)+'!</p>'+
+ quote("Nela","Dostałam od załogi najpiękniejszy prezent. Pudełko po waszym skarbie.")+'<div class="paper"><b>'+esc(s.treasure)+'</b>'+esc(s.memory||s.result)+'</div><p>'+esc(s.side?s.reward:s.npc+" czeka na kolejną wyprawę.")+'</p>'+btn("journal","Otwórz kronikę")+primary("again","Zagraj ponownie na tej mapie")
+}
+function gate(){
+ show("Za kulisami",'<p>Przekaż komputer dorosłemu. Tu planujemy niespodziankę. Wpisz słowo PORT, żeby odsłonić ustawienia.</p>'+field("gate","Słowo prowadzącego","",4)+primary("open","Odsłoń pracownię")+'<small>To zasłona przed przypadkowym podejrzeniem, bez ochrony hasłem.</small>')
+}
+function editor(){
+ show("Pracownia portu",'<p>Wybierz stanowisko, następnie kliknij wolne miejsce na szkicu. Zmieniasz pozycję znacznika. Kolejność drogi pozostaje stała.</p><div class="chart" id="editmap">'+coast(draft,true)+'</div><div class="row">'+zones.map((n,i)=>btn("place",n,i===point?"chosen":"",i)).join("")+'</div>'+
+ field("place","Gdzie gramy • "+zones[point],draft.places[point])+
+ '<small>Ustawcie trzy miejsca na jednym stole albo w pobliżu dorosłego. Znaczniki obrazują trasę w grze.</small>'+
+ '<div class="double">'+draft.starts.map((n,i)=>'<label>Start · '+esc(draft.names[i])+sel("Start",zones,n,i)+'</label>').join("")+'</div><small>Początkowe miejsca dotyczą kolejnego rozpoczęcia starcia.</small>'+box("secret","Sekret po zakończeniu budowy",draft.secret)+
+ '<h3>Postać poboczna</h3>'+field("npc","Imię",draft.npc)+
+ '<label>Gdzie czeka?'+sel("Miejsce",zones,draft.home)+'</label>'+box("quest","Zadanie poza ekranem",draft.quest)+box("reward","Co zmieni się rano?",draft.reward)+
+ primary("publish","Zapisz scenę i ukryj sekrety"))
+}
+function readEditor(){
+ for(const id of ["secret","npc","quest","reward"])draft[id]=val(id)||draft[id];
+ draft.places[point]=val("place")||draft.places[point]
+}
+function side(){
+ show(s.npc,'<div class="eyebrow">'+zones[s.home]+' • '+esc(s.places[s.home])+'</div><p class="hero">'+esc(s.quest)+'</p>'+(s.side?'<div class="hint">✓ Ukończono. Wróćcie tu po nocy.</div>':primary("solved","Dorosły potwierdza wykonanie")))
+}
+
+function saveMenu(){
+ show("Zapis gry",'<p>'+esc($("saveState").textContent)+'. Przy wznowieniu otwórz ten sam plik w tej samej przeglądarce. Przed zmianą komputera lub lokalizacji pliku pobierz kopię.</p>'+
+ primary("download","Pobierz kopię JSON")+btn("import","Wczytaj kopię z pliku")+'<small>Plik zawiera też sekret prowadzącego. Zachowaj go dla siebie.</small>'+btn("reset","Nowa gra i przywrócenie domyślnej mapy","danger"))
+}
+function leaveDialog(){modal.close();modal.replaceChildren();draft=null}
+function quiet(){if(window.speechSynthesis)speechSynthesis.cancel();reading=false;$("voice").textContent="▷ Posłuchaj"}
+function speak(){
+ if(reading)return quiet();
+ if(!window.speechSynthesis)return say("Przeczytajcie tekst wspólnie.");
+ const t=Array.from($("story").querySelectorAll("h2,p,.paper")).filter(el=>!el.closest("details")&&!el.querySelector("select")).map(el=>el.innerText).join(". ");
+ const u=new SpeechSynthesisUtterance(t);u.lang="pl-PL";
+ u.voice=speechSynthesis.getVoices().find(v=>v.lang.startsWith("pl")&&v.localService)||null;
+ reading=true;$("voice").textContent="■ Zatrzymaj";
+ u.onend=u.onerror=()=>{if(reading){reading=false;$("voice").textContent="▷ Posłuchaj"}};
+ speechSynthesis.speak(u)
+}
+function handle(a,v){
+ if(a==="voice")return speak();
+ if(a.startsWith("post")){if(reading)quiet();return post(a,v)}
+ if(a==="help")return show("Pierwsza wyprawa",'<p>Usiądźcie razem przy komputerze. Każde dziecko wybiera bohatera. Przy jednym dziecku drugą rolę bierze dorosły.</p><div class="paper"><b>Na stole lub w pokoju</b><ol><li>Narysujcie trzy kartki • Molo, Rynek, Latarnia. Na Molo połóżcie klucz i papierową gwiazdkę, drugą schowajcie na Rynku pod kartką z chmurą.</li><li>Zbudujcie latarnię z pudełka. Wybierzcie własny sygnał powrotu.</li><li>Podczas gry przesuwajcie też papierowe gwiazdki. Po każdym ruchu w świecie wybierajcie akcję na ekranie.</li></ol></div><p>Można zagrać w całości myszką. Ustawienia dla dorosłego znajdziesz pod przyciskiem „Prowadzący”. Po przygotowaniu zamknij je przed przekazaniem komputera dzieciom.</p>'+primary("close","Zaczynamy!"));
+ if(reading)quiet();
+ if(a==="close")return leaveDialog();
+ if(a==="gm")return gate();
+ if(a==="open"){
+  if(val("gate").toUpperCase()!=="PORT"){ $("gate").focus();return }
+  point=0;draft=JSON.parse(JSON.stringify(s));return editor()
+ }
+ if(a==="place"){readEditor();point=+v;return editor()}
+ if(a==="publish"){
+  readEditor();
+  if(draft.quest!==s.quest||draft.npc!==s.npc)draft.side=false;
+  s=draft;leaveDialog();say("Scena zapisana. Można zaprosić dzieci.")
+ }
+ if(a==="side")return side();
+ if(a==="solved"&&!s.side){s.side=true;log(s,s.npc+" • zadanie wykonane");leaveDialog();say("Rano przyjdzie wiadomość!")}
+ if(a==="loc"){
+  const i=+v;
+  return show(zones[i],'<p>Wasze miejsce • '+esc(s.places[i])+'</p><p>'+["Tu przybijają statki. Znajdziecie tu schowek na światło.","Na środku targu stoi wielkie lustro.","Tu stoi wasza latarnia. "+esc(s.tower)][i]+'</p>'+(i===s.home?btn("side","Porozmawiaj • "+esc(s.npc)):"")+(s.phase==="fight"&&legal(s).some(o=>o.id==="move"+i)?primary("action","Przejdź tutaj","move"+i):""))
+ }
+ if(a==="journal")return show("Kronika drużyny",'<p>'+esc(s.names.join(" i "))+'　•　'+esc(s.tower)+'</p>'+(s.log.length?'<ol>'+s.log.map(t=>'<li>'+esc(t)+'</li>').join("")+'</ol>':'<p>Pierwszy wpis powstanie po ukończeniu latarni.</p>')+btn("download","Pobierz zapis gry"))
+ if(a==="save")return saveMenu();
+ if(a==="download"){
+  const url=URL.createObjectURL(new Blob([JSON.stringify(s)],{type:"application/json"})),link=document.createElement("a");
+  link.href=url;link.download="Port-Gwiazd-zapis.json";link.click();setTimeout(()=>URL.revokeObjectURL(url),2000);return
+ }
+ if(a==="import")return $("importer").click();
+ if(a==="reset"||a==="again"){
+  if(!confirm("Rozpocząć nową grę? Bieżący zapis zostanie zastąpiony."))return;
+  const old=s;s=fresh();blocked=false;
+  if(a==="again")for(const k of ["names","points","starts","places","tower","color","signal","npc","home","secret","quest","reward"])s[k]=old[k];
+  leaveDialog()
+ }
+ if(a==="color")s.color=colors[+v];
+ if(a==="signal")s.signal=signals[+v];
+ if(a==="built"){
+  for(const id of ["name0","name1","tower","signal"])if(!val(id)){ $(id).focus();return say("Uzupełnijcie puste pole.") }
+  s.phase="gear"
+ }
+ if(a==="back")s.phase="build";
+ if(a==="ready"){s.phase="reveal";log(s,"Zbudowaliśmy latarnię „"+s.tower+"”. Znak • "+s.signal)}
+ if(a==="arrive"){s.phase="fight";s.turn=startTurn();s.turn.pos=[...s.starts];log(s,"Admirał próbuje zabrać światło.")}
+ if(a==="action"){
+  if(modal.open)leaveDialog();if(!act(s,v))return;
+  if(v==="ask"&&s.phase==="fight")return renderWithClue()
+ }
+ if(a==="idea")return show("Wasze rozwiązanie",box("idea","Jak sprowadziliście statek do portu?","")+primary("accept","Dorosły zatwierdza zakończenie"))
+ if(a==="accept"&&s.phase==="fight"){
+  if(!val("idea"))return $("idea").focus();
+  win(s,"Pomysł drużyny • "+val("idea"));leaveDialog()
+ }
+ if(a==="treasure")s.treasure=v;
+ if(a==="sleep"){
+  if(!s.treasure)return say("Najpierw wybierzcie wspólny skarb.");
+  s.phase="end";log(s,"Noc w obozie • "+s.treasure+" • "+s.memory);
+  if(s.side)log(s,s.reward)
+ }
+ render()
+}
+function renderWithClue(){
+ render();show("Admirał Ciemnooki","<p class='hero'>„Lustro razi moją załogę! Myślałem, że muszę schować wszystkie światła. Znacie lepszy sposób?”</p>")
+}
+document.addEventListener("input",e=>{
+ const id=e.target.id;if(!["tower","signal","memory","name0","name1"].includes(id))return;
+ if(id.startsWith("name"))s.names[+id[4]]=e.target.value.trim();else s[id]=e.target.value.trim();
+ $("crew").innerHTML=crew();save()
+});
+document.addEventListener("change",e=>{
+ const k=e.target.dataset.pick,i=+e.target.dataset.i,v=+e.target.value;
+ if(!k)return;
+ if(k==="Start"){draft.starts[i]=v;return}
+ if(k==="Miejsce"){draft.home=v;return}
+ if(k==="Broń")s.weapons[i]=v;
+ if(k==="Pomocnik"){s.pets[i]=v;s.pets[1-i]=1-v}
+ render()
+});
+document.addEventListener("click",e=>{
+ const b=e.target.closest("[data-a]");
+ if(b)return handle(b.dataset.a,b.dataset.v);
+ const map=e.target.closest("#editmap");
+ if(!map)return;
+ const r=map.getBoundingClientRect(),x=Math.round((e.clientX-r.left)*100/r.width),y=Math.round((e.clientY-r.top)*100/r.height);
+ if(x<11||x>89||y<36||y>78||draft.points.some(([a,b],i)=>i!==point&&Math.hypot((a-x)*1.5,b-y)<30)){
+  $("editmap").nextElementSibling.setAttribute("title","Wybierz wolne miejsce.");
+  const m=map.querySelector(".warning")||document.createElement("span");m.className="warning";m.textContent="Wybierz wolne miejsce bliżej środka.";map.append(m);setTimeout(()=>m.remove(),2100);return
+ }
+ draft.points[point]=[x,y];map.innerHTML=coast(draft,true)
+});
+$("importer").onchange=async e=>{
+ const f=e.target.files[0];e.target.value="";if(!f)return;
+ try{
+  if(f.size>150000)throw Error();
+  const x=JSON.parse(await f.text());if(!valid(x))throw Error();
+  if(!confirm("Wczytać tę przygodę zamiast bieżącego zapisu?"))return;
+  s=x;blocked=false;leaveDialog();render();say("Wczytano zapis")
+ }catch{leaveDialog();say("Niepoprawny zapis. Bieżąca gra jest bez zmian.")}
+};
+modal.addEventListener("cancel",e=>{e.preventDefault();leaveDialog()});
+$("mark").innerHTML=icon("compass");
+render()
+</script><script>// Wymiana gotowych elementów opowieści przez dorosłych. Bez sieci i profili publicznych.
+const clubs=[
+ ["♫ Muzyka","Orkiestra na molo","Wymyślcie początek melodii. Wystukajcie go na stole.","Posłuchajcie początku, powtórzcie go razem i wymyślcie zakończenie.",["dwa klaśnięcia","stuk i szelest","trzy ciche pstryknięcia"],["głośne ta-dam","mruczący refren","wielka cisza i ukłon"]],
+ ["✎ Rysowanie","Zwierzak z dwóch stron","Narysujcie górę stworka. Zróbcie mu znak szczególny.","Odtwórzcie górę z opisu. Dorysujcie dół i pokażcie, jak stworzenie się porusza.",["kocie uszy","smoczy czubek","rogi z liści"],["płetwy w kaloszach","kółka od walizki","ogon jak sprężyna"]],
+ ["⚙ Wynalazki","Poczta przez ocean","Z papieru zbudujcie maszynę, która przewiezie list. Wybierzcie napęd.","Zbudujcie własną wersję maszyny. Pokażcie, jak dostarczy list na ląd.",["żagiel z gazety","mechaniczne łapki","koło z tektury"],["zjeżdżalnia listów","port na poduszce","winda z koperty"]],
+ ["☘ Przyroda","Hotel dla skrzatów","Wybierzcie wzór dachu. Znajdźcie go w otoczeniu lub narysujcie.","Zaprojektujcie wejście pasujące do dachu. Narysujcie szyld hotelu.",["żyłki liścia","paski jak u pszczoły","łuski szyszki"],["drzwi w kształcie kropli","tunel z płatków","brama z wąsami"]]
+];
+const replies=["Dzięki za wspólną zabawę!","Wasz pomysł nas zainspirował!","Przybijamy wam wirtualną piątkę!"];
+const postKey="port-poczta-v1";
+function stamp(body){
+ const c=Array.from(body).reduce((a,d,i)=>a+(+d)*(i%2?3:1),0)%10;
+ return body+c
+}
+function parseCard(code){
+ if(typeof code!=="string"||!/^1[0-3][0-2][0-9]{3}(?:[0-2][0-2])?[0-9]$/.test(code)||stamp(code.slice(0,-1))!==code)return null;
+ return {club:+code[1],a:+code[2],b:code.length===9?+code[6]:null,thanks:+code[7],base:code.slice(0,6)}
+}
+let mail={out:[],received:[],album:[]},topic=0,stampChoice=0,thank=0,letter="",paperError="";
+try{
+ const m=JSON.parse(localStorage.getItem(postKey));
+ if(m&&["out","received","album"].every(k=>Array.isArray(m[k])&&m[k].length<=100&&m[k].every(v=>parseCard(v)&&v.length===(k==="album"?9:7))))mail=m
+}catch{}
+function postSave(){
+ try{localStorage.setItem(postKey,JSON.stringify(mail))}
+ catch{paperError="Brak trwałego zapisu poczty. Przepiszcie kod na papier."}
+}
+function address(code){
+ const p=parseCard(code),g=clubs[p.club];
+ return '<div class="paper"><b>'+g[1]+'</b>'+g[4][p.a]+(p.b==null?'':' + '+g[5][p.b]+'<p>'+replies[p.thanks]+'</p>')+
+ '<strong class="stamp">'+code+'</strong></div>'
+}
+function options(a,values){return values.map((v,i)=>btn(a,v,"",i)).join("")}
+function mailHome(msg=""){
+ show("Poczta Kuzynów",'<div class="hint">Dwa domy albo dwie grupy w klasie mogą zagrać o różnych porach. Przekazujcie przez dorosłego wyłącznie kod pocztówki. Zapis gry zostaje u was.</div>'+
+ (msg?'<b>'+msg+'</b>':'')+'<h3>Rozpocznijcie wspólną misję</h3><div class="double">'+options("postStart",clubs.map(c=>c[0]))+'</div>'+
+ '<h3>Macie kod?</h3>'+field("postCode","Zaproszenie (7 cyfr) lub odpowiedź (9 cyfr)","",12)+primary("postRead","Otwórz pocztówkę")+
+ '<small>Na jednym komputerze przepiszcie zaproszenie na kartkę i przekażcie klawiaturę drugiej grupie. Kody są umowne i nie potwierdzają tożsamości.</small>'+
+ '<details><summary>Wysłane zaproszenia ('+mail.out.length+')</summary>'+mail.out.slice().reverse().map(address).join("")+'</details>'+
+ '<details><summary>Do dokończenia ('+mail.received.length+')</summary>'+mail.received.map(code=>btn("postOpen",clubs[parseCard(code).club][1]+" · "+code,"",code)).join("")+'</details>'+
+ '<details><summary>Album wspólnych misji ('+mail.album.length+')</summary>'+mail.album.slice().reverse().map(address).join("")+'</details>'+
+ '<small>Na wspólnym komputerze archiwum widzą kolejne grupy. Poczta ma osobny zapis lokalny do 100 kart w każdej sekcji. Nie trafia do kopii JSON.</small>'+
+ btn("postClear","Wyczyść pocztę tego stanowiska","danger")+'<small>'+paperError+'</small>')
+}
+function replyPage(code){
+ letter=code;
+ const p=parseCard(code),g=clubs[p.club];
+ show(g[1],'<b>Druga część • wasza kolej</b>'+address(code)+'<p>'+g[3]+'</p><p>Odłóżcie ekran. Gdy skończycie, wybierzcie drugą część pomysłu.</p>'+options("postFinish",g[5]))
+}
+function rememberCard(code){
+ if(!mail.album.includes(code))mail.album=[...mail.album,code].slice(-100);
+ mail.received=mail.received.filter(k=>parseCard(k).base!==parseCard(code).base);postSave()
+}
+function post(a,v){
+ if(a==="postHome")return mailHome();
+ if(a==="postClear"){
+  if(confirm("Usunąć lokalne zaproszenia i pocztówki? Gra zostanie zachowana.")){mail={out:[],received:[],album:[]};postSave();mailHome()}
+  return
+ }
+ if(a==="postStart"){
+  topic=+v;const g=clubs[topic];
+  return show(g[1],'<b>Pierwsza część • wspólny pomysł</b><p>'+g[2]+'</p><p>Najpierw spróbujcie na żywo. Potem zaznaczcie, co przekażecie drugiej grupie.</p>'+options("postMake",g[4]))
+ }
+ if(a==="postMake"){
+  let code;
+  do{code=stamp("1"+topic+v+String(Math.floor(Math.random()*1000)).padStart(3,"0"))}
+  while(mail.out.includes(code)||mail.album.some(c=>c.startsWith(code.slice(0,6))));
+  mail.out=[...mail.out,code].slice(-100);postSave();
+  return show("Zaproszenie gotowe",address(code)+'<p>Przekażcie siedem cyfr dorosłemu. Druga grupa wpisze je w Poczcie Kuzynów i odeśle dziewięć cyfr.</p><small>'+paperError+'</small>'+primary("postHome","Wróć do poczty"))
+ }
+ if(a==="postOpen")return replyPage(v);
+ if(a==="postRead"){
+  const code=val("postCode").replace(/\s/g,""),p=parseCard(code);
+  if(!p)return mailHome("Sprawdźcie cyfry. Ten kod nie pasuje do pocztówki.");
+  if(p.b!==null){
+   if(!mail.out.includes(stamp(p.base)))return mailHome("Odpowiedź jest dla innego zaproszenia. Otwórzcie ją tam, gdzie powstała pierwsza część.");
+   rememberCard(code);
+   return show("Mamy komplet!",address(code)+'<p>Odegrajcie lub narysujcie obie części razem. Przy następnym spotkaniu pokażcie sobie, jak każda grupa wyobraziła sobie całość.</p>'+primary("postHome","Zobacz pocztę"))
+  }
+  if(!mail.received.includes(code))mail.received=[...mail.received,code].slice(-100);
+  postSave();return replyPage(code)
+ }
+ if(a==="postFinish"){
+  stampChoice=+v;
+  return show("Dołączcie pozdrowienie",options("postThanks",replies))
+ }
+ if(a==="postThanks"){
+  const code=stamp(parseCard(letter).base+stampChoice+v);rememberCard(code);
+  return show("Odpowiedź gotowa",address(code)+'<p>Przekażcie dziewięć cyfr przez rodzica lub nauczyciela. Pierwsza grupa wpisze je w Poczcie Kuzynów.</p><small>'+paperError+'</small>'+primary("postHome","Wróć do poczty"))
+ }
+}
+</script></body></html>

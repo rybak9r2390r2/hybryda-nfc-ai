@@ -1,8 +1,8 @@
 # Dolina Iskierki • księga gry i przewodnik do dalszej pracy
 
-**Wersja 1.2 • 22 grudnia 2026 • etap twórczy, bez wdrażania zmian w grze**
+**Wersja 1.3 • 22 grudnia 2026 • pierwszy grywalny rozdział PC**
 
-Repozytorium [rybak9r2390r2/hybryda-nfc-ai](https://github.com/rybak9r2390r2/hybryda-nfc-ai/tree/android/wyprawa) · gałąź `android/wyprawa` · sprawdzony punkt odniesienia `a1cb30a15bd32a07c4c8badea48fae9786de9d7c`.
+Repozytorium [rybak9r2390r2/hybryda-nfc-ai](https://github.com/rybak9r2390r2/hybryda-nfc-ai/tree/android/wyprawa) · gałąź `android/wyprawa` · sprawdzony punkt odniesienia `bb671c9e9f3d9279eeb693ada8d4dfb0560c87b9`.
 
 > **Gdyby z całej gry została jedna scena.** Dwoje dzieci kuca obok kartonu. Ze środka słychać cichutkie mruczenie. Jedno odtwarza rytm łapkami, drugie przytyka do pudełka papierowy klucz. Z kartonu odzywa się bardzo poważny głos. „Dziękuję za otwarcie drzwi. Czy możecie je teraz zamknąć? Chcę wejść jeszcze raz”. Dzieci wybuchają śmiechem. Telefon przez cały czas trzyma dorosły.
 
@@ -10,9 +10,9 @@ Repozytorium [rybak9r2390r2/hybryda-nfc-ai](https://github.com/rybak9r2390r2/hyb
 
 Skopiuj poniższy akapit razem z plikiem albo wskaż ten plik w repozytorium.
 
-> Przejmujesz rodzinną grę „Dolina Iskierki” w projekcie Hybryda NFC-AI. Przeczytaj tę księgę w całości. Rozmawiamy po polsku. Na razie prowadzimy burzę mózgów. Zachowaj kod i istniejące zapisy bez zmian. Najpierw porównaj stan gałęzi android/wyprawa z rozdziałem 3. W kilku zdaniach powiedz, co istnieje, co jest makietą i co pozostaje pomysłem. Zaproponuj jedną scenę do wspólnego dopracowania. Dopiero po wyraźnym poleceniu budowy wdrażaj uzgodniony fragment. Każdą nowość trzeba móc przetestować na jednym komputerze bez telefonu i zakupów. Nie uruchamiaj samoczynnie okien ani plików BAT u użytkownika. Przy zmianach wykonaj testy bez okien i napisz, czego nie sprawdziłeś na żywo. Nie publikuj zmian na main. Nie modyfikuj Planera2. Jeżeli nie widzisz repozytorium, korzystaj z opisu poniżej i zaznacz, że stan kodu pozostaje niezweryfikowany.
+> Przejmujesz rodzinną grę „Dolina Iskierki” w projekcie Hybryda NFC-AI. Przeczytaj tę księgę w całości. Rozmawiamy po polsku. Użytkownik zlecił budowę na komputerze. Zacznij od rozdziału 20, sprawdź stan repozytorium i zachowaj istniejące zapisy. Wcześniejsze plany opisują historię pomysłów. Android czeka do sprawdzenia zabawy na PC. Każdą nowość trzeba móc przetestować na jednym komputerze bez telefonu i zakupów. Nie uruchamiaj samoczynnie okien ani plików BAT u użytkownika. Przy zmianach wykonaj testy bez okien i napisz, czego nie sprawdziłeś na żywo. Nie publikuj zmian na main. Nie modyfikuj Planera2. Jeżeli nie widzisz repozytorium, korzystaj z opisu poniżej i zaznacz, że stan kodu pozostaje niezweryfikowany.
 
-**Punkt wznowienia.** Wysłuchaliśmy nagrania z testów rodzinnych. Efekty zwierzęce sprawdzają się lepiej niż odczytywanie ich liter przez lektora. Na dziś najbardziej interesuje nas, jak napisać zabawną obsadę i dać dzieciom pole do odegrania własnych pomysłów. Szczególne życzenie rodziny to kotek. Najnowszy priorytet to projektowanie kampanii na mapie. Zacznij od rozdziałów 16–19. Rozdziały 11–15 opisują pracownię i kampanię, do której należą nowe pomysły. Robocze imiona, teksty i liczby w części twórczej można zmienić.
+**Punkt wznowienia.** [Port Gwiazd](pc/README.md) i Poczta Kuzynów są grywalne na komputerze. Zacznij od rozdziału 20. Wspólne zainteresowania, życzliwość i kontakt na odległość bez obowiązku posiadania telefonu są priorytetem.
 
 ## 2. Co ma zostać w pamięci po zabawie
 
@@ -538,3 +538,40 @@ Po trzeciej rundzie Admirał ma dość biegania w za dużych kaloszach. Siada, z
 **Najmniejsza przyszła próba po zgodzie na budowę.** Na jednym komputerze dorosły umieszcza port i dwa pionki, dzieci projektują własny znak latarni we wspólnym widoku, a MG podłącza ukrytą odpowiedź. Po przełączeniu na widok graczy sprawdzamy, czy sekret nie wycieka. Rozgrywamy tę samą scenę raz bez sprzętu, raz z Kamykiem, raz z nowym pomysłem dzieci. Po zapisie i wznowieniu latarnia zachowuje nazwę, działanie i ujawnione sekrety. Nie zaczynamy od budowania wszystkich ośmiu broni.
 
 **Trzy pytania po próbie.** „Co zrobiliście sami, co potem naprawdę zadziałało?”, „Której rzeczy chcielibyście spróbować następnym razem?” oraz „Co was zaskoczyło?”. Jeśli dzieci wymienią własną konstrukcję, jedną broń i choć jedną niespodziankę, warto rozwijać ten kierunek.
+
+## 20. Aktualny stan • Port Gwiazd i Poczta Kuzynów
+
+**To jest punkt wznowienia po zgodzie na budowę.** Ograniczenia z wcześniejszych etapów burzy mózgów opisują poprzednie wersje. Celem jest całościowa próba gry na komputerze. Aplikacje mobilne planujemy po sprawdzeniu tego etapu z rodziną.
+
+### Działa na PC
+
+- [Port-Gwiazd.zip](pc/Port-Gwiazd.zip) zawiera samodzielny rozdział, START.bat i instrukcję. Można również pobrać sam [Port-Gwiazd.html](pc/Port-Gwiazd.html). Otwiera się lokalnie bez serwera. To osobny rozdział z własnym zapisem, bez ingerencji w starszą kampanię, Androida i studio głosów.
+- Pracownia jednego portu, trzy ruchome punkty, ustawianie startu dwojga bohaterów, postać poboczna z zadaniem i konsekwencją, prywatny podgląd sekretu za umowną zasłoną PORT. Dzieci nazywają latarnię, dobierają barwę i sygnał. Można budować także z pudełka.
+- Bez broni lub z Mieczem Przecinka i Tarczą Odbić. Pomocnicy Nela i Kamyk. Kolejność tur jest stała. Admirała można pokonać przez odzyskanie świateł, rozmowę i obrócenie lustra lub sygnał dzieci. Dorosły może zaakceptować inną drogę. Ognisko, wybór pamiątki, poranek i kronika. Automatyczny zapis lokalny oraz eksport i import JSON. To nie jest jeszcze pełna wieloaktowa kampania ani swobodny kreator dowolnych światów.
+- Opcjonalny lektor przeglądarkowy. Dźwięk zależy od urządzenia. Obecny rozdział nie łączy się ze stacjami głosowymi, NFC ani AR.
+
+### Poczta Kuzynów • razem mimo odległości
+
+Pozwól dzieciom zrobić coś dla siebie nawzajem bez prywatnych kont, telefonów i konieczności spotkania się online o konkretnej godzinie. Podstawowa jednostka kontaktu to współautorstwo. Jedna grupa zaczyna dzieło. Druga je kończy. Obie mogą odtworzyć efekt przy swoim stole. Przy kolejnym spotkaniu można porównać, jak każda wyobrażała sobie ten sam opis.
+
+1. Na komputerze rodzica wybierz „Poczta Kuzynów”, a potem muzykę, rysowanie, wynalazki lub przyrodę. Wykonajcie pierwszą część zabawy i wybierzcie jeden z trzech motywów.
+2. Rodzic przekaże 7 cyfr drugiemu dorosłemu własnym kanałem. W klasie nauczyciel przekaże kartkę innej grupie. Ten sam komputer wystarczy do przeprowadzenia obu połówek po kolei.
+3. Druga grupa wpisuje kod w tej samej wersji gry, odgrywa motyw i tworzy własne zakończenie. Wybiera jeden z trzech życzliwych zwrotów. Dorosły przekazuje odpowiedź złożoną z 9 cyfr.
+4. Pierwsza grupa wpisuje odpowiedź na swoim stanowisku. W albumach zostaje wspólny opis. Kod nie niesie zdjęcia, rysunku, nagrania, imienia ani swobodnej wiadomości. Wysłanie kodu jest zadaniem dorosłego. Aplikacja nie wysyła go przez sieć. Nie udostępniaj kopii zapisu ani prywatnych danych.
+5. Oddzielny magazyn poczty jest lokalny dla danego pliku i przeglądarki. Nie jest częścią eksportu świata. Maksymalnie 100 wpisów w każdej sekcji. Liczba kontrolna wykrywa pojedynczą pomyłkę cyfry. Kody nie uwierzytelniają nadawcy, mogą być ponownie użyte i nie są globalnie unikalne. Służą rodzinie lub jednej nadzorowanej grupie.
+
+### Szkolny wariant do wypróbowania
+
+Dwie grupy przy stolikach, kilka kartek, jeden komputer nauczyciela. Każda dostaje z góry inną rolę. W drugiej rundzie zamiana. Nauczyciel rozdziela zaproszenia bez publicznego wybierania, kto z kim chce grać. Zapewnia kartę zastępczą i własną odpowiedź dla osoby, której para jest nieobecna. Dziecko może odmówić udziału lub wybrać rolę rysownika czy konstruktora. Zakończenie nie zależy od liczby otrzymanych wiadomości. Archiwum jest wspólne na danym stanowisku i można je wyczyścić oddzielnie od gry.
+
+W poczcie nie ma otwartego czatu, obcych kontaktów, publicznych rankingów, reakcji oceniających, obserwujących ani zegara odpowiedzi. Ogranicza to możliwe zachowania w samym programie. Nadal potrzebna jest uwaga dorosłego, np. przy pomijaniu kogoś w grupie lub komentowaniu rysunków na żywo.
+
+### Następne pomysły do uzgodnienia z rodziną
+
+- **Listy zmieniające świat.** Kociak z uszami narysowanymi u jednych kuzynów i sprężynowym ogonem wymyślonym u drugich pojawia się w porcie obu rodzin. Za tydzień wspólnie wybierają mu dom. Na razie w albumie zapisuje się połączenie opisów.
+- **Festiwal klas.** Jeden stolik buduje orkiestrę, drugi scenografię, trzeci tworzy zwierzęta. Finałem jest wspólny spektakl na żywo. Nie wyłaniamy najlepszej grupy.
+- **Poczta na wyjazd.** Wydruk krótkich kart z grafiką dla młodszych oraz wczytanie papierowego zaproszenia po powrocie. Przenoszenie albumu pomiędzy aktualizacjami i wersjonowanie formatu kodów przed rozbudową katalogu.
+
+### Kontynuacja techniczna
+
+Źródła w [pc/](pc/). Edytuj szablon i moduły, następnie generuj HTML i ZIP przez `python pc/build.py`. Polecenia `node pc/test.cjs` i `python pc/check.py` uruchamiają odpowiednio symulacje zasad oraz testy paczki w Chrome z Playwright. Sprawdzono sześć scenariuszy reguł i 600 losowych przebiegów, widoki przy pięciu szerokościach, powrót do tury, przeniesienie zapisu oraz obieg pocztówki między dwoma izolowanymi profilami. Do sprawdzenia z ludźmi pozostają czas i zrozumiałość gry, dźwięk, działanie na komputerze szkoły oraz kontakt między realnymi domami. Nie ma jeszcze sieciowego serwera wspólnej kampanii.

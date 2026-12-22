@@ -26,7 +26,9 @@ export class MapController {
     this.map.attributionControl?.setPrefix('');
     if (plan) {
       this.bounds = L.latLngBounds([0, 0], [m.height, m.width]);
-      L.rectangle(this.bounds, { stroke: false, fillColor: '#fff', fillOpacity: 1, interactive: false }).addTo(this.map);
+      // Kartka ma własną warstwę pod rysunkiem, inaczej by go zasłoniła.
+      this.map.createPane('paper').style.zIndex = 150;
+      L.rectangle(this.bounds, { pane: 'paper', stroke: false, fillColor: '#fff', fillOpacity: 1, interactive: false }).addTo(this.map);
       if (image) L.imageOverlay(image, this.bounds, { className: 'plan' }).addTo(this.map);
     } else {
       this.bounds = null;
@@ -54,7 +56,7 @@ export class MapController {
   reveal(o) {
     if (!o) return;
     const b = L.latLngBounds(o.pos ? [o.pos] : o.points);
-    if (!this.map.getBounds().pad(-0.12).contains(b)) { if (o.pos) this.map.panTo(o.pos); else this.map.fitBounds(b, { padding: [60, 60], maxZoom: 18 }); }
+    if (!this.map.getBounds().pad(-0.12).contains(b)) { if (o.pos) this.map.panTo(o.pos); else this.map.fitBounds(b, { padding: [60, 60], maxZoom: this.map.getZoom() }); }
   }
   locate() { this.map.locate({ setView: true, maxZoom: 18, enableHighAccuracy: true }).once('locationerror', () => this.on.noLocation()); }
   zoom(n) { this.map.setZoom(this.map.getZoom() + n); }
@@ -96,7 +98,8 @@ export class MapController {
       const on = a.id === sel;
       const g = L.polygon(a.points, { color: on ? HOT : a.nogo ? '#c2261b' : a.color, weight: on ? 6 : 4, dashArray: a.nogo ? '4 10' : null, fillColor: a.nogo ? '#c2261b' : a.color, fillOpacity: a.nogo ? 0.22 : land ? 0.5 : 0.25, bubblingMouseEvents: false });
       pick(g, a).addTo(this.shapes);
-      L.marker(center(a.points), { interactive: false, icon: L.divIcon({ className: 'maplabel', iconSize: [0, 0], html: text((a.nogo ? 'Nie wchodzimy: ' : '') + named(a), 'arealabel') }) }).addTo(this.shapes);
+      const c = center(a.points);
+      L.marker([Math.max(...a.points.map((x) => x[0])), c[1]], { interactive: false, icon: L.divIcon({ className: 'maplabel', iconSize: [0, 0], html: text((a.nogo ? 'Nie wchodzimy: ' : '') + named(a), 'arealabel') }) }).addTo(this.shapes);
     }
     for (const r of p.routes.filter(mine)) {
       const on = r.id === sel;

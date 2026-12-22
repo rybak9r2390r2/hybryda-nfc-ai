@@ -51,7 +51,7 @@ export function faceSvg(look, size = 48) {
     blot: smile, human: smile, robot: `<path d="M48 80H72" stroke="${INK}" stroke-width="4" stroke-linecap="round"/><path d="M60 66L74 52" stroke="#e4572e" stroke-width="4" stroke-linecap="round"/>`,
   }[s] || `<ellipse cx="60" cy="81" rx="21" ry="14" fill="${l}"/><path d="M54 75H66L60 81Z" fill="${INK}"/><path d="M50 86Q56 91 60 84Q64 91 70 86" fill="none" stroke="${INK}" stroke-width="3" stroke-linecap="round"/>`;
   const top = {
-    beret: '<path d="M28 34Q32 6 66 9Q100 11 94 33Q62 23 28 34" fill="#2b2458"/><circle cx="66" cy="8" r="5" fill="#ffc93c"/>',
+    beret: '<path d="M28 34Q32 6 66 9Q100 11 94 33Q62 23 28 34" fill="#5a4bb8"/><circle cx="66" cy="8" r="5" fill="#ffc93c"/>',
     crown: '<path d="M34 34L30 8L46 20L60 4L74 20L90 8L86 34Z" fill="#ffc93c"/><path d="M34 34L33 27H87L86 34Z" fill="#e89b1c"/><circle cx="60" cy="24" r="4" fill="#e0416b"/>',
     wizard: '<path d="M40 30L66 -2L82 30Z" fill="#4b3fa0"/><ellipse cx="60" cy="31" rx="42" ry="7" fill="#2b2458"/><path d="M62 12L65 18L71 19L66 23L67 29L62 26L57 29L58 23L53 19L59 18Z" fill="#ffc93c"/>',
     admiral: '<path d="M10 34Q34 -4 60 6Q86 -4 110 34Q60 18 10 34Z" fill="#2b2458"/><path d="M14 32Q60 15 106 32" fill="none" stroke="#ffc93c" stroke-width="4"/><circle cx="60" cy="15" r="6" fill="#ffc93c"/>',

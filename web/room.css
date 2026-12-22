@@ -59,3 +59,19 @@ blockquote:empty{display:none}
  [data-count="12"] small{font-size:11px;overflow-wrap:anywhere}
  .card:after{left:9px;font-size:10px}}
 @media(prefers-reduced-motion:reduce){.card{transition:none}}
+
+#quest{background:linear-gradient(130deg,#303e37,#162630);border-color:#807150;display:grid;gap:6px;width:100%;text-align:left;color:#ffe4ae;padding:14px}
+#quest b{font:19px Georgia}
+#chapter{color:#c3d6cc;font-size:12px}
+#runes{color:#e9ba73;letter-spacing:3px}
+#quest:disabled{opacity:1;cursor:default}
+#boardTools{text-align:center}
+#screen[data-screen^=board]{cursor:pointer}
+#fire{background:#713a2e}
+@media(min-width:1050px){.frame:has([data-screen^=board]) #screen{width:440px}}
+@media(max-width:1030px){#quest{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;flex-wrap:wrap}}
+
+#buddy{color:#abd6c4;font-size:13px;margin:12px 0}
+.field{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
+.field button[aria-pressed=true]{background:#255449;color:#fff4d2}
+@media(max-width:720px){.field{grid-template-columns:repeat(2,1fr)}}

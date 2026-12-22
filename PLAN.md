@@ -2,18 +2,30 @@
 
 Zasada: 100% Simulation-First. Brak zakupów i sprzętu, dopóki symulator nie działa idealnie.
 
+## Wydanie wirtualne 2B.3
+
+Stan bieżący ma pierwszeństwo przed historycznymi notatkami etapów poniżej.
+
+- H0–H1. Chrome, testy rdzenia, bot i symulacja sieci. Poprawiono przerwanie gestu, odświeżenie, pauzę, czas ładowania i animację Ołtarza.
+- H2–H3. Nowy widok, glify 12 kart, instrukcje trybów, Warsztat, obsługa klawiatury, animowane ładowanie i cztery symulowane czujniki. Brakuje m.in. Halla i symulacji usterek urządzeń.
+- H4–H8 częściowo. Jeden lokalny profil, punkty kontrolne, widok run, funkcje Pilota, gotowe wypowiedzi, wybór zachowań w lesie. Pozostają profile graczy, podłączenie opcjonalnego modelu, pełna integracja MikroNauki i rozbudowa świata.
+- H9 i H11 w pierwszej wersji. Podziemia 8 × 8 lub 10 × 10, A* do ruchu goblina po polach, kampania „Iskierka i pięć zaginionych run”. Brak obliczeń geometrii fizycznych podstawek.
+- H10, H12, H13 w planie. Wirtualna mechanika, rekwizyty, edycja scenariuszy i końcowy odbiór. Bez zakupów.
+- Weryfikacja 22 grudnia 2026. 99 testów pytest, 500 × 200 kroków bota, symulacja strat sieci, przejście kampanii w Chrome. Szerokości 360 i 1280 px dla ośmiu wcześniejszych trybów, plansza i kampania sprawdzone na komputerze. Pilot MG otwarty w widoku 390 px.
+- Nowe komunikaty wejściowe: card_cancel (slot), adventure (wejście do bieżącego rozdziału), board_move (cell liczony wierszami od zera), campaign_restart (tylko po finale). set_mode obsługuje board i opcjonalne size. Render dodaje mode, rules, buddy i adventure. Zostaje HTTP + SSE.
+
 ## Status etapów
 
 | Etap | Zakres | Status |
 |------|--------|--------|
 | 1A | Symulator w przeglądarce, 4 karty, JSON, TTS, tryb „Skaner i Ładowanie” | GOTOWE (zweryfikowane w przeglądarce) |
-| 1B | Mini-gry, Bot-Tester, symulowane czujniki | GOTOWE (do weryfikacji wyglądu w przeglądarce) |
-| 2A | 12 kart i pełne tryby | GOTOWE (do weryfikacji wyglądu w przeglądarce) |
-| 2B | Narrator AI i Pilot MG | Pilot MG gotowy (6 z 8 zakładek); Narrator szablonowy z pamięcią smoka gotowy; model AI czeka na wybór |
-| 2C | MikroNauka | Plan |
+| 1B | Mini-gry, Bot-Tester, symulowane czujniki | Przejście przez interfejs sprawdzone w Chrome |
+| 2A | 12 kart i pełne tryby | Przejście przez interfejs sprawdzone w Chrome |
+| 2B | Narrator AI i Pilot MG | Pilot MG udostępnia 8 zakładek, Świat i Wydarzenia w wersji podstawowej; Narrator szablonowy z pamięcią smoka gotowy; model AI czeka na wybór |
+| 2C | MikroNauka | Wbudowana talia i powtórki. Import danych użytkownika w planie |
 | 2D | Symulacja terenowa, test serwera mobilnego | GOTOWE w symulacji (test na prawdziwym telefonie czeka na urządzenie) |
 | 3A–4C | Sprzęt, montaż, testy terenowe | Później |
-| 5A–7 | Plansza, rekwizyty, kampanie, edytor | Przyszłość |
+| 5A–7 | Plansza, rekwizyty, kampanie, edytor | Działa pierwsza kampania i plansza logiczna. Mechanika XY oraz edytor w planie |
 
 ## Etap 1A: zakres i kryteria ukończenia
 

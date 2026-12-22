@@ -64,7 +64,7 @@ class GameServer:
     def _sig(self):
         L = self.game.state["learner"]
         r, c = L["reviews"], L.get("companion", {"xp": 0, "memories": []})
-        return (len(r), r[-1]["ts"] if r else None, r[-1]["grade"] if r else None, c["xp"], len(c["memories"]))
+        return (L.get("chapter", 0), len(r), r[-1]["ts"] if r else None, r[-1]["grade"] if r else None, c["xp"], len(c["memories"]))
 
     def _save_profile(self) -> None:
         self.profile_path.parent.mkdir(parents=True, exist_ok=True)
@@ -122,7 +122,7 @@ def make_handler(srv: GameServer):
         def do_GET(self):
             url = urlparse(self.path)
             q = parse_qs(url.query)
-            if url.path in ("/cards.js", "/room.css", "/room.js"):
+            if url.path in ("/cards.js", "/room.css", "/room.js", "/quest.js"):
                 body = (WEB / url.path[1:]).read_bytes()
                 self.send_response(200)
                 mime = "text/css" if url.path.endswith(".css") else "text/javascript"

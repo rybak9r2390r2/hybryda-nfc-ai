@@ -10,7 +10,7 @@
 <header><strong><span>✦</span> Hybryda</strong><div id="status">Łączenie…</div>
 <label><input type="checkbox" id="mute"> Wycisz narratora</label>
 <a href="/gm" target="_blank" rel="noopener">Pilot MG ↗</a></header>
-<main><aside><h3>Księga gier</h3><nav>
+<main><aside><button id="quest" disabled><small id="chapter">Kampania</small><b id="questName">Pięć zaginionych run</b><span id="runes"></span></button><div id="buddy"></div><h3>Księga gier</h3><nav>
   <button id="m1">Skaner i Ładowanie</button>
   <button id="m2">Nie obudź smoka!</button>
   <button id="m3">Strażnicy lasu</button>
@@ -20,7 +20,7 @@
   <button id="m7">Escape room</button>
   <button id="m8">Quiz słówek</button>
 
-</nav>
+<button id="m9">Podziemia</button></nav>
 <details id="work"><summary>Warsztat</summary>
 <p>Ostatnie 40 komunikatów konsoli</p><pre id="events"></pre></details>
 </aside>
@@ -33,16 +33,30 @@
 <div id="ctx" style="display:none;margin:8px">Kontekst kart:
   <select id="ctxsel"><option value="rpg">RPG</option><option value="edu">Edukacja</option>
   <option value="field">Teren</option><option value="escape">Escape room</option></select></div>
-<div id="sensors" style="display:none;margin:10px auto;max-width:340px;text-align:left;font-size:13px">
+<div id="sensors" style="display:none">
+<div class="field">
+<button data-sensor="color" data-value="#239945">Zielony liść</button>
+<button data-sensor="color" data-value="#c83c3c">Czerwony kwiat</button>
+<button data-sensor="motion" data-value="0">Odłóż konsolę</button>
+<button data-sensor="motion" data-value="82">Potrząśnij</button>
+<button data-sensor="light" data-value="5">Wejdź w cień</button>
+<button data-sensor="light" data-value="95">Wyjdź na słońce</button>
+<button data-sensor="sound" data-value="0">Zachowaj ciszę</button>
+<button data-sensor="sound" data-value="85">Klaśnij</button>
+</div><details><summary>Ręczna regulacja czujników</summary>
   <b>Symulowane czujniki</b> (tryb Strażnicy lasu)<br>
   Kolor (TCS34725): <input type="color" id="s_color" value="#c83c3c"><br>
   Ruch / drżenie (MPU6050): <input type="range" id="s_motion" min="0" max="100" value="60"><br>
   Światło (LDR): <input type="range" id="s_light" min="0" max="100" value="80"><br>
   Dźwięk (mikrofon): <input type="range" id="s_sound" min="0" max="100" value="50"><br>
-  <small>Zielony kolor, ruch ≤15, światło ≤20 lub dźwięk ≤10 przez wymagany czas zalicza zadanie.</small>
+  <small>Zielony kolor, ruch ≤15, światło ≤20 lub dźwięk ≤10 przez wymagany czas zalicza zadanie.</small></details>
 </div>
 
-<div id="deck"><h3>Twoje karty</h3><div id="cards"></div></div>
+<div id="boardTools" hidden>
+<p id="position"></p>
+<p>♟ Ty · <span style="color:#ff886e">♜ Goblin</span> · ◆ Kryształ · Ω Brama</p>
+<button id="fire">Użyj Ognia</button> <button id="resize"></button>
+</div><div id="deck"><h3>Twoje karty</h3><div id="cards"></div></div>
 </section></main>
 <script src="/room.js"></script>
 <script>
@@ -111,6 +125,7 @@ function draw(m){
   ++altarToken;
   g.fillStyle="#000"; g.fillRect(0,0,320,240);
   g.textAlign="center"; g.fillStyle="#fff"; g.font="16px sans-serif";
+  if(m.board){ drawBoard(m); return; }
   if(m.screen==="idle"){ drawNight(g); return; }
   if(m.screen==="paused"){ g.textAlign="center"; g.fillStyle="#ffb300"; g.font="bold 28px sans-serif"; g.fillText("PAUZA",160,125); return; }
   if(m.screen.startsWith("dragon")){ drawDragon(m); return; }
@@ -277,7 +292,7 @@ function beep(kind){
 }
 
 function speak(text, scene, lang, rate){
-  if(lang!=="en-US" && !lang?.startsWith("en")) byId("voice").textContent=text;
+  byId("voice").textContent=lang?.startsWith("en") || byId("rules").textContent.includes(text) ? "" : text;
   if(document.getElementById("mute").checked || !window.speechSynthesis) return;
   window.speechSynthesis?.cancel();
   const u = new SpeechSynthesisUtterance(text); u.lang=lang||"pl-PL"; u.rate=rate||1;
@@ -308,7 +323,7 @@ function connect(){
       document.getElementById("ctx").style.display = isCatalog ? "block" : "none";
       if(isCatalog) document.getElementById("ctxsel").value = m.context;
       if(micArmed) window.speechSynthesis?.cancel();
-      updateRoom(m);
+      updateRoom(m); showQuest(m);
       draw(m);
       if(m.screen==="charging") previewCharge(m);
     }
@@ -319,6 +334,7 @@ function connect(){
 
 </script>
 <script src="/cards.js"></script>
+<script src="/quest.js"></script>
 <script>
 document.getElementById("m1").onclick = ()=>{ window.speechSynthesis?.cancel(); post({type:"set_mode",mode:"scan_and_charge"}); };
 document.getElementById("m2").onclick = ()=>{ window.speechSynthesis?.cancel(); post({type:"set_mode",mode:"dragon"}); };
@@ -338,7 +354,7 @@ const origDraw = draw;
 draw = function(m){ forestMode = !!m.screen && m.screen.startsWith("forest");
   document.getElementById("sensors").style.display = forestMode ? "block" : "none"; origDraw(m); };
 setInterval(()=>{
-  if(!forestMode || locked) return;
+  if(!forestMode || locked || cv.dataset.screen==="forest_win") return;
   const v = id=>+document.getElementById(id).value;
   post({type:"sensors",readings:{
     color:hexToRgb(document.getElementById("s_color").value),

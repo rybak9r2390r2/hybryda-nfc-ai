@@ -10,9 +10,9 @@ import json
 import random
 from typing import Any
 
-from . import narrator
+from . import narrator, adventure
 
-RULES_VERSION = "2B.2"
+RULES_VERSION = "2B.3"
 
 # Sloty 1-4 (Etap 1A). Pozostałe sloty dojdą w Etapie 2A.
 CARDS = {
@@ -30,7 +30,7 @@ MODE_CATALOG = "catalog"
 MODE_RPG = "rpg_battle"
 MODE_ESCAPE = "escape"
 MODE_EDU = "edu_quiz"
-MODES = (MODE, MODE_DRAGON, MODE_FOREST, MODE_ALTAR, MODE_CATALOG, MODE_RPG, MODE_ESCAPE, MODE_EDU)
+MODES = (MODE, MODE_DRAGON, MODE_FOREST, MODE_ALTAR, MODE_CATALOG, MODE_RPG, MODE_ESCAPE, MODE_EDU, "board")
 FULL_MODES = (MODE_CATALOG, MODE_RPG, MODE_ESCAPE, MODE_EDU)  # tryby na 12 kartach
 _FULL_START = {  # tryb -> (nazwa funkcji tworzącej stan, nazwa funkcji widoku, zdanie startowe)
     MODE_RPG: ("rpg_new", "rpg_view", "Potwór blokuje drogę. Walcz!"),
@@ -48,6 +48,7 @@ WEATHER_SAY = {"sunny": "Wychodzi słońce.", "rain": "Zaczyna padać deszcz.",
                "storm": "Nadciąga burza.", "fog": "Opada gęsta mgła."}
 RPG_STATS = {"hero_hp": (1, 10), "mana": (0, 5), "monster_hp": (1, 10)}
 MODE_HELP = {
+    "board": "Klikaj sąsiednie pola. Zdobądź kryształ i dotrzyj do bramy. Gdy goblin stanie obok, użyj Ognia.",
     MODE: "Przyłóż kartę, by ją zeskanować. Przytrzymaj, by ją naładować.",
     MODE_DRAGON: "Smok śpi. Dotknij karty, o której śni. Zła karta albo przytrzymanie robi hałas.",
     MODE_FOREST: "Wykonuj zadania w terenie. Kolor, ruch, światło i cisza dają nagrody.",
@@ -194,6 +195,7 @@ class Game:
             return []
         before = self._fingerprint()
         out = self._dispatch(msg, ts)
+        adventure.advance(self, msg, out)
         after = self._fingerprint()
         kind = msg.get("type")
         is_undo = kind == "gm_action" and msg.get("action") == "undo"
@@ -204,6 +206,9 @@ class Game:
             out += [self._gm_state(d) for d, v in self.devices.items() if v["role"] == "gm"]
         for event in out:
             if event.get("type") == "render":
+                event["adventure"] = adventure.info(self.state)
+                buddy = narrator.summary(self.state["learner"])
+                event["buddy"] = {k: buddy[k] for k in ("xp", "level", "next_xp", "level_name")}
                 event["mode"] = self.state["mode"]
                 event["rules"] = MODE_HELP[self.state["mode"]]
                 if event["screen"] == "charging":
@@ -250,6 +255,7 @@ class Game:
         """Stan bez szumu (odczyty czujników, liczniki czasu, historia GM), do wykrywania zmian."""
         s = {k: v for k, v in self.state.items() if k not in ("sensors", "learner", "narr_last")}
         c = narrator.companion(self.state["learner"])
+        s["chapter"] = self.state["learner"].get("chapter", 0)
         s["reviews"] = len(self.state["learner"]["reviews"])
         s["companion"] = [c["xp"], len(c["memories"])]
         gm = dict(s["gm"])
@@ -300,23 +306,38 @@ class Game:
                 return [] if role == "gm" else self._resync(dev)   # ponowne połączenie: bez resetu gry
             self.devices[dev] = {"role": role, "since": ts}
             self.holding[dev] = None
-            return [] if role == "gm" else self._welcome(dev)
+            return [] if role == "gm" else self._resync(dev) if self.state["mode"] != MODE or self.state["gm"]["paused"] else self._welcome(dev)
         if dev not in self.devices:
             return [self._err(dev, "unknown_device")]
         if kind == "gm_action":
             return self._gm_action(dev, msg)
         if (self.state["gm"]["paused"] and self.devices[dev]["role"] != "gm"
-                and kind in ("sensor", "sensors", "card_tap", "card_hold_start", "card_hold_end")):
+                and kind in ("board_move", "adventure", "reset", "set_mode", "set_context", "sensor", "sensors", "card_tap", "card_hold_start", "card_hold_end")):
             return []  # pauza: konsole nie wpływają na grę
         if kind == "card_cancel":
             if self.holding.get(dev) is None or self.holding[dev] != msg.get("slot"):
                 return []
             self.holding[dev] = None
             return self._resync(dev)
+        if kind == "campaign_restart":
+            if self.state["learner"].get("chapter") != len(adventure.CHAPTERS) or self.state["gm"]["paused"]:
+                return []
+            self.state["learner"]["chapter"] = 0
+            return adventure.enter(self, dev)
+        if kind == "adventure":
+            if self.state["gm"]["paused"] or self.state.get("quest") is not None:
+                return []
+            return adventure.enter(self, dev)
+        if kind == "board_move":
+            return adventure.move(self, dev, cell=msg.get("cell"))
         if kind == "reset":
+            if self.state.get("quest") is not None:
+                return adventure.enter(self, dev)
+            if self.state["mode"] == "board":
+                return self._set_mode(dev, "board", self.state["board"]["size"])
             return self._reset(dev)
         if kind == "set_mode":
-            return self._set_mode(dev, msg.get("mode"))
+            return self._set_mode(dev, msg.get("mode"), msg.get("size", 8))
         if kind == "set_context":
             return self._set_context(dev, msg.get("context"))
         if kind == "sensor":
@@ -371,13 +392,16 @@ class Game:
             return self._forest_view(dev, "Zaczynamy od nowa. " + FOREST_TASKS[0]["say"])
         return [self._render(dev, "idle"), self._narrate(dev, "Zaczynamy od nowa.")]
 
-    def _set_mode(self, dev: str, mode: Any) -> list[dict[str, Any]]:
+    def _set_mode(self, dev: str, mode: Any, size: int = 8) -> list[dict[str, Any]]:
         if mode not in MODES:
             return [self._err(dev, "unknown_mode")]
         self.state = self._fresh_state(self.state["session_id"])
         self.state["mode"] = mode
         self.holding = {d: None for d in self.devices}
         self.scene_id += 1
+        if mode == "board":
+            self.state["board"] = adventure.new_board(10 if size == 10 else 8)
+            return adventure.view(self, dev, MODE_HELP[mode])
         if mode == MODE_DRAGON:
             self._dragon_new()
             return self._dragon_view(dev, "Smok śpi. Nie obudź go!")
@@ -419,12 +443,17 @@ class Game:
 
     def _current_view(self, d: str, text: str) -> list[dict[str, Any]]:
         m = self.state["mode"]
+        if m == "board":
+            return adventure.view(self, d, text)
         if m == MODE_DRAGON:
-            return self._dragon_view(d, text)
+            status = self.state["dragon"]["status"]
+            return self._dragon_view(d, text, {"won":"dragon_win", "lost":"dragon_lost"}.get(status,"dragon"))
         if m == MODE_ALTAR:
-            return self._altar_view(d, text)
+            a = self.state["altar"]
+            screen = "altar_win" if a["status"] == "won" else "altar_input" if a["input"] else "altar_show"
+            return self._altar_view(d, text, screen)
         if m == MODE_FOREST:
-            return self._forest_view(d, text)
+            return self._forest_view(d, text, "forest_win" if self.state["forest"]["status"]=="won" else "forest")
         if m == MODE_CATALOG:
             return self._catalog_view(d, text)
         if m in _FULL_START:
@@ -435,7 +464,6 @@ class Game:
         """Bieżący ekran bez narracji, dla urządzenia, które wróciło po zerwaniu połączenia."""
         saved = self.scene_id
         if self.state["gm"]["paused"]:
-            self.scene_id += 1
             out = [{"to": dev, "type": "render", "screen": "paused", "scene_id": self.scene_id}]
         else:
             out = [m for m in self._current_view(dev, "") if m["type"] == "render"]
@@ -563,7 +591,7 @@ class Game:
             if i in self.undone or i in self.dups or (m.get("type") == "gm_action" and m.get("action") == "undo"):
                 continue
             g.handle(m, e["ts"])
-        self.state, self.rng, self.nrng, self.holding = g.state, g.rng, g.nrng, g.holding
+        self.state, self.rng, self.nrng, self.holding = g.state, g.rng, g.nrng, dict.fromkeys(self.devices)
         what = undone_msg.get("action") or undone_msg.get("mode") or undone_msg.get("slot") or ""
         self.state["gm"]["history"] = old_history + [
             {"ts": self.now, "action": "undo", "undid": f"{undone_msg.get('type')} {what}".strip(),
@@ -596,7 +624,7 @@ class Game:
             rows = [["Kontekst", CONTEXTS[st["catalog"]["context"]]]]
         else:
             rows = [["Runda", str(st["round"])]]
-        return {"to": dev, "type": "gm_state", "mode": m, "modes": list(MODES),
+        return {"adventure": adventure.info(st), "board": copy.deepcopy(st["board"]), "to": dev, "type": "gm_state", "mode": m, "modes": list(MODES),
                 "paused": st["gm"]["paused"], "weather": st["gm"]["weather"], "rate": st["gm"]["rate"],
                 "rewards": st["gm"]["rewards"], "round": st["round"], "summary": rows,
                 "inventory": list(st["inventory"]), "world_flags": dict(st["world_flags"]),
@@ -807,6 +835,8 @@ class Game:
     def _tap(self, dev: str, slot: int) -> list[dict[str, Any]]:
         if self.holding.get(dev) is not None:
             return []  # trwa hold: tap nie generuje drugiej akcji
+        if self.state["mode"] == "board":
+            return adventure.move(self, dev, slot=slot)
         if self.state["mode"] == MODE_DRAGON:
             return self._dragon_tap(dev, slot)
         if self.state["mode"] == MODE_ALTAR:
@@ -830,7 +860,7 @@ class Game:
             return []
         self.holding[dev] = slot
         self.scene_id += 1
-        if self.state["mode"] in (MODE_DRAGON, MODE_ALTAR) + FULL_MODES:
+        if self.state["mode"] in (MODE_DRAGON, MODE_ALTAR, "board") + FULL_MODES:
             return []  # w grze smoka przytrzymanie liczy się dopiero po puszczeniu
         return [self._render(dev, "charging", slot=slot, charge=self.state["charge"][str(slot)])]
 
@@ -841,7 +871,7 @@ class Game:
         self.scene_id += 1
         if self.state["mode"] == MODE_DRAGON:
             return self._dragon_noise(dev, self.say("dragon_loud"))
-        if self.state["mode"] in (MODE_ALTAR,) + FULL_MODES:
+        if self.state["mode"] in (MODE_ALTAR, "board") + FULL_MODES:
             return []  # przytrzymanie nie ma znaczenia w tym trybie
         if duration_ms < MIN_HOLD_MS:
             return [self._render(dev, "idle")]

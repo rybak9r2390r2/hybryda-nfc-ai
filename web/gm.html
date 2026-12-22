@@ -67,8 +67,8 @@
   <table id="hist"></table>
 </section>
 
-<section id="t_swiat"><p>Mapa, figurki i pomieszczenia będą dostępne razem z Magiczną Planszą (etap 5).</p></section>
-<section id="t_wydarzenia"><p>Przygotowane niespodzianki pojawią się razem z edytorem scenariuszy JSON (etap 7).</p></section>
+<section id="t_swiat"><h3>Pięć zaginionych run</h3><div id="journey"></div><p id="map"></p></section>
+<section id="t_wydarzenia"><h3>Efekty przy stole</h3><div class="grid" id="effects"></div></section>
 <section id="t_edukacja">
   <h3>Talia</h3><div id="edudeck"></div>
   <h3>Najtrudniejsze słówka</h3><table id="eduhard"></table>
@@ -78,13 +78,13 @@
 
 <script>
 const DEVICE="gm_pilot";
-const TABS=[["pulpit","Pulpit"],["gracze","Gracze"],["swiat","Świat",1],["narrator","Narrator"],
-            ["wydarzenia","Wydarzenia",1],["edukacja","Edukacja"],["urzadzenia","Urządzenia"],["kampania","Kampania"]];
+const TABS=[["pulpit","Pulpit"],["gracze","Gracze"],["swiat","Świat"],["narrator","Narrator"],
+            ["wydarzenia","Wydarzenia"],["edukacja","Edukacja"],["urzadzenia","Urządzenia"],["kampania","Kampania"]];
 const QUICK=[["reward","🎁 Przyznaj nagrodę"],["hint","💡 Podrzuć wskazówkę"],["summon_dragon","🐉 Przywołaj smoka"],
   ["change_weather","🌧️ Zmień pogodę"],["open_passage","🚪 Otwórz przejście"],["mystery_steps","👣 Tajemnicze kroki"],
   ["read_instructions","📖 Przeczytaj instrukcję"],["restore_energy","❤️ Przywróć energię"],
   ["pause","⏸️ Pauza / wznów"],["undo","↩️ Cofnij ostatnią akcję"]];
-const MODE_NAMES={scan_and_charge:"Skaner i Ładowanie",dragon:"Nie obudź smoka!",forest_quest:"Strażnicy lasu",
+const MODE_NAMES={board:"Podziemia",scan_and_charge:"Skaner i Ładowanie",dragon:"Nie obudź smoka!",forest_quest:"Strażnicy lasu",
   altar:"Ołtarz żywiołów",catalog:"Katalog 12 kart",rpg_battle:"Walka RPG",escape:"Escape room",edu_quiz:"Quiz słówek"};
 const WEATHER={sunny:"słonecznie",rain:"deszcz",storm:"burza",fog:"mgła"};
 const ACTION_NAMES=Object.fromEntries(QUICK.map(([a,l])=>[a,l.replace(/^\S+\s/,"")]));
@@ -146,7 +146,18 @@ $("rate").onchange=e=>act("set_rate",{rate:+e.target.value});
 function time(ts){ return new Date(ts).toLocaleTimeString("pl-PL"); }
 function row(cells){ return "<tr>"+cells.map(c=>"<td>"+c+"</td>").join("")+"</tr>"; }
 
+for(const [action,label] of QUICK){
+  if(!["summon_dragon","open_passage","change_weather","mystery_steps","reward"].includes(action)) continue;
+  const btn=document.createElement("button");
+  btn.textContent=label; btn.onclick=()=>act(action); $("effects").append(btn);
+}
 function render(m){
+  const a=m.adventure,b=m.board;
+  if(a) $("journey").textContent=a.title+" · "+a.index+"/"+a.total+" ukończonych · Runy: "+(a.runes.join(", ")||"brak");
+  if(b){
+    const cell=i=>i===null?"–":String.fromCharCode(65+i%b.size)+(1+Math.floor(i/b.size));
+    $("map").textContent="Bohater "+cell(b.hero)+" · Goblin "+cell(b.goblin)+" · Kryształ "+cell(b.key)+" · Brama "+cell(b.gate)+" · Życie "+b.hp;
+  } else $("map").textContent="Pozycje figurek pojawią się w Podziemiach.";
   if($("mode").options.length===0) m.modes.forEach(x=>{ const o=document.createElement("option"); o.value=x; o.textContent=MODE_NAMES[x]||x; $("mode").appendChild(o); });
   $("mode").value=m.mode;
   $("status").innerHTML=`<span class="tag">${MODE_NAMES[m.mode]}</span><span class="tag">runda ${m.round}</span>`+

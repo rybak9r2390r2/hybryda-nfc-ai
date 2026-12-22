@@ -16,6 +16,7 @@ def check(url, srv):
         page.on("pageerror", lambda e: errors.append(str(e)))
         page.goto(url)
         page.wait_for_function("document.querySelector('#status').textContent.includes('sim_web')")
+        page.screenshot(path="logs/browser-home.png", full_page=True)
         page.check("#mute")
         page.click("#m4")
         page.wait_for_timeout(180)
@@ -56,9 +57,73 @@ def check(url, srv):
         pilot.goto(url + "/gm")
         pilot.wait_for_selector("#tabs button")
         pilot.screenshot(path="logs/browser-gm.png", full_page=True)
+        pilot.click('[data-id="swiat"]')
+        pilot.wait_for_function("document.querySelector('#journey').textContent.length > 0")
+        page.set_viewport_size({"width":1280, "height":820})
+        page.click("#m9")
+        page.click("#resize")
+        page.wait_for_selector("#resize:text('8 × 8')")
+        assert srv.game.state["board"]["size"] == 10
+        campaign(page, srv)
         browser.close()
     assert not errors, errors
-    print("OK: 8 trybów, dwa rozmiary, ładowanie, Ołtarz → RPG, Pilot MG")
+    print("OK: przygoda i 9 trybów, dwa rozmiary, ładowanie, Ołtarz → RPG, Pilot MG")
+
+
+def campaign(page, srv):
+    def begin(n):
+        page.click("#quest")
+        page.wait_for_selector("#quest:disabled")
+        assert srv.game.state.get("quest") == n, n
+        print("Rozdział", n+1, flush=True)
+
+    def tap(slot):
+        page.click(f'.card[data-slot="{slot}"]')
+        page.wait_for_timeout(120)
+
+    begin(0)
+    tap(1)
+    begin(1)
+    page.locator(".card").first.hover()
+    page.mouse.down()
+    page.wait_for_timeout(2150)
+    page.mouse.up()
+    begin(2)
+    for name in ("color", "motion", "light", "sound"):
+        page.locator(f'[data-sensor="{name}"]').first.click()
+    page.wait_for_selector("#quest:enabled",timeout=24000)
+    begin(3)
+    for _ in range(5):
+        tap(srv.game.state["dragon"]["goal_slot"])
+    begin(4)
+    for _ in range(5):
+        tap(srv.game.state["edu"]["answer_slot"])
+        tap(10)
+    begin(5)
+    for _ in range(5):
+        sequence = list(srv.game.state["altar"]["sequence"])
+        page.wait_for_timeout(900*len(sequence)+350)
+        for slot in sequence:
+            tap(slot)
+    begin(6)
+    page.screenshot(path="logs/browser-board.png", full_page=True)
+    from server.adventure import neighbors
+    for direction in ["Right"]*7+["Down"]*7:
+        b = srv.game.state["board"]
+        if b["goblin"] in neighbors(b["hero"],8):
+            page.click("#fire")
+            page.wait_for_timeout(120)
+        page.keyboard.press("Arrow"+direction)
+        page.wait_for_timeout(120)
+    begin(7)
+    for _ in range(3):
+        tap(1)
+    begin(8)
+    for slot in list(srv.game.state["escape"]["steps"]):
+        tap(slot)
+    begin(9)
+    tap(11)
+    page.wait_for_selector("#chapter:text('Kampania ukończona')")
 
 
 if __name__ == "__main__":

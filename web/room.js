@@ -1,5 +1,5 @@
 const byId=id=>document.getElementById(id);
-const modes=["scan_and_charge","dragon","forest_quest","altar","catalog","rpg_battle","escape","edu_quiz"];
+const modes=["scan_and_charge","dragon","forest_quest","altar","catalog","rpg_battle","escape","edu_quiz","board"];
 const events=[];
 function record(direction,msg){
   events.unshift(direction+" "+JSON.stringify(msg));

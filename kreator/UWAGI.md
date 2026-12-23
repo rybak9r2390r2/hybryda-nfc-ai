@@ -7,6 +7,8 @@ Zbieramy tu uwagi i pomysły. **Nic z tej listy nie jest budowane, dopóki użyt
 - **Opowiadam, AI uzupełnia pola.** Użytkownik opowiada o postaci własnymi słowami, a AI wypełnia jej pola. Najlepiej jednym przyciskiem, z kluczem API użytkownika. Klucz trzyma tylko komputer z kreatorem: nie trafia do pliku przygody, na telefon ani na GitHub. Najpierw wersja darmowa: skopiuj polecenie, wklej odpowiedź, w dowolnej rozmowie z AI. Użytkownik ma roczny abonament Gemini, więc przycisk ma obsługiwać też klucz Google. Do sprawdzenia przed budową: czy abonament daje kredyty na API i czy darmowy klucz wolno tak używać w Polsce.
 - **Lepsza historia w przykładzie.** Do uzupełnienia po burzy mózgów.
 
+- **Dzieci mają 6-7 lat.** Pod ten wiek piszemy historię w przykładzie, zagadki i zadania.
+
 ## Zauważone podczas próby
 
 - **„Czekające misje” mylą.** „Okulary Profesora” widać od początku, choć drużyna nie zna jeszcze Profesora. Propozycja: napis „Zacznie się sama, gdy: …” i przycisk „Zacznij wcześniej”.
@@ -17,3 +19,5 @@ Zbieramy tu uwagi i pomysły. **Nic z tej listy nie jest budowane, dopóki użyt
 - Sprawdzanie przygody ostrzega, gdy dwie odpowiedzi prowadzą do tej samej wypowiedzi, czyli postać nie zauważa wyboru.
 - Osobne pole „Reakcja” przy odpowiedzi: jedno zdanie, po którym rozmowa wraca na wspólny tor, bez dokładania nowej wypowiedzi.
 - Rzut prawdziwą kostką w rozmowach i spotkaniach. Dziecko rzuca, prowadzący wpisuje wynik.
+- Skrócone kopiowanie do AI: „Zapytaj Gemini” kopiuje polecenie i otwiera Gemini, „Wstaw odpowiedź” bierze tekst ze schowka. Gdy w ustawieniach jest klucz, zostaje jeden przycisk.
+- Pod wiek 6-7 lat: krótkie teksty do czytania na głos (2-3 zdania), zadanie ruchowe co kilka minut, zagadki do pokazania lub znalezienia, a nie do czytania, jeden wyraźny cel. AI dostaje wiek dzieci w poleceniu.

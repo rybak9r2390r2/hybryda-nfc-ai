@@ -35,3 +35,5 @@ Dosłowne wypowiedzi o tym, czym ma być gra. Pisownia oryginalna. **Czytaj to p
 > jak robicie sobie te skróty w plikach md to dużo się traci i później wychodzi coś innego niż się oczekiwało, dlatego przed budowaniem pisałem kilka razy, że to ma być prawdziwa aplikacja
 
 > (z nową mapą i mapą z narysowaną trasą) trzeba jeszcze dodać liska i wilczka bo uaktualniłem mapę i kotka, nie siedzi na ławeczce tylko mam taką trasę jak chodzi od domu do domu i roznosi pocztę
+
+> (o pierwszym kroku „Pilny list”) bez sensu czytam na głos list, powinienem dostarczyć dzieciom list i one powinny go przeczytać i tam powinna być wiadomość, dzieci pracuja na posterunku

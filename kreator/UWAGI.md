@@ -4,7 +4,7 @@ Zbieramy tu uwagi i pomysły. **Nic z tej listy nie jest budowane, dopóki użyt
 
 ## Prosi o to użytkownik
 
-- **Opowiadam, AI uzupełnia pola.** Użytkownik opowiada o postaci własnymi słowami, a AI wypełnia jej pola. Najlepiej jednym przyciskiem, z kluczem API użytkownika. Klucz trzyma tylko komputer z kreatorem: nie trafia do pliku przygody, na telefon ani na GitHub.
+- **Opowiadam, AI uzupełnia pola.** Użytkownik opowiada o postaci własnymi słowami, a AI wypełnia jej pola. Najlepiej jednym przyciskiem, z kluczem API użytkownika. Klucz trzyma tylko komputer z kreatorem: nie trafia do pliku przygody, na telefon ani na GitHub. Najpierw wersja darmowa: skopiuj polecenie, wklej odpowiedź, w dowolnej rozmowie z AI. Użytkownik ma roczny abonament Gemini, więc przycisk ma obsługiwać też klucz Google. Do sprawdzenia przed budową: czy abonament daje kredyty na API i czy darmowy klucz wolno tak używać w Polsce.
 - **Lepsza historia w przykładzie.** Do uzupełnienia po burzy mózgów.
 
 ## Zauważone podczas próby

@@ -47,6 +47,6 @@ Finał: drużyna wskazuje winnego. Zła odpowiedź to śmieszne alibi i dodatkow
 - Skarpetnik: ma skarpetkę na nosie. Spadła mu z nieba, a on ma katar.
 - Profesor: winny, ale o tym nie wie.
 
-Prowadzący mówi kwestie, a dzieci wyciągają właściwy trop przy każdej postaci. Postacie to wydrukowane karty albo pluszaki ustawione w kręgu.
+**Detektywami są dzieci, nie prowadzący.** To one zwołują zebranie, wybierają, kogo pytają, pokazują trop i oskarżają. Prowadzący gra tylko podejrzanych: broni się, wykręca i przyznaje, gdy dzieci pokażą właściwy trop. Kolejność wybierają dzieci, a telefon podaje odpowiedź podejrzanego na każdy pokazany trop. Postacie to wydrukowane karty albo pluszaki ustawione w kręgu.
 
 Do zbudowania: notes detektywa w telefonie (podejrzani i zebrane tropy), klocek „Wielki finał” (postacie po kolei, trop przy każdej, na końcu wskazanie winnego), wydruk kart podejrzanych i tropów.

@@ -31,6 +31,11 @@ Spisane z rozmowy użytkownika z ChatGPT (link podał użytkownik). Tu są tylko
 - **Dużo misji pomagania z morałem** i osobno misje tylko dla śmiechu.
 - **Kuzyni na odległość**: wspólne misje mimo odległości, bez własnych komórek i bez hejtu, także w szkole.
 
+## Zebrane podczas drugiej próby (do wspólnego przemyślenia, nic jeszcze nie zmieniać)
+
+- **Pogoda obok przełącznika dom/ogród.** Użytkownik: „po co ustawiac pogode jak masz przełacznik dom ogród”. W przykładzie pogoda nic nie wnosi ponad „W domu”. Wiatr i zmierzch nie mają żadnych tekstów.
+- **Skarpetnik w notesie.** Użytkownik: „są podejrzani i i jest bez przesłuchania, dlaczego uważasz, że skrpetnik jest przeciwnkiem?”. W fabule jest niewinnym podejrzanym jak pozostali, a w aplikacji został przeciwnikiem z pierwszej wersji historii, w której to on kradł skarpetki. Dlatego nie da się go przesłuchać z notesu, choć notes mówi „Dotknij postaci, aby zadać jej pytania”.
+
 ## Zauważone podczas próby (poprawione)
 
 - **„Czekające misje” mylą.** „Okulary Profesora” widać od początku, choć drużyna nie zna jeszcze Profesora. Propozycja: napis „Zacznie się sama, gdy: …” i przycisk „Zacznij wcześniej”.

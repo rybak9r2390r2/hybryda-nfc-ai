@@ -41,6 +41,7 @@ Spisane z rozmowy użytkownika z ChatGPT (link podał użytkownik). Tu są tylko
 - **Przedstawienie z dorosłymi w rolach.** Użytkownik: „bardziej pasuje mi to na przestawienie i jestem ciekawy czy dorośli będą udawać te postaci”. Dziś gra zakłada jednego prowadzącego, który gra wszystkich. Do przemyślenia: każdą rolę bierze dorosły albo pluszak, a dorosły dostaje kartkę tylko ze swoją rolą. Gra musi działać także wtedy, gdy nikt nie zechce grać.
 
 - **Wspólna gra na wielu telefonach dorosłych.** Użytkownik: „czyli nasza aplikacja musi im pomóc wcielić się w te role, każdy ma komórke i będzie wiedział co teraz następuje taki multiplayer”. Dziś telefon dostaje kopię przygody i każdy gra osobno. Potrzebne: wspólny stan gry, wybór roli na telefonie, ekran roli (czy to już Twoja kolej, co mówisz, co ukrywasz) bez zdradzania reszty, prowadzący z widokiem całości. Dzieci nadal bez telefonów.
+  - **Uproszczenie od użytkownika:** „to chyba nic trudnego, ta sama aplikacja tylko w komórce ustala się role i pokazuje tylko informację dla danej psotaci, nie muszą być połaczone aplikacje”. Czyli bez wspólnego stanu gry. Telefon pokazuje wybraną rolę lub kilka ról, a zamiast sygnału na żywo podaje, po czym aktor pozna, że to jego scena.
 
 ## Zauważone podczas próby (poprawione)
 

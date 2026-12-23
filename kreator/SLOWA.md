@@ -43,3 +43,5 @@ Dosłowne wypowiedzi o tym, czym ma być gra. Pisownia oryginalna. **Czytaj to p
 > dobrze, bardziej pasuje mi to na przestawienie i jestem ciekawy czy dorośli będą udawać te postaci
 
 > czyli nasza aplikacja musi im pomóc wcielić się w te role, każdy ma komórke i będzie wiedział co teraz następuje taki multiplayer
+
+> to chyba nic trudnego, ta sama aplikacja tylko w komórce ustala się role i pokazuje tylko informację dla danej psotaci, nie muszą być połaczone aplikacje

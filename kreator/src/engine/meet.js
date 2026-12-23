@@ -52,7 +52,7 @@ export function idea(p, play, a) {
   if (!n) { sparks(play, 1); m.info = 'Prawie! Drużyna dostaje Iskrę.'; return; }
   if (h) { if (h.gift === a.path && (m.gifts[h.id] || 0) < level(h)) m.gifts[h.id] = (m.gifts[h.id] || 0) + 1; if (a.result === 2) h.stars++; }
   m.boost = 0;
-  note(play, 'idea', `${h ? `${h.name}: ` : ''}${PATHS[a.path].name}${a.result === 2 ? ', wspaniale' : ''}.`);
+  note(play, 'idea', `${h ? `${h.name}: ` : ''}${PATHS[a.path].name}${a.result === 2 ? ', wspaniale' : ''}.`, { hero: h?.name || '', best: a.result === 2, way: a.path });
   m.info = `Złość mniejsza o ${n}.`;
   hit(p, play, a.path, n, e.paths[a.path].reaction);
 }
@@ -101,5 +101,5 @@ export function win(p, play, path) {
   m.won = path; m.mood = 0; play.met[e.id] = path;
   m.says = path === 'kind' ? e.happyEnd || 'Rozstajecie się w zgodzie.' : e.paths[path].ending || e.happyEnd || 'Przeciwnik przestaje się złościć.';
   m.info = '';
-  note(play, 'win', `${label(e)}: ${m.says}`);
+  note(play, 'win', `${label(e)}: ${m.says}`, { foe: label(e), ending: m.says });
 }

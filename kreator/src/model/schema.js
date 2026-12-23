@@ -3,7 +3,8 @@
 export const FORMAT = 'dolina-kreator';
 export const VERSION = 1;
 
-export const uid = () => crypto.randomUUID().replaceAll('-', '').slice(0, 12);
+// Nie crypto.randomUUID, bo przeglądarka ukrywa je na stronach bez HTTPS, a tak działa telefon w domowym Wi-Fi.
+export const uid = () => [...crypto.getRandomValues(new Uint8Array(6))].map((b) => b.toString(16).padStart(2, '0')).join('');
 
 /** Listy w projekcie i ich nazwy w interfejsie. */
 export const COLL = {
@@ -152,7 +153,7 @@ export function newProject(o = {}) {
     format: FORMAT, version: VERSION, id: uid(), name: 'Nowa przygoda', summary: '', players: 2, minutes: 45,
     created: now, updated: now, mainMap: map.id,
     maps: [map], places: [], areas: [], routes: [], chars: [], enemies: [], items: [],
-    quests: [], boards: [], vars: [], assets: {}, ...o,
+    quests: [], boards: [], vars: [], missions: [], assets: {}, ...o,
   };
 }
 

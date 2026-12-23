@@ -5,7 +5,7 @@ import { END, uid, label } from '../model/schema.js';
 import { allowed, apply, give, has, note, reveal, sparks } from './rules.js';
 import * as meet from './meet.js';
 
-export const hero = (o = {}) => ({ id: uid(), name: 'Bohater', gift: 'heart', stars: 0, ...o });
+export const hero = (o = {}) => ({ id: uid(), name: 'Bohater', gift: 'heart', stars: 0, mission: '', ...o });
 
 export function newPlay(p, { heroes = [], now = Date.now() } = {}) {
   const play = {
@@ -50,7 +50,7 @@ function finish(p, play, q, ending) {
 function complete(p, play, q, s, next = '', extra = []) {
   if (s.place) play.visited[s.place] = true;
   if (s.kind === 'find' && s.ref) give(p, play, s.ref);
-  if (s.name || s.kind === 'go') note(play, 'step', s.name || `Drużyna dotarła do: ${label(find(p, 'places', s.place))}.`);
+  if (s.name || s.kind === 'go') note(play, 'step', s.name || `Drużyna dotarła do: ${label(find(p, 'places', s.place))}.`, s.kind === 'task' ? { task: s.name } : s.kind === 'go' ? { place: label(find(p, 'places', s.place)) } : {});
   if (s.rumor) play.rumors.push({ text: s.rumor, heard: '' });
   const start = (id) => begin(p, play, id);
   apply(p, play, extra, start); apply(p, play, s.effects, start);
@@ -69,11 +69,11 @@ const ACTIONS = {
     if (!running(d, a.quest) || !o || !allowed(p, d, o.needs)) return;
     if (o.scene) d.scene = { title: o.text, text: o.scene };
     if (s.kind === 'riddle' && !o.good) {
-      note(d, 'oops', `Odpowiedź „${o.text}”. ${o.scene}`); sparks(d, 1); apply(p, d, o.effects, (id) => begin(p, d, id));
+      note(d, 'oops', `Odpowiedź „${o.text}”. ${o.scene}`, { answer: o.text, scene: o.scene }); sparks(d, 1); apply(p, d, o.effects, (id) => begin(p, d, id));
       if (o.next) follow(p, d, q, s, o.next);
       return;
     }
-    note(d, 'pick', `${s.kind === 'riddle' ? 'Dobra odpowiedź' : 'Wybór drużyny'}: ${o.text}.`);
+    note(d, 'pick', `${s.kind === 'riddle' ? 'Dobra odpowiedź' : 'Wybór drużyny'}: ${o.text}.`, { choice: o.text, riddle: s.kind === 'riddle', scene: o.scene });
     complete(p, d, q, s, o.next, o.effects);
   },
   hint: (p, d, a) => { const s = stepNow(p, d, a.quest); if (s && (d.hints[s.id] || 0) < s.hints.length) d.hints[s.id] = (d.hints[s.id] || 0) + 1; },
@@ -96,7 +96,7 @@ const ACTIONS = {
     const n = c.talk.find((x) => x.entry && allowed(p, d, x.needs)), r = d.rumors.find((x) => !x.heard);
     if (r) r.heard = c.id;
     d.talk = { char: c.id, node: n?.id || '', rumor: r?.text || (Object.values(d.quests).some((q) => q.state === 'done') ? c.rumor : '') };
-    note(d, 'talk', `Rozmowa: ${label(c)}.`);
+    note(d, 'talk', `Rozmowa: ${label(c)}.`, { who: label(c) });
   },
   reply: (p, d, a) => {
     const n = find(p, 'chars', d.talk?.char)?.talk.find((x) => x.id === d.talk.node), o = n?.options.find((x) => x.id === a.option);

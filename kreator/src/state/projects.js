@@ -66,6 +66,12 @@ export async function addProject(p) {
   navigator.storage?.persist?.();
   return openProject(p.id);
 }
+/** Przygoda przysłana z komputera. Poprzednia wersja na telefonie trafia do historii, a trwająca gra zostaje. */
+export async function receiveProject(p) {
+  const old = await db.get('projects', p.id);
+  if (old) await saveVersion('Przed przysłaniem nowej', old);
+  return addProject(p);
+}
 export async function closeProject() {
   await flush();
   if (saveState.value === 'error') return false;
@@ -76,6 +82,7 @@ export async function closeProject() {
 }
 export async function deleteProject(id) {
   for (const v of await db.versionsOf(id)) await db.del('versions', v.key);
+  for (const g of await db.playsOf(id)) await db.del('plays', g.id);
   await db.del('projects', id);
   await refresh();
 }

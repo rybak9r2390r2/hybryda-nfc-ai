@@ -6,9 +6,9 @@ import { RESULTS, currentIntent, near, power, level } from '../engine/meet.js';
 import { Board } from '../ui/Board.jsx';
 import { Avatar } from '../ui/fields.jsx';
 import { Icon } from '../ui/icons.jsx';
-import { Read, Secret } from './Phone.jsx';
+import { Read, Secret, ShowKids } from './Phone.jsx';
 
-export function Meet({ p, play, act, b }) {
+export function Meet({ p, play, act, b, kids }) {
   const m = play.meet, e = find(p, 'enemies', m.enemy), [path, setPath] = useState(''), [hero, setHero] = useState(''), [spark, setSpark] = useState(false), [who, setWho] = useState('team');
   if (!e) return <button type="button" onClick={() => act({ type: 'leave' })}>Wróć</button>;
   if (m.won) return <div class="stack finale"><Avatar o={e} size={150} /><h2>{m.won === 'kind' ? 'Rozstajecie się w zgodzie' : `Zwycięża ${PATHS[m.won].name}`}</h2><Read>{m.says}</Read><button type="button" class="primary big" onClick={() => act({ type: 'leave' })}>Dalej</button></div>;
@@ -17,6 +17,7 @@ export function Meet({ p, play, act, b }) {
   const send = (result) => { act({ type: 'idea', path, result, hero, spark }); setPath(''); setSpark(false); };
   return <div class="stack meet">
     <div class="foehead"><Avatar o={e} size={88} /><div><h2>{e.name}</h2><div class="mood" role="meter" aria-label="Złość" aria-valuemin={0} aria-valuemax={m.max} aria-valuenow={m.mood}>{Array.from({ length: m.max }, (_, i) => <i key={i} class={i < m.mood ? 'on' : ''} />)}</div><small>Złość {m.mood} z {m.max}, runda {m.round}</small></div></div>
+    <ShowKids onClick={() => kids({ title: e.name, o: e })} />
     {!m.tries && m.round === 1 && b.read && <Read>{b.read}</Read>}
     {m.says && <Read>{m.says}</Read>}{m.info && <p class="info" role="status">{m.info}</p>}
     {next && <div class="announce"><small>Zapowiada</small><b>„{next.says}”</b><span>{next.does}</span>{next.effect !== 'none' && <em>{FOE_EFFECTS[next.effect]}</em>}</div>}

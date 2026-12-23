@@ -86,6 +86,7 @@ export function normalize(raw) {
     for (const k of Object.keys(e.paths)) e.paths[k] = fit(e.paths[k], path());
   });
   p.items.forEach((i) => { i.power = clamp(Math.round(i.power), 1, 3); i.uses = clamp(Math.round(i.uses), 0, 9); });
+  p.missions = strings(p.missions);
   story(p, fixes);
   for (const o of [...p.maps, ...p.places, ...p.chars, ...p.enemies, ...p.items]) if (o.image && !p.assets[o.image]) o.image = '';
   return { project: p, fixes };

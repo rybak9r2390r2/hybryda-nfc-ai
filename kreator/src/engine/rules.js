@@ -24,7 +24,7 @@ export function give(p, play, id) {
   if (!item || has(play, id)) return;
   play.items[id] = item.uses || -1; // -1 oznacza brak limitu
   play.found[id] = true;
-  note(play, 'item', `Zdobyta rzecz: ${label(item)}.`);
+  note(play, 'item', `Zdobyta rzecz: ${label(item)}.`, { got: label(item) });
 }
 export function apply(p, play, list, start) {
   for (const e of list) {

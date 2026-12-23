@@ -17,3 +17,9 @@ export const center = (pts) => [pts.reduce((s, p) => s + p[0], 0) / pts.length, 
 export const distance = (m) => (m < 1000 ? `${Math.round(m)} m` : `${(m / 1000).toFixed(1).replace('.', ',')} km`);
 /** Spacer z dziećmi: około 3 km/h. */
 export const walk = (m) => Math.max(1, Math.round(m / 50));
+const SIDES = ['północ', 'północny wschód', 'wschód', 'południowy wschód', 'południe', 'południowy zachód', 'zachód', 'północny zachód'];
+/** Kierunek z a do b słowami, np. „północny wschód”. */
+export function side(a, b) {
+  const deg = Math.atan2((b[1] - a[1]) * Math.cos(a[0] * Math.PI / 180), b[0] - a[0]) * 180 / Math.PI;
+  return SIDES[Math.round((deg + 360) / 45) % 8];
+}

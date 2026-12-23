@@ -20,7 +20,7 @@ export class MapController {
   /** Tworzy mapę od nowa, bo plan i teren używają innych układów współrzędnych. */
   setMap(m, image, objects, { play = false } = {}) {
     this.play = play;
-    this.destroy();
+    this.destroy(); this.me = null;
     this.meta = m; this.draft = []; this.failed = 0;
     const plan = m.kind === 'plan';
     this.map = L.map(this.el, { crs: plan ? L.CRS.Simple : L.CRS.EPSG3857, minZoom: plan ? -4 : 3, maxZoom: plan ? 4 : 21, zoomSnap: plan ? 0.25 : 1, zoomControl: false, attributionControl: !plan, doubleClickZoom: false });
@@ -63,6 +63,13 @@ export class MapController {
   locate() { this.map.locate({ setView: true, maxZoom: 18, enableHighAccuracy: true }).once('locationerror', () => this.on.noLocation()); }
   zoom(n) { this.map.setZoom(this.map.getZoom() + n); }
   size() { this.map?.invalidateSize({ pan: false }); }
+
+  /** Położenie telefonu w czasie gry. */
+  showMe(pos, accuracy) {
+    this.me?.remove(); this.me = null;
+    if (!pos || !this.map) return;
+    this.me = L.layerGroup([L.circle(pos, { radius: accuracy || 5, color: '#1f6fb2', weight: 1, fillOpacity: 0.12, interactive: false }), L.circleMarker(pos, { radius: 9, color: '#fff', weight: 3, fillColor: '#1f6fb2', fillOpacity: 1, interactive: false })]).addTo(this.map);
+  }
 
   setTool(t) { this.tool = t; this.setDraft([]); this.el.classList.toggle('drawing', t !== 'move'); }
   setDraft(d) { this.draft = d; this.drawDraft(); this.on.draft(d.length); }

@@ -7,6 +7,7 @@ import { normalize } from '../model/normalize.js';
 import { COLL, label, uid } from '../model/schema.js';
 import { produce } from 'immer';
 import { Library } from './Library.jsx';
+import { Chronicle } from '../print/Chronicle.jsx';
 import { Vars } from './Rules.jsx';
 import { MapSettings } from './MapView.jsx';
 import { Text, Stepper, shrink } from './fields.jsx';
@@ -16,7 +17,7 @@ import { Icon } from './icons.jsx';
 export function Dialogs() {
   const ref = useRef(), d = dialog.value;
   useEffect(() => { if (d && !ref.current.open) ref.current.showModal(); if (!d && ref.current.open) ref.current.close(); }, [d]);
-  const Body = d && { library: Library, map: MapSettings, newmap: NewMap, versions: Versions, project: ProjectForm, find: Find, vars: Vars }[d.kind];
+  const Body = d && { library: Library, map: MapSettings, newmap: NewMap, versions: Versions, project: ProjectForm, find: Find, vars: Vars, chronicle: Chronicle }[d.kind];
   return <dialog ref={ref} class={d?.kind} onClose={() => { dialog.value = null; }} onClick={(e) => { if (e.target === ref.current) dialog.value = null; }}>{Body && <div class="dlg"><button type="button" class="close" aria-label="Zamknij" onClick={() => { dialog.value = null; }}><Icon k="x" /></button><Body {...d} /></div>}</dialog>;
 }
 function NewMap() {

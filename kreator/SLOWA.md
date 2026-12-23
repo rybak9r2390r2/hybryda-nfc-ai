@@ -61,3 +61,5 @@ Dosłowne wypowiedzi o tym, czym ma być gra. Pisownia oryginalna. **Czytaj to p
 > nie pasuje mi to, że nie biorą rzeczy do domu tylko zostawiają gdzieś, a co jeśli znowu zacznie padać?
 
 > może nie przy ognisku tylko spotkanie u kogoś będzie w domu, będzie pierwszym podejrzanym, sowa przewróci się i pomiesza rzeczy, i później się okaże że każdy u siebie miał inna rzecz dla tego będą niby winni lae tak naprawdę niewinni
+
+> nie że każdy łapie coś innego tylko sowa nie ma okularów i stara się zrobić porządek, a robi zagadkę dla rozwiąznai dla dzieci

@@ -40,4 +40,13 @@ Tropy: ślady urywają się nagle (złodziej odleciał), piórko w kartonie, zez
 
 Finał: drużyna wskazuje winnego. Zła odpowiedź to śmieszne alibi i dodatkowy trop, nigdy przegrana.
 
-Do zbudowania: notes detektywa w telefonie (podejrzani i zebrane tropy), klocek „Wskażcie winnego”, wydruk kart podejrzanych i tropów.
+**Wielki finał jak u Poirota (prośba użytkownika):** na końcu zbierają się wszystkie postacie i wydaje się, że winny jest każdy. Każda ma małą tajemnicę, która wygląda jak wina, i kolejno się do niej przyznaje:
+
+- Nela: miała w torbie skarpetkę. Dziergała po kryjomu szalik na urodziny Kamyka.
+- Kamyk: skłamał, że stał całą noc. Poszedł tańczyć i wstydził się przyznać.
+- Skarpetnik: ma skarpetkę na nosie. Spadła mu z nieba, a on ma katar.
+- Profesor: winny, ale o tym nie wie.
+
+Prowadzący mówi kwestie, a dzieci wyciągają właściwy trop przy każdej postaci. Postacie to wydrukowane karty albo pluszaki ustawione w kręgu.
+
+Do zbudowania: notes detektywa w telefonie (podejrzani i zebrane tropy), klocek „Wielki finał” (postacie po kolei, trop przy każdej, na końcu wskazanie winnego), wydruk kart podejrzanych i tropów.

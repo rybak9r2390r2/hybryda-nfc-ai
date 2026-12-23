@@ -18,7 +18,10 @@ Nie otwieraj `dist/index.html` bezpośrednio. OpenStreetMap odmawia obrazów map
 - **Miejsce, Obszar, Trasa** nad mapą to narzędzia do rysowania. Klawisze: `M`, `O`, `T`, powrót `V` lub `Esc`.
 - **Dodaj mapę**: prawdziwa okolica, własny rysunek (zdjęcie szkicu) albo czysta kartka.
 - **Oczami dzieci** ukrywa sekrety i prawdziwe nazwy.
-- **Sprawdź** wypisuje, co poprawić przed wyjściem.
+- **Misje** składasz z klocków: scena, dojście, rozmowa, zagadka, zadanie, wybór, znalezienie, spotkanie, zakończenie. **Ułóż szkic** zrobi pierwszą wersję z tego, co już jest na mapie.
+- **Plansze** to spotkania z przeciwnikami. Przeciwnik ma złość zamiast punktów życia i nikt nie ginie.
+- **Wypróbuj** pokazuje telefon prowadzącego na ekranie komputera. Możesz zacząć od dowolnego kroku.
+- **Sprawdź** przechodzi przygodę wszystkimi drogami i wypisuje, co poprawić przed wyjściem.
 - `Ctrl+Z` cofa, `Ctrl+K` szuka, `Ctrl+D` powiela, `Ctrl+S` otwiera historię wersji.
 
 ## Gdzie są moje przygody

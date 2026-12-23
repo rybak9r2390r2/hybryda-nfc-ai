@@ -19,6 +19,8 @@ export async function refresh() {
     .map(({ id, name, updated, places, chars, enemies, maps }) => ({ id, name, updated, places: places.length, chars: chars.length + enemies.length, maps: maps.length }));
 }
 
+function schedule() { saveState.value = 'saving'; clearTimeout(timer); timer = setTimeout(flush, 500); }
+
 export function flush() {
   clearTimeout(timer); timer = null;
   const p = project.value;
@@ -31,6 +33,7 @@ export function flush() {
       if (Date.now() - lastVersion > AUTO_VERSION_MS) { lastVersion = Date.now(); await saveVersion('', data); }
       saved = p;
       if (project.value === p) saveState.value = 'saved';
+      else if (project.value?.id === p.id && !timer) schedule(); // cofnięto w trakcie zapisu
       channel?.postMessage({ tab, saved: p.id });
     } catch (e) { console.error(e); saveState.value = 'error'; }
   });
@@ -39,10 +42,9 @@ export function flush() {
 
 effect(() => {
   const p = project.value;
-  if (!p || p === saved || saveState.peek() === 'elsewhere') return;
-  saveState.value = 'saving';
-  clearTimeout(timer);
-  timer = setTimeout(flush, 500);
+  if (!p || saveState.peek() === 'elsewhere') return;
+  if (p === saved) { clearTimeout(timer); timer = null; saveState.value = 'saved'; return; } // cofnięto do zapisanego stanu
+  schedule();
 });
 channel?.addEventListener('message', ({ data }) => {
   if (data.tab !== tab && data.saved && data.saved === project.value?.id) { clearTimeout(timer); saveState.value = 'elsewhere'; }

@@ -9,21 +9,25 @@ import { Start } from './Start.jsx';
 import { MapView } from './MapView.jsx';
 import { Entities } from './Entities.jsx';
 import { Check } from './Check.jsx';
+import { Trial } from '../play/Trial.jsx';
+import { trial, startTrial, stepBack } from '../state/trial.js';
 import { Dialogs, exportProject } from './Dialogs.jsx';
 import { Icon } from './icons.jsx';
 
-const NAV = [['map', 'map', 'Mapa'], ['chars', 'paw', 'Postacie'], ['enemies', 'foe', 'Wrogowie'], ['items', 'bag', 'Rzeczy'], ['check', 'check', 'Sprawdź']];
+const NAV = [['map', 'map', 'Mapa'], ['quests', 'flag', 'Misje'], ['chars', 'paw', 'Postacie'], ['enemies', 'foe', 'Wrogowie'], ['boards', 'grid', 'Plansze'], ['items', 'bag', 'Rzeczy'], ['check', 'check', 'Sprawdź']];
 const SAVED = { saved: 'Zapisane', saving: 'Zapisuję…', error: 'Nie zapisano!', elsewhere: 'Otwarte w innej karcie' };
 
 function keys(e) {
   if (!project.value || dialog.value) return;
   const k = e.key.toLowerCase(), typing = e.target.closest?.('input,textarea,select'), mod = e.ctrlKey || e.metaKey;
   const act = (fn) => { e.preventDefault(); fn(); };
+  if (view.value === 'play' && mod && (k === 'z' || k === 'y')) return act(k === 'z' ? stepBack : () => {});
   if (mod && k === 'z') return act(e.shiftKey ? redo : undo);
   if (mod && k === 'y') return act(redo);
   if (mod && k === 'k') return act(() => { dialog.value = { kind: 'find' }; });
   if (mod && k === 's') return act(() => { flush(); dialog.value = { kind: 'versions' }; });
   if (typing) return;
+  if (view.value === 'play') return;
   const hit = sel.value && locate(project.value, sel.value);
   if (mod && k === 'd' && hit) return act(() => duplicateSelected(hit.coll, sel.value));
   if (mod || e.altKey) return;
@@ -46,9 +50,9 @@ function Workshop({ p }) {
   const v = view.value, stops = check(p).filter((x) => x.level === 'stop').length;
   return <div class="app"><header class="topbar"><button type="button" aria-label="Wszystkie przygody" title="Wszystkie przygody" onClick={async () => { if (!await closeProject()) say('Zapis się nie udał. Zapisz przygodę do pliku, zanim wyjdziesz.'); }}><Icon k="home" /></button><button type="button" class="title" title="O przygodzie" onClick={() => { dialog.value = { kind: 'project' }; }}>{p.name || 'Bez tytułu'}</button>
     <span class={`saved ${saveState.value}`} role="status">{SAVED[saveState.value]}</span>
-    <button type="button" aria-label="Cofnij" title="Cofnij (Ctrl+Z)" disabled={!canUndo.value} onClick={undo}><Icon k="undo" /></button><button type="button" aria-label="Ponów" title="Ponów (Ctrl+Y)" disabled={!canRedo.value} onClick={redo}><Icon k="redo" /></button><button type="button" aria-label="Znajdź" title="Znajdź (Ctrl+K)" onClick={() => { dialog.value = { kind: 'find' }; }}><Icon k="search" /></button><button type="button" aria-label="Historia wersji" title="Historia wersji (Ctrl+S)" onClick={() => { flush(); dialog.value = { kind: 'versions' }; }}><Icon k="history" /></button><button type="button" class="wide" title="Zapisz kopię do pliku" aria-label="Zapisz do pliku" onClick={exportProject}><Icon k="download" /><span>Zapisz do pliku</span></button></header>
+    <button type="button" aria-label="Cofnij" title="Cofnij (Ctrl+Z)" disabled={!canUndo.value} onClick={undo}><Icon k="undo" /></button><button type="button" aria-label="Ponów" title="Ponów (Ctrl+Y)" disabled={!canRedo.value} onClick={redo}><Icon k="redo" /></button><button type="button" aria-label="Znajdź" title="Znajdź (Ctrl+K)" onClick={() => { dialog.value = { kind: 'find' }; }}><Icon k="search" /></button><button type="button" aria-label="Historia wersji" title="Historia wersji (Ctrl+S)" onClick={() => { flush(); dialog.value = { kind: 'versions' }; }}><Icon k="history" /></button><button type="button" class="wide primary" title="Zagraj na próbę na tym ekranie" aria-label="Wypróbuj" onClick={() => { if (trial.value) view.value = 'play'; else startTrial(); }}><Icon k="play" /><span>Wypróbuj</span></button><button type="button" class="wide" title="Zapisz kopię do pliku" aria-label="Zapisz do pliku" onClick={exportProject}><Icon k="download" /><span>Zapisz do pliku</span></button></header>
     {saveState.value === 'elsewhere' && <div class="alert">Ta przygoda jest zmieniana w innej karcie. Tu już się nie zapisuje.<button type="button" onClick={async () => { await openProject(p.id); reset(); }}>Wczytaj najnowszą</button><button type="button" onClick={async () => { await addProject({ ...p, id: uid(), name: `${p.name} (kopia)`, updated: Date.now() }); reset(); }}>Zachowaj moją jako kopię</button></div>}
     {saveState.value === 'error' && <div class="alert">Przeglądarka nie zapisała zmian, prawdopodobnie brakuje miejsca.<button type="button" onClick={exportProject}>Zapisz do pliku</button></div>}
     <nav class="rail" aria-label="Pracownia">{NAV.map(([k, i, n]) => <button key={k} type="button" aria-current={v === k ? 'page' : undefined} onClick={() => { if (v !== k) { view.value = k; sel.value = null; tool.value = 'move'; } }}><Icon k={i} size={24} />{n}{k === 'check' && stops > 0 && <b class="badge">{stops}</b>}</button>)}</nav>
-    <div class="work">{v === 'map' ? <MapView /> : v === 'check' ? <Check /> : <Entities key={v} coll={v} />}</div></div>;
+    <div class="work">{v === 'map' ? <MapView /> : v === 'check' ? <Check /> : v === 'play' ? <Trial /> : <Entities key={v} coll={v} />}</div></div>;
 }

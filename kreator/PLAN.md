@@ -7,6 +7,8 @@ Kolejność ważności dokumentów: USTALENIA.md → ten plan → POMYSLY.md →
 | Katalog | Odpowiada za |
 |---|---|
 | `src/model` | Dane projektu: tworzenie, naprawa przy wczytaniu, zależności, sprawdzanie przygody. Bez interfejsu, w pełni testowane. |
+| `src/engine` | Silnik gry: misje, warunki, skutki, spotkania, przechodzenie wszystkich dróg. Nie zna interfejsu. |
+| `src/play` | Ekrany prowadzącego (`Phone.jsx`, `Meet.jsx`) i próba na komputerze (`Trial.jsx`) |
 | `src/state` | Bieżący projekt, cofnij/ponów, baza IndexedDB, autozapis, historia wersji |
 | `src/map` | Leaflet: podkłady, rysowanie i przesuwanie obiektów |
 | `src/ui` | Ekrany i formularze (Preact) |
@@ -20,7 +22,8 @@ Zasady: plik najwyżej kilkaset linii, dane osobno od kodu, silnik gry nie zna i
 - **Projekt** ma wiele **map**. Mapa jest *terenowa* (OpenStreetMap, ortofoto) albo jest *planem* (plan domu, własny rysunek). Dzięki temu jedna przygoda łączy park, ogród i dom.
 - Na mapach leżą **miejsca**, **obszary** (w tym „tu nie wchodzimy”) i **trasy**. Każde ma nazwę prawdziwą i nazwę z krainy.
 - **Postacie**, **przeciwnicy**, **przedmioty** są wspólne dla projektu.
-- **Misje**, **plansze**, **zmienne świata** mają miejsce w formacie, a edytory powstaną w etapie 2.
+- **Misje** (`quests`) to lista kroków z odnogami, **plansze** (`boards`) to spotkania, **zdarzenia i liczniki** (`vars`) łączą misje z rozmowami (`chars[].talk`).
+- Wszystkie odwołania między rzeczami zna `src/model/refs.js`. Nowe pole z odwołaniem trzeba tam dopisać, a usuwanie, kopiowanie i naprawa pliku zadziałają same.
 - **Rozgrywka** będzie osobnym zapisem, nigdy częścią projektu.
 - **Pliki** (obrazki, później nagrania) są w projekcie jako `assets`.
 
@@ -33,7 +36,7 @@ Nastrój przeciwnika zamiast punktów życia, zapowiadany zamiar, trzy drogi Ser
 ## Etapy
 
 - [x] **1. Fundament**: model, zapis, mapa, postacie, przeciwnicy, przedmioty, przykład
-- [ ] **2. Opowieść**: misje, dialogi, plansze i spotkania, sprawdzanie, próba na komputerze
+- [x] **2. Opowieść**: misje, dialogi, plansze i spotkania, sprawdzanie, próba na komputerze
 - [ ] **3. Gra**: telefon prowadzącego, „Pokaż dzieciom”, wydruki, przeniesienie na telefon
 
 ## Stan po etapie 1
@@ -44,13 +47,23 @@ Niesprawdzone, bo sieć tej sesji blokuje te adresy albo brak sprzętu: prawdziw
 
 Założenia przyjęte bez pytania: adres `localhost:8791` jest stały (zmiana portu ukryłaby zapisane przygody); wczytany plik zawsze tworzy nową kopię; na telefonie nazwy obszarów nie są rysowane na mapie, bo nachodziły na pinezki.
 
-## Następny krok (etap 2)
+## Stan po etapie 2
 
-1. Edytor misji z klocków: kroki, warunki, skutki, zakończenia. Pole `quests` już jest w formacie.
-2. Silnik rozgrywki bez interfejsu, w `src/engine`, z testami.
-3. Edytor plansz i spotkań (`boards`): pasek złości, zapowiedzi, Serce/Spryt/Odwaga.
-4. Rozmowy z postaciami, sprawdzanie misji (ślepe zaułki, nieosiągalne kroki).
-5. Próba przygody na komputerze i przykład z pełną misją.
-6. Z POMYSLY.md: 1 (wróg się uczy), 2 (plotki), 4 (zła odpowiedź otwiera scenę), 5 (pogoda).
+Działa: misje z 9 rodzajów klocków z warunkami, skutkami, odnogami i zakończeniami; rozmowy z wyborami; plansze z otoczeniem, zmianami nastroju i zapowiedziami; szkic misji z mapy; próba całej przygody lub od wybranego kroku; sprawdzanie, które naprawdę przechodzi wszystkie drogi. Z POMYSLY.md: 1, 2, 4, 5, 6. Przykład ma pełną misję z czterema zakończeniami i misję poboczną.
 
-Testy: `npm test`, `npm run e2e` (trzy ścieżki równolegle, kilka sekund). Zrzuty trafiają do `e2e/out`.
+Zasady spotkania: prowadzący wybiera drogę i ocenia pomysł (Prawie, Udało się, Wspaniale). „Prawie” daje Iskrę, którą można wzmocnić następny pomysł. Powtórzenie drogi osłabia ją o 1, ale nigdy do zera. Dziecko z darem pasującym do drogi dodaje 1, raz na poziom w spotkaniu. Zakończenie zależy od drogi użytej najczęściej.
+
+Założenia przyjęte bez pytania: krok misji zawsze odkrywa swoje ukryte miejsce; krok z niespełnionym warunkiem jest pomijany; zła odpowiedź też daje Iskrę; prowadzący może pominąć każdy krok; próba nie jest zapisywana i znika po odświeżeniu strony.
+
+Naprawiony błąd etapu 1: szybkie cofnięcie zmiany mogło zostawić napis „Zapisuję…” na stałe.
+
+## Następny krok (etap 3)
+
+1. Tryb gry na telefonie: `Phone.jsx` już przyjmuje przygodę, stan i funkcję, więc potrzebuje tylko trwałego zapisu rozgrywki (nowy magazyn `plays` w `state/db.js`) i ekranu startowego z imionami dzieci.
+2. „Pokaż dzieciom”: duży obrazek bez sekretów, powrót przez przytrzymanie.
+3. GPS w `go` (odległość i kierunek), skaner QR z ręcznym obejściem.
+4. Wydruki: mapa krainy, karty postaci i rzeczy, plansza, tajne misje (pomysł 3), kody QR, lista przed wyjściem i do sprzątania (7), kronika na dobranoc (8).
+5. Przeniesienie na telefon: plik i PWA. Hosting z HTTPS to decyzja użytkownika.
+6. Raport końcowy po polsku ze zrzutami.
+
+Testy: `npm test`, `npm run e2e` (sześć ścieżek równolegle, kilkanaście sekund). Zrzuty trafiają do `e2e/out`.

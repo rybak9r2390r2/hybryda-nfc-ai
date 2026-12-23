@@ -22,6 +22,7 @@ export function duplicate(p, coll, id) {
   copy.id = uid();
   copy.name = nextName(p[coll].map((o) => o.name), label(src));
   renew(copy);
+  if (coll === 'quests') copy.main = false;
   const off = find(p, 'maps', src.map)?.kind === 'plan' ? 25 : 0.0002;
   if (copy.pos) copy.pos = [copy.pos[0] - off, copy.pos[1] + off];
   if (copy.points) copy.points = copy.points.map(([a, b]) => [a - off, b + off]);

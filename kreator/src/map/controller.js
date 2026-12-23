@@ -18,7 +18,8 @@ export class MapController {
   destroy() { this.map?.remove(); this.map = null; }
 
   /** Tworzy mapę od nowa, bo plan i teren używają innych układów współrzędnych. */
-  setMap(m, image, objects) {
+  setMap(m, image, objects, { play = false } = {}) {
+    this.play = play;
     this.destroy();
     this.meta = m; this.draft = []; this.failed = 0;
     const plan = m.kind === 'plan';
@@ -39,9 +40,10 @@ export class MapController {
     this.sketch = L.layerGroup().addTo(this.map);
     this.startView(objects);
     this.map.on('click', (e) => this.click(e.latlng)).on('dblclick', () => this.finish());
-    this.map.on('moveend', () => { const c = this.map.getCenter(); try { localStorage.setItem(viewKey(m.id), JSON.stringify([c.lat, c.lng, this.map.getZoom()])); } catch { /* bez pamięci */ } });
+    if (!play) this.map.on('moveend', () => { const c = this.map.getCenter(); try { localStorage.setItem(viewKey(m.id), JSON.stringify([c.lat, c.lng, this.map.getZoom()])); } catch { /* bez pamięci */ } });
   }
   startView(objects) {
+    if (this.play) return this.fit(objects);
     let v; try { v = JSON.parse(localStorage.getItem(viewKey(this.meta.id))); } catch { /* bez pamięci */ }
     if (Array.isArray(v) && v.every(Number.isFinite)) this.map.setView([v[0], v[1]], v[2]);
     else this.fit(objects);
@@ -118,12 +120,12 @@ export class MapController {
       if (first?.image && p.assets[first.image]) { const i = new Image(); i.src = p.assets[first.image].data; i.alt = ''; pin.querySelector('.pinface').replaceChildren(i); }
       if (o.who.length > 1) pin.append(text(String(o.who.length), 'pincount'));
       pin.append(text(named(o), 'pinname'));
-      const mk = L.marker(o.pos, { draggable: this.tool === 'move', keyboard: true, title: label(o), alt: label(o), icon: L.divIcon({ className: 'pinbox', iconSize: [56, 68], iconAnchor: [28, 65], html: pin }), zIndexOffset: on ? 1000 : 0 });
+      const mk = L.marker(o.pos, { draggable: this.tool === 'move' && !this.play, keyboard: true, title: label(o), alt: label(o), icon: L.divIcon({ className: 'pinbox', iconSize: [56, 68], iconAnchor: [28, 65], html: pin }), zIndexOffset: on ? 1000 : 0 });
       pick(mk, o).on('dragend', () => this.on.move('places', o.id, pair(mk.getLatLng()))).addTo(this.shapes);
       if (on && o.trigger === 'gps' && this.meta.kind === 'geo') L.circle(o.pos, { radius: o.radius, color: HOT, weight: 2, fillOpacity: 0.12, interactive: false }).addTo(this.shapes);
     }
     const o = p.areas.find((x) => x.id === sel && mine(x)) || p.routes.find((x) => x.id === sel && mine(x));
-    if (o && this.tool === 'move') this.drawHandles(o, p.areas.includes(o) ? 'areas' : 'routes');
+    if (o && this.tool === 'move' && !this.play) this.drawHandles(o, p.areas.includes(o) ? 'areas' : 'routes');
   }
   /** Uchwyty: narożniki, środki boków (dodają punkt) i przesuwanie całości. */
   drawHandles(o, coll) {

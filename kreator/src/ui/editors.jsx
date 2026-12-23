@@ -1,12 +1,15 @@
 import { project, change } from '../state/store.js';
 import { sel, show, removeSelected, duplicateSelected, mapId } from '../state/ui.js';
 import { find, beings, usedIn, station, resizePlan } from '../model/edit.js';
-import { TRIGGERS, CHAR_ROLES, ITEM_KINDS, ITEM_EFFECTS, PATHS, WEATHER, LAYERS, intent, label } from '../model/schema.js';
+import { TRIGGERS, CHAR_ROLES, ITEM_KINDS, FOE_EFFECTS, ITEM_EFFECTS, PATHS, WEATHER, LAYERS, intent, label } from '../model/schema.js';
 import { length, distance, walk } from '../model/geo.js';
 import { SHAPES, HATS, faceSvg } from './face.js';
 import { Icon, ITEM_ICONS } from './icons.jsx';
 import { Text, Select, Toggle, Stepper, Colors, Pick, ImageField, Section, Avatar, set } from './fields.jsx';
 import { saveToLibrary } from './Library.jsx';
+import { TalkEditor } from './TalkEditor.jsx';
+import { QuestEditor } from './QuestEditor.jsx';
+import { BoardEditor } from './BoardEditor.jsx';
 
 const Actions = ({ coll, o, library }) => <div class="row actions">
   <button type="button" onClick={() => duplicateSelected(coll, o.id)}><Icon k="copy" />Powiel</button>
@@ -71,6 +74,7 @@ export function CharEditor({ o }) {
   return <><LookEditor coll="chars" o={o} />
     <div class="grid2"><Select {...t} k="role" label="Rola" options={CHAR_ROLES} /><Where o={o} /><Text {...t} k="want" label="Czego chce" /><Text {...t} k="secret" label="Co ukrywa" /></div>
     <h3>Co mówi</h3><div class="grid2"><Text {...t} k="greeting" label="Powitanie" area /><Text {...t} k="hint" label="Podpowiedź, gdy utkną" area /><Text {...t} k="farewell" label="Pożegnanie" area /><Text {...t} k="rumor" label="Plotka o drużynie" hint="Powtarza ją przy następnym spotkaniu, trochę przekręconą." area /></div>
+    <Section title="Rozmowa z wyborami" open={o.talk.length > 0} count={o.talk.length}><TalkEditor o={o} /></Section>
     <Lines coll="chars" o={o} k="jokes" label="Żarty na zapas" add="Dodaj żart" />
     <h3>Jak ją zagrać</h3><div class="grid2"><Text {...t} k="acting" label="Głos i gesty" area /><Text {...t} k="costume" label="Rekwizyt lub przebranie" area /></div><Actions coll="chars" o={o} library /></>;
 }
@@ -84,7 +88,7 @@ export function EnemyEditor({ o }) {
     <div class="grid2"><Where o={o} /><Stepper {...t} k="mood" label="Złość na start" min={1} max={12} hint="Mniej to krótsze spotkanie. 5 wystarcza na około 10 minut." /><Text {...t} k="want" label="Dlaczego przeszkadza" /><Text {...t} k="secret" label="Co ukrywa" /><Text {...t} k="greeting" label="Wejście" area /><Text {...t} k="repeatLine" label="Gdy powtarzacie ten sam pomysł" area /></div>
     <h3>Trzy drogi do zwycięstwa</h3><p class="hint">Nikt nie ginie. Gdy złość spadnie do zera, zakończenie zależy od drogi, której drużyna użyła najczęściej.</p>
     <div class="paths">{Object.entries(PATHS).map(([k, d]) => <fieldset key={k} class={`path ${k}`}><legend><Icon k={d.icon} />{d.name}</legend><span class="hint">{d.hint}</span><Text {...t} k={`paths.${k}.idea`} label="Pomysł dla dzieci" area /><Text {...t} k={`paths.${k}.reaction`} label="Jak reaguje" area rows={2} /><Text {...t} k={`paths.${k}.ending`} label="Zakończenie" area /></fieldset>)}</div>
-    <h3>Co zapowiada w swojej turze</h3><div class="stack">{o.intents.map((i, n) => <div class="intent" key={i.id}><b>{n + 1}</b><Text {...t} k={`intents.${n}.says`} label="Mówi" /><Text {...t} k={`intents.${n}.does`} label="Skutek, jeśli nikt go nie powstrzyma" /><button type="button" aria-label="Usuń zapowiedź" onClick={() => intents(o.intents.filter((x) => x !== i))}><Icon k="x" /></button></div>)}<div><button type="button" onClick={() => intents([...o.intents, intent()])}><Icon k="plus" />Dodaj zapowiedź</button></div></div>
+    <h3>Co zapowiada w swojej turze</h3><div class="stack">{o.intents.map((i, n) => <div class="intent" key={i.id}><b>{n + 1}</b><Text {...t} k={`intents.${n}.says`} label="Mówi" /><Text {...t} k={`intents.${n}.does`} label="Skutek, jeśli nikt go nie powstrzyma" /><Select {...t} k={`intents.${n}.effect`} label="W grze" options={FOE_EFFECTS} /><button type="button" aria-label="Usuń zapowiedź" onClick={() => intents(o.intents.filter((x) => x !== i))}><Icon k="x" /></button></div>)}<div><button type="button" onClick={() => intents([...o.intents, intent()])}><Icon k="plus" />Dodaj zapowiedź</button></div></div>
     <div class="grid2"><Pick label="Ma słabość do" ids={o.weakTo} all={p.items} empty="Nie ma jeszcze przedmiotów." onChange={(v) => set(c, o.id, 'weakTo', v, false)} hint="Te przedmioty działają na niego podwójnie." /><Text {...t} k="happyEnd" label="Kończymy po dobremu" area hint="Miłe zakończenie na każdą chwilę, gdy trzeba przerwać." /><Text {...t} k="acting" label="Jak go zagrać" area /><Text {...t} k="costume" label="Przebranie" area /></div><Actions coll={c} o={o} library /></>;
 }
 export function ItemEditor({ o }) {
@@ -94,4 +98,5 @@ export function ItemEditor({ o }) {
     <div class="grid2"><Select {...t} k="kind" label="Rodzaj" options={ITEM_KINDS} /><Select {...t} k="effect" label="Co robi" options={ITEM_EFFECTS} />{o.effect !== 'none' && <><Stepper {...t} k="power" label="Moc" min={1} max={3} /><Stepper {...t} k="uses" label="Ile razy" min={0} max={9} format={(v) => (v ? String(v) : 'Bez limitu')} /></>}<Text {...t} k="desc" label="Opis do przeczytania" area /><Text {...t} k="prop" label="Prawdziwy rekwizyt" area /></div>
     <div class="field"><span class="lab">Gdzie występuje</span>{used.length ? <div class="chips">{used.map((u) => <button key={u.obj.id} type="button" class="chip" onClick={() => show(u.coll, u.obj.id)}>{label(u.obj)}</button>)}</div> : <span class="hint">Jeszcze nigdzie. Schowaj go w jakimś miejscu na mapie.</span>}</div><Actions coll="items" o={o} library /></>;
 }
-export const EDITORS = { places: PlaceEditor, areas: AreaEditor, routes: RouteEditor, chars: CharEditor, enemies: EnemyEditor, items: ItemEditor };
+export const EDITORS = { places: PlaceEditor, areas: AreaEditor, routes: RouteEditor, chars: CharEditor, enemies: EnemyEditor, items: ItemEditor,
+  quests: (x) => <><QuestEditor {...x} /><Actions coll="quests" o={x.o} /></>, boards: (x) => <><BoardEditor {...x} /><Actions coll="boards" o={x.o} /></> };

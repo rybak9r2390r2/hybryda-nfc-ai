@@ -53,6 +53,7 @@ Użytkownik: „wiem, bo ty nie starasz się tego przemyśleć, tylko dajesz mi 
   - Do przemyślenia (Claude): użytkownik napisał „prawe”, a cała historia i tytuł mówią o lewych. Nela też jest ruda, więc włos może wskazać na nią. Na plamie może być ślad kociej łapy. Lisek nie jest już anonimowy, więc potrzebny jest inny powód udawania snu: pilnował skarpetek, udając, że śpi, i naprawdę zasnął.
   - **Ustalone przez użytkownika:** skarpetki zostają lewe („nie ma znaczenia które”). O upadku Neli dzieci dowiadują się przy jej przesłuchaniu, dodatkowo może mieć ubrudzony fartuszek. Odcisk łapy na liście niepotrzebny.
   - Propozycja Claude'a na dalszy ciąg: każde przesłuchanie wskazuje następną osobę. Nela → Lisek (rudy włos) → Skarpetnik (ma lewą skarpetkę na nosie) → Kamyk (miał pilnować mostu) → Lunek (nikt nie pytał o hasło) → Profesor.
+  - **Pytanie użytkownika:** „skarpetnik ma katar i grzeje sobie nos swoją skarpetą?”. Dziś w grze skarpetka spadła mu z nieba. Propozycja Claude'a: przyjąć wersję użytkownika. Druga taka sama jest na jego nodze, więc dzieci same sprawdzą, że nie jest skradziona. Trop „hu, hu” zostaje, bo przez katar nie mógł spać.
 - **Winny za łatwy.** Skarpetnik słyszał „hu, hu”, a sowa wita się „hu, hu”. Dzieci zgadną przed zebraniem. Propozycja: inni też wydają taki dźwięk, np. Kamyk nuci „hu, hu, ha” przy tańcu.
 - **Zebranie za długie.** Osiem tropów razy czterech podejrzanych to 32 odpowiedzi. Propozycja: jeden mocny trop na podejrzanego, krótko.
 

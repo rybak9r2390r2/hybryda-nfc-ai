@@ -69,6 +69,8 @@ Użytkownik: „wiem, bo ty nie starasz się tego przemyśleć, tylko dajesz mi 
 
 - **Cała nowa historia** (wersja robocza, czeka na pomysły rodziny): `historia/kto-okradl-miasto.pdf`, tekst w `historia/zrob-pdf.mjs`.
 
+- **Role na telefonach: zrobione.** Każdy dorosły skanuje ten sam kod, wybiera „Gram postać” i widzi tylko swoją rolę (`src/model/role.js`, `src/play/Role.jsx`). Treść ról pochodzi z przygody, więc nowa historia trafi do nich, gdy zostanie wpisana do kreatora. Termin zabawy: niedziela 27 grudnia 2026.
+
 ## Zauważone podczas próby (poprawione)
 
 - **„Czekające misje” mylą.** „Okulary Profesora” widać od początku, choć drużyna nie zna jeszcze Profesora. Propozycja: napis „Zacznie się sama, gdy: …” i przycisk „Zacznij wcześniej”.

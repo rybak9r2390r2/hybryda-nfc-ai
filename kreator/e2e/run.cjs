@@ -161,7 +161,7 @@ const tests = {
     await tab('Mapa'); for (const [o, i] of [['Poczta', 'Sznurek'], ['Jaskinia', 'Magnes']]) { await ph.locator(`.pin[title*="${o}"], .pin:has-text("${o}")`).first().click(); await ph.getByRole('button', { name: `Znaleźli: ${i}` }).click(); await page.waitForTimeout(250); }
     // Nela idzie do następnego domu, a lisek i wilczek mają swoje misje
     const nela = card('Nela jest teraz tutaj'), pinOf = (n) => ph.locator(`.pin:has-text("${n}")`).first().click(); await shot('proba-mapa');
-    await nela.getByText('Poczta Neli').first().waitFor(); await nela.getByRole('button', { name: 'Idzie dalej: Dziupla Mądrusia' }).click(); await nela.getByText('do góry nogami').waitFor(); assert.equal(await ph.locator('.pin:has-text("Dziupla") .pinguest').count(), 1); await ph.locator('.minimap').scrollIntoViewIfNeeded(); await ph.locator('.screen').evaluate((x) => x.scrollTo(0, 0)); await page.waitForTimeout(300); await shot('proba-obchod');
+    await nela.getByText('Poczta Neli').first().waitFor(); await nela.getByRole('button', { name: 'Idzie dalej: Dziupla Mądrusia' }).click(); await nela.getByText('do góry nogami').waitFor(); await ph.locator('.pin:has-text("Dziupla") .pinguest').waitFor(); assert.equal(await ph.locator('.pinguest').count(), 1); await ph.locator('.minimap').scrollIntoViewIfNeeded(); await ph.locator('.screen').evaluate((x) => x.scrollTo(0, 0)); await page.waitForTimeout(300); await shot('proba-obchod');
     await nela.getByRole('button', { name: 'Dogonili, rozmawiają' }).click(); await say('Dla kogo są te listy?'); await ph.locator('.newsbox').getByText('Gdzie jest Lunek?').waitFor(); await ph.locator('.newsbox').getByRole('button').click(); await tap('Koniec rozmowy');
     await pinOf('Lisia Nora'); await ph.getByRole('button', { name: 'Rozmawiaj: Lisek Drzemek' }).click(); await shot('proba-lisek'); await say('Widziałeś coś w nocy?'); await ph.locator('.newsbox').getByRole('button').click(); await tap('Koniec rozmowy'); await tab('Teraz');
     const fox = card('Rudy śpioch'), wolf = card('Gdzie jest Lunek?'); await fox.getByRole('button', { name: 'Zrobione' }).click(); await fox.getByText('Wcale nie spał!').waitFor(); await fox.getByRole('button', { name: 'Zakończ misję' }).click();
@@ -211,6 +211,21 @@ const tests = {
     await tap('Wyjdź z gry'); await btn(page, 'Wszystkie przygody').click(); await page.getByRole('button', { name: /^Graj:/ }).click(); await page.getByRole('button', { name: /Ola i Staś/ }).click(); await ph.waitFor();
     assert.deepEqual(errors, []); await ctx.close();
   },
+  async 'role: aktor widzi tylko swoją postać'(b) {
+    const { page, errors, shot, ctx } = await setup(b, { width: 390, height: 800 }, true);
+    await btn(page, 'Otwórz przykład').click(); await btn(page, 'Wszystkie przygody').click(); await page.getByRole('button', { name: /^Graj:/ }).click();
+    await page.getByRole('button', { name: /^Gram postać/ }).click(); assert.equal(await page.getByLabel('Imię 1').count(), 0); assert.ok(await btn(page, 'Pokaż moją rolę').isDisabled());
+    const pick = page.locator('.rolepick'); await pick.getByRole('button', { name: /Kamyk/ }).click(); await pick.getByRole('button', { name: /Skarpetnik/ }).click(); await noOverflow(page, 'wybór roli'); await shot('r-wybor'); await btn(page, 'Pokaż moją rolę').click();
+    const ph = page.locator('.phone'), text = () => ph.locator('.screen').innerText(); await ph.getByRole('heading', { name: 'Twoje sceny' }).waitFor(); await noOverflow(page, 'rola'); await shot('r-rola');
+    assert.match(await text(), /Poszedł tańczyć/); assert.doesNotMatch(await text(), /wziął je za pisklęta|kłębek wełny/); assert.equal(await ph.locator('.rolescene.next').count(), 1);
+    await ph.locator('.rolescene input').first().click(); assert.ok(await ph.locator('.rolescene').nth(1).evaluate((e) => e.classList.contains('next')));
+    await page.reload(); await ph.getByRole('heading', { name: 'Twoje sceny' }).waitFor(); assert.ok(await ph.locator('.rolescene input').first().isChecked());
+    await ph.getByRole('button', { name: 'Rozmowa' }).click(); await ph.locator('.askline summary').first().click(); await noOverflow(page, 'rozmowa'); await shot('r-rozmowa');
+    await ph.getByRole('button', { name: 'Finał' }).click(); await ph.locator('.askline summary').first().click(); await noOverflow(page, 'finał'); await shot('r-final');
+    await ph.locator('.rolechips').getByRole('button', { name: /Skarpetnik/ }).click(); await ph.getByRole('button', { name: 'Spotkanie' }).click(); await noOverflow(page, 'spotkanie'); await shot('r-spotkanie');
+    await btn(page, 'Zmień rolę').click(); await page.getByText('Kto dziś idzie?').waitFor(); await page.reload(); await page.waitForTimeout(400); assert.equal(await page.locator('.rolephone').count(), 0);
+    assert.deepEqual(errors, []); await ctx.close();
+  },
   async 'gra: GPS prowadzi do miejsca'(b) {
     const { page, errors, shot, ctx } = await setup(b, { width: 390, height: 800 }, true);
     await ctx.grantPermissions(['geolocation']); await ctx.setGeolocation({ latitude: 52.24, longitude: 21.03, accuracy: 8 });
@@ -240,6 +255,8 @@ const tests = {
       const base = url.split('#')[0]; assert.equal((await fetch(`${base}api/przygoda/zly-token-zly-token`)).status, 404); assert.equal((await fetch(`${base}api/przygoda`, { method: 'PUT', headers: { 'X-Kreator': '1' }, body: '{}' })).status, 403); assert.equal((await fetch(`${home}api/przygoda`, { method: 'PUT', body: '{}' })).status, 403);
       const phone = await setup(b, { width: 390, height: 800 }, true); await phone.page.goto(url); await phone.page.getByText('Kto dziś idzie?').waitFor();
       assert.equal(await phone.page.evaluate(() => window.isSecureContext), false); await btn(phone.page, 'Zaczynamy').click(); await phone.page.getByRole('heading', { name: 'Pilny list' }).waitFor(); await phone.page.getByRole('button', { name: 'Mapa' }).click(); await phone.page.locator('.pin').first().waitFor(); await phone.shot('g-przez-wifi');
+      // drugi dorosły skanuje ten sam kod i gra postać
+      const actor = await setup(b, { width: 390, height: 800 }, true); await actor.page.goto(url); await actor.page.getByRole('button', { name: /^Gram postać/ }).click(); await actor.page.locator('.rolepick').getByRole('button', { name: /Nela/ }).click(); await btn(actor.page, 'Pokaż moją rolę').click(); await actor.page.getByRole('heading', { name: 'Twoje sceny' }).waitFor(); assert.deepEqual(actor.errors, []); await actor.ctx.close();
       assert.deepEqual(phone.errors, []); await phone.ctx.close(); await ctx.close();
     } finally { s.kill(); }
   },

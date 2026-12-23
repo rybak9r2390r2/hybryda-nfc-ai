@@ -33,6 +33,10 @@ Nie otwieraj `dist/index.html` bezpośrednio. OpenStreetMap odmawia obrazów map
 2. W kreatorze wybierz **Przygotuj**, potem **Telefon** i **Wyślij na telefon**. Zeskanuj kod aparatem telefonu.
 3. Wpisz imiona dzieci i wybierz **Zaczynamy**. Gra zapisuje się po każdym ruchu, więc można ją przerwać i wrócić.
 
+### Każdy dorosły ma swoją rolę
+
+Każdy skanuje ten sam kod. Jedna osoba wybiera **Prowadzę zabawę**, pozostałe **Gram postać** i zaznaczają, kogo grają (można kilka postaci). Aktor widzi tylko swoją rolę: jak grać, swoją tajemnicę, sceny po kolei, odpowiedzi na pytania dzieci i swoje kwestie w finale. Telefony nie są połączone, więc każdy sam odhacza sceny, które już były. Po zmianie przygody na komputerze wyślij ją jeszcze raz i niech każdy zeskanuje nowy kod.
+
 Telefon trzyma dorosły. **Pokaż dzieciom** zostawia na ekranie sam obrazek, a wraca dopiero po przytrzymaniu przycisku.
 
 Tak wysłana gra ma dwa ograniczenia: strona musi się wczytać w zasięgu domowego Wi-Fi, a przeglądarka nie włączy GPS ani aparatu. Miejsca zaliczasz wtedy przyciskiem albo krótkim kodem z wydruku.

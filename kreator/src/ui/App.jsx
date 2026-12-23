@@ -13,6 +13,7 @@ import { Trial } from '../play/Trial.jsx';
 import { Prepare } from '../print/Prepare.jsx';
 import { Game } from '../play/Game.jsx';
 import { game, restoreGame } from '../state/game.js';
+import { restoreRole } from '../state/role.js';
 import { receive, receiving } from '../state/transfer.js';
 import { trial, startTrial, stepBack } from '../state/trial.js';
 import { Dialogs, exportProject } from './Dialogs.jsx';
@@ -45,7 +46,7 @@ export function App() {
     addEventListener('keydown', keys);
     if (receiving()) { receive().finally(() => {}); return () => removeEventListener('keydown', keys); }
     let last; try { last = localStorage.getItem('kreator:last'); } catch { /* prywatne okno */ }
-    restoreGame().then((on) => { if (!on && last) return openProject(last).then((ok) => ok && reset()); }).catch((e) => { console.error(e); say('Nie udało się otworzyć ostatniej przygody.'); });
+    restoreGame().then((on) => on || restoreRole()).then((on) => { if (!on && last) return openProject(last).then((ok) => ok && reset()); }).catch((e) => { console.error(e); say('Nie udało się otworzyć ostatniej przygody.'); });
     return () => removeEventListener('keydown', keys);
   }, []);
   const p = project.value;

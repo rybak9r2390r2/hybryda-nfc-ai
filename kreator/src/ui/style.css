@@ -154,3 +154,11 @@ body:has(>.onlyprint) #root{display:none!important}.packing{padding:15mm!importa
 .setup .row [aria-pressed=true]{background:var(--sel);color:#fff}
 .cropview{position:relative;overflow:hidden;width:fit-content;max-width:100%;border-radius:8px;line-height:0}.cropview img{max-width:100%;max-height:44vh}.cropview i{position:absolute;outline:2000px solid #1c1838b8;border:2px solid var(--hot)}.cropper label span{flex:0 0 70px}.cropper input[type=range]{flex:1;min-width:0}
 dialog.map{background:var(--bg)}.cropper input[type=range]{padding:0;border:0;accent-color:var(--hot)}
+
+/* Telefon aktora */
+.whoami{display:grid;grid-template-columns:1fr 1fr;gap:8px}.whoami button{display:grid;justify-items:center;gap:2px;padding:12px 6px}.whoami small{font-weight:600;font-size:14px}.whoami [aria-pressed=true],.rolepick [aria-pressed=true],.rolechips [aria-pressed=true]{background:var(--sel);color:#fff}
+.rolepick{display:grid;grid-template-columns:repeat(auto-fill,minmax(105px,1fr));gap:8px}.rolepick button{display:grid;justify-items:center;align-content:start;gap:4px;padding:10px 4px}
+.rolechips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}.rolechips button{padding:4px 12px 4px 6px}
+.rolescene{display:grid;gap:8px;background:var(--soft);border-radius:16px;padding:12px 14px}.rolescene.next{outline:3px solid var(--hot)}.rolescene.was{opacity:.65}.rolescene .toggle>span{display:grid;gap:2px}.rolescene .icon{vertical-align:-3px}
+.askline summary h3 small{display:block;font:600 14px Nunito,sans-serif;color:var(--mut)}
+.rolephone .icon{display:inline-block;vertical-align:-3px}.rolephone nav .icon{display:block}.setup .between{flex-wrap:nowrap;align-items:start}

@@ -53,3 +53,7 @@ Dosłowne wypowiedzi o tym, czym ma być gra. Pisownia oryginalna. **Czytaj to p
 > dobrze, ale w jaki sposób te rzeczy znalazły się w jednym miejscu? jakieś spotkanie było i tam doszło do zdarzenia?
 
 > rozbuduj to i daj w pdf dam siostrze może ma jakieś pomysły?
+
+> dobra dzwoniłem do siostry i mamy czas do niedzieli
+
+> dobrze to wprowadz zmianę w aplikacji, żeby każdy z dorosłych mógł mieć swoją role

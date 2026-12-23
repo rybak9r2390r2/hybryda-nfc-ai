@@ -39,3 +39,5 @@ Dosłowne wypowiedzi o tym, czym ma być gra. Pisownia oryginalna. **Czytaj to p
 > (o pierwszym kroku „Pilny list”) bez sensu czytam na głos list, powinienem dostarczyć dzieciom list i one powinny go przeczytać i tam powinna być wiadomość, dzieci pracuja na posterunku
 
 > (list przynosi Nela) tak nie zdążyły przepytać nele, bo uciekła co było bardzo podejrzane, a ona po prostu chciało dostarczyc wszystkie listy na czas
+
+> dobrze, bardziej pasuje mi to na przestawienie i jestem ciekawy czy dorośli będą udawać te postaci

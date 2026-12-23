@@ -38,6 +38,8 @@ Spisane z rozmowy użytkownika z ChatGPT (link podał użytkownik). Tu są tylko
 
 - **Początek: prawdziwy list i posterunek.** Użytkownik: „bez sensu czytam na głos list, powinienem dostarczyć dzieciom list i one powinny go przeczytać i tam powinna być wiadomość, dzieci pracuja na posterunku”. Dziś krok „Pilny list” każe dorosłemu czytać list z telefonu, choć w wydrukach jest osobna kartka od Neli, o której ten krok nie mówi. Posterunku nie ma w grze wcale. Do przemyślenia: list krótki i dużymi literami (6-7 lat), posterunek jako baza detektywów. Szersze pytanie: co jeszcze dorosły czyta z telefonu, a dzieci mogłyby dostać do ręki. **Ustalone przez użytkownika: list przynosi Nela.** Do przemyślenia: skoro sama przychodzi na posterunek, krok „idźcie na pocztę, porozmawiajcie z Nelą” traci sens w obecnym miejscu. **Dalszy ciąg od użytkownika:** „tak nie zdążyły przepytać nele, bo uciekła co było bardzo podejrzane, a ona po prostu chciało dostarczyc wszystkie listy na czas”. Czyli Nela oddaje list i ucieka, dzieci muszą ją dogonić na trasie, a wyjaśnienie poznają dopiero w rozmowie.
 
+- **Przedstawienie z dorosłymi w rolach.** Użytkownik: „bardziej pasuje mi to na przestawienie i jestem ciekawy czy dorośli będą udawać te postaci”. Dziś gra zakłada jednego prowadzącego, który gra wszystkich. Do przemyślenia: każdą rolę bierze dorosły albo pluszak, a dorosły dostaje kartkę tylko ze swoją rolą. Gra musi działać także wtedy, gdy nikt nie zechce grać.
+
 ## Zauważone podczas próby (poprawione)
 
 - **„Czekające misje” mylą.** „Okulary Profesora” widać od początku, choć drużyna nie zna jeszcze Profesora. Propozycja: napis „Zacznie się sama, gdy: …” i przycisk „Zacznij wcześniej”.

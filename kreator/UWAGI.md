@@ -9,6 +9,8 @@ Zbieramy tu uwagi i pomysły. **Nic z tej listy nie jest budowane, dopóki użyt
 
 - **Dzieci mają 6-7 lat.** Pod ten wiek piszemy historię w przykładzie, zagadki i zadania.
 
+- **Historia ma być śledztwem.** Dzieci przesłuchują postacie, zbierają tropy i dochodzą, która z nich zabrała skarpetki. Winny jest jedną ze znanych postaci.
+
 ## Zauważone podczas próby
 
 - **„Czekające misje” mylą.** „Okulary Profesora” widać od początku, choć drużyna nie zna jeszcze Profesora. Propozycja: napis „Zacznie się sama, gdy: …” i przycisk „Zacznij wcześniej”.
@@ -16,6 +18,9 @@ Zbieramy tu uwagi i pomysły. **Nic z tej listy nie jest budowane, dopóki użyt
 
 - **Zdanie „Ślady nosem też umiem czytać” brzmi dziwnie.** Propozycja: „Nie widziałam go, ale słyszałam! Tup, tup, tup… i APSIK! Zostawił mały, zielony ślad stopy.” Odpowiedź dzieci: „Kichał? Może mu zimno?”.
 - **W rozmowie z Nelą nie czuć, że wybór ma znaczenie.** Każdy wybór powinien dawać dwie rzeczy: inną reakcję od razu i coś, co dzieci dostają lub zauważają później.
+
+- **Pożegnanie nie pasuje do odpowiedzi.** Po „Idziemy po śladach!” Nela mówi „Przesyłka doręczona osobiście! Nyan!”, bo odpowiedź kończąca rozmowę zawsze pokazuje stałe pożegnanie. Potrzebne pole „Reakcja” przy każdej odpowiedzi i ostrzeżenie w „Sprawdź”, gdy jest puste.
+- **Nie wiadomo, czego Nela chce.** Postać z misją mówi trzy rzeczy: co się stało, o co prosi, co z tego będzie. Telefon wyraźnie pokazuje „Nowa misja”.
 
 ## Pomysły do rozmowy
 
@@ -26,3 +31,13 @@ Zbieramy tu uwagi i pomysły. **Nic z tej listy nie jest budowane, dopóki użyt
 - Pod wiek 6-7 lat: krótkie teksty do czytania na głos (2-3 zdania), zadanie ruchowe co kilka minut, zagadki do pokazania lub znalezienia, a nie do czytania, jeden wyraźny cel. AI dostaje wiek dzieci w poleceniu.
 - Kolejne przygody na później: „Jajko w ogrodzie”, „Smok, który zgubił ogień”. Najpierw kończymy historię o goblinie, w 6-8 krokach.
 - Po co goblinowi skarpetki (do wyboru): koc na zimę, zmarznięte maluchy albo skarpetki jako zwierzątka z imionami.
+
+### Szkic śledztwa (do uzgodnienia)
+
+Podejrzani: Nela, Kamyk, goblin Skarpetnik, Profesor Mądruś. Winny: Profesor, niechcący. Zgubił okulary i w nocy wziął skarpetki za zmarznięte pisklęta, więc zaniósł je do ciepłej dziupli. Misja „Okulary Profesora” staje się częścią rozwiązania.
+
+Tropy: ślady urywają się nagle (złodziej odleciał), piórko w kartonie, zeznanie Kamyka (nikt nie szedł mostem), zeznanie goblina (skarpetka spadła mu z nieba, w nocy słyszał „hu, hu”). Goblin jest fałszywym tropem: ma skarpetkę na nosie, a spotkanie z nim to uspokojenie niesłusznie podejrzanego.
+
+Finał: drużyna wskazuje winnego. Zła odpowiedź to śmieszne alibi i dodatkowy trop, nigdy przegrana.
+
+Do zbudowania: notes detektywa w telefonie (podejrzani i zebrane tropy), klocek „Wskażcie winnego”, wydruk kart podejrzanych i tropów.

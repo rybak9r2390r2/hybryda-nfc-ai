@@ -18,7 +18,7 @@ import { trial, startTrial, stepBack } from '../state/trial.js';
 import { Dialogs, exportProject } from './Dialogs.jsx';
 import { Icon } from './icons.jsx';
 
-const NAV = [['map', 'map', 'Mapa'], ['quests', 'flag', 'Misje'], ['chars', 'paw', 'Postacie'], ['enemies', 'foe', 'Wrogowie'], ['boards', 'grid', 'Plansze'], ['items', 'bag', 'Rzeczy'], ['check', 'check', 'Sprawdź']];
+const NAV = [['map', 'map', 'Mapa'], ['quests', 'flag', 'Misje'], ['chars', 'paw', 'Postacie'], ['enemies', 'foe', 'Wrogowie'], ['boards', 'grid', 'Plansze'], ['items', 'bag', 'Rzeczy'], ['recipes', 'hammer', 'Przepisy'], ['check', 'check', 'Sprawdź']];
 const SAVED = { saved: 'Zapisane', saving: 'Zapisuję…', error: 'Nie zapisano!', elsewhere: 'Otwarte w innej karcie' };
 
 function keys(e) {

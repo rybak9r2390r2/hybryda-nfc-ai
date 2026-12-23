@@ -33,13 +33,13 @@ test('tajne misje: każde dziecko dostaje inną, własne mają pierwszeństwo', 
 });
 test('lista rzeczy z przykładu: każda rzecz raz, po każdym schowaniu jest sprzątanie', () => {
   const g = Object.fromEntries(prepList(sampleProject()).map((x) => [x.id, x.list]));
-  assert.equal(new Set(g.pack.map((x) => x.text)).size, g.pack.length); assert.equal(g.hide.length, g.clean.length); assert.ok(g.play.some((x) => x.text.startsWith('Skarpetnik')));
+  assert.equal(new Set(g.pack.map((x) => x.text)).size, g.pack.length); assert.equal(g.hide.filter((x) => x.id[0] !== 'r').length, g.clean.length); assert.ok(g.play.some((x) => x.text.startsWith('Skarpetnik')));
   for (const l of Object.values(g)) assert.equal(new Set(l.map((x) => x.id)).size, l.length);
   assert.ok(prepList(newProject()).length); assert.equal(placesInOrder(sampleProject())[0].name.length > 0, true);
 });
 test('kronika opowiada, co się wydarzyło, i nie zdradza niczego z „tylko dla Ciebie”', () => {
   const p = sampleProject(); let s = newPlay(p, { heroes: [hero({ name: 'Ola' }), hero({ name: 'Staś' })] });
-  for (let i = 0; i < 60 && !s.over; i++) { const q = p.quests.find((x) => x.main), st = stepNow(p, s, q.id); s = s.scene ? act(p, s, { type: 'scene' }) : act(p, s, st.options.length ? { type: 'answer', quest: q.id, option: (st.options.find((o) => o.good) || st.options[0]).id } : st.kind === 'meet' ? { type: 'skip', quest: q.id } : { type: 'done', quest: q.id }); }
+  for (let i = 0; i < 60 && !s.over; i++) { const q = p.quests.find((x) => x.main), st = stepNow(p, s, q.id); s = s.scene ? act(p, s, { type: 'scene' }) : !st ? act(p, s, { type: 'done', quest: p.quests[0].id }) : act(p, s, st.kind === 'finale' ? { type: 'accuse', quest: q.id, suspect: st.suspects.find((x) => x.guilty).id } : st.options.length ? { type: 'answer', quest: q.id, option: (st.options.find((o) => o.good) || st.options[0]).id } : st.kind === 'meet' ? { type: 'skip', quest: q.id } : { type: 'done', quest: q.id }); }
   assert.ok(s.over); const c = chronicle(p, s);
   assert.match(c.text, /Ola i Staś/); assert.match(c.text, /Na mapie czekało miejsce/); assert.doesNotMatch(c.text, /undefined|null|\s{3,}|\.\./);
   for (const x of [...p.places, ...p.chars, ...p.quests.flatMap((q) => q.steps)]) if (x.secret) assert.ok(!c.text.includes(x.secret));

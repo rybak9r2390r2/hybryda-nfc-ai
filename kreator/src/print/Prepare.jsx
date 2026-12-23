@@ -7,6 +7,8 @@ import { sendToPhone } from '../state/transfer.js';
 import { exportProject } from '../ui/Dialogs.jsx';
 import { change } from '../state/store.js';
 import { MISSIONS } from '../data/missions.js';
+import { VENUES } from '../model/schema.js';
+import { suspects } from '../model/tell.js';
 import { prepList } from '../model/prep.js';
 import { Icon } from '../ui/icons.jsx';
 import { SHEETS } from './sheets.jsx';
@@ -16,11 +18,11 @@ const read = (k) => { try { return JSON.parse(localStorage.getItem(k)) || {}; } 
 
 export function Prepare() {
   const p = project.value, [tab, setTab] = useState('print');
-  return <div class="prepare"><div class="preptabs noprint">{[['print', 'print', 'Wydruki'], ['list', 'check', 'Lista rzeczy'], ['phone', 'phone', 'Telefon']].map(([k, i, n]) => <button key={k} type="button" aria-pressed={tab === k} onClick={() => setTab(k)}><Icon k={i} />{n}</button>)}</div>
+  return <div class="prepare"><div class="preptabs noprint">{[['print', 'print', 'Wydruki'], ['list', 'check', 'Lista rzeczy'], ['phone', 'phone', 'Telefon']].map(([k, i, n]) => <button key={k} type="button" aria-pressed={tab === k} onClick={() => setTab(k)}><Icon k={i} />{n}</button>)}<div class="venue" role="group" aria-label="Gdzie gracie">{Object.entries(VENUES).map(([k, n]) => <button key={k} type="button" class="small" aria-pressed={p.venue === k} onClick={() => change((d) => { d.venue = k; })}>{n}</button>)}</div></div>
     {tab === 'print' ? <Prints p={p} /> : tab === 'list' ? <Packing p={p} /> : <ToPhone p={p} />}</div>;
 }
 function Prints({ p }) {
-  const ready = SHEETS.map((s) => ({ ...s, pages: s.pages(p) })).filter((s) => s.pages.length), [off, setOff] = useState(['crib']);
+  const ready = SHEETS.map((s) => ({ ...s, pages: s.pages(p) })).filter((s) => s.pages.length), [off, setOff] = useState(suspects(p).length ? ['crib', 'people'] : ['crib']);
   const on = ready.filter((s) => !off.includes(s.id)), count = on.reduce((n, s) => n + s.pages.length, 0);
   return <div class="printview"><aside class="stack noprint"><h2>Wydruki</h2>{ready.map((s) => <label key={s.id} class="toggle"><input type="checkbox" checked={!off.includes(s.id)} onChange={(e) => setOff(e.target.checked ? off.filter((x) => x !== s.id) : [...off, s.id])} /><span><b>{s.name}</b><span class="hint">{s.hint} Stron: {s.pages.length}.</span></span></label>)}
     <button type="button" class="primary" disabled={!count} onClick={() => window.print()}><Icon k="print" />Drukuj zaznaczone</button>

@@ -8,6 +8,7 @@ import { Icon, ITEM_ICONS } from './icons.jsx';
 import { Text, Select, Toggle, Stepper, Colors, Pick, ImageField, Section, Avatar, set } from './fields.jsx';
 import { saveToLibrary } from './Library.jsx';
 import { TalkEditor } from './TalkEditor.jsx';
+import { RecipeEditor } from './RecipeEditor.jsx';
 import { QuestEditor } from './QuestEditor.jsx';
 import { BoardEditor } from './BoardEditor.jsx';
 
@@ -33,7 +34,7 @@ export function PlaceEditor({ o }) {
       {o.trigger === 'gps' && map?.kind === 'plan' && <p class="bad">Na planie GPS nie działa. Wybierz inny sposób.</p>}
       <Toggle {...t} k="hidden" label="Ukryte" hint="Pojawi się na mapie dopiero, gdy coś je odkryje." /></Section>
     <Section title="Tylko dla prowadzącego" open><Text {...t} k="secret" label="Sekret" area /><Text {...t} k="prep" label="Co przygotować" area rows={2} placeholder="Co położyć, gdzie i kiedy" /></Section>
-    <Section title="Pogoda i plan B"><Text {...t} k="rainPlan" label="Gdzie to zagrać pod dachem" />{Object.entries(WEATHER).map(([k, n]) => <Text key={k} {...t} k={`weather.${k}`} label={`${n}: co się zmienia`} area rows={2} />)}</Section>
+    <Section title="W domu i przy złej pogodzie" open={!!o.rainPlan}><Text {...t} k="rainPlan" label="Gdzie to zagrać w domu" placeholder="np. dywan w korytarzu" /><Text {...t} k="homePrep" label="Co przygotować w domu" area rows={2} hint="Puste oznacza: to samo, co wyżej." />{Object.entries(WEATHER).map(([k, n]) => <Text key={k} {...t} k={`weather.${k}`} label={`${n}: co się zmienia`} area rows={2} />)}</Section>
     <Section title="Wygląd"><Colors value={o.color} onPick={(v) => set(c, o.id, 'color', v === o.color ? '' : v, false)} label="Kolor pinezki" /><ImageField {...t} label="Obrazek miejsca" /></Section>
     <Actions coll={c} o={o} /></>;
 }
@@ -99,4 +100,5 @@ export function ItemEditor({ o }) {
     <div class="field"><span class="lab">Gdzie występuje</span>{used.length ? <div class="chips">{used.map((u) => <button key={u.obj.id} type="button" class="chip" onClick={() => show(u.coll, u.obj.id)}>{label(u.obj)}</button>)}</div> : <span class="hint">Jeszcze nigdzie. Schowaj go w jakimś miejscu na mapie.</span>}</div><Actions coll="items" o={o} library /></>;
 }
 export const EDITORS = { places: PlaceEditor, areas: AreaEditor, routes: RouteEditor, chars: CharEditor, enemies: EnemyEditor, items: ItemEditor,
+  recipes: (x) => <><RecipeEditor {...x} /><Actions coll="recipes" o={x.o} /></>,
   quests: (x) => <><QuestEditor {...x} /><Actions coll="quests" o={x.o} /></>, boards: (x) => <><BoardEditor {...x} /><Actions coll="boards" o={x.o} /></> };

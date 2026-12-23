@@ -39,6 +39,7 @@ export function check(p, { runs = false } = {}) {
     if (!e.want.trim()) say('tip', `${label(e)} nie ma powodu, dla którego przeszkadza.`, 'enemies', e);
   }
   const got = new Set(p.quests.flatMap((q) => q.steps.flatMap((s) => [s.kind === 'find' && s.ref, ...[s, ...s.options].flatMap((x) => x.effects.filter((e) => e.kind === 'give').map((e) => e.ref))])));
+  for (const x of [...p.recipes, ...p.chars.flatMap((c) => c.talk.flatMap((n) => n.options))]) { if (x.result) got.add(x.result); x.effects.forEach((e) => e.kind === 'give' && got.add(e.ref)); }
   for (const i of p.items) if (!got.has(i.id) && !p.places.some((o) => o.items.includes(i.id))) say('tip', `„${label(i)}” nie jest nigdzie schowane.`, 'items', i);
   for (const c of beings(p)) if (!c.greeting.trim()) say('tip', `${label(c)} nie ma powitania.`, p.chars.includes(c) ? 'chars' : 'enemies', c);
   checkStory(p, say);

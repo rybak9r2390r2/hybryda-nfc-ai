@@ -127,46 +127,51 @@ const tests = {
   },
   async 'plansza i rozmowa: edycja'(b) {
     const { page, errors, shot, ctx } = await setup(b, { width: 1366, height: 900 });
-    await btn(page, 'Otwórz przykład').click(); await btn(page, 'Misje').click(); await page.locator('.line', { hasText: 'Kto zabrał' }).click(); await shot('misja');
-    await btn(page, 'Ułóż szkic').click(); assert.equal(await page.locator('.outline .line').count(), 3); await page.keyboard.press('Control+z');
+    await btn(page, 'Otwórz przykład').click(); await btn(page, 'Misje').click(); await page.locator('.line', { hasText: 'Kto zabrał' }).click(); await shot('misja'); await page.locator('.step.finale .head').click(); await page.waitForTimeout(200); await shot('final-edycja'); await page.locator('.step.finale summary', { hasText: 'Odpowiedzi na tropy' }).first().click(); await page.getByLabel('Trop: Pusty most').first().fill('Nowa odpowiedź'); assert.equal(await page.getByLabel('Trop: Pusty most').first().inputValue(), 'Nowa odpowiedź');
+    await btn(page, 'Ułóż szkic').click(); assert.equal(await page.locator('.outline .line').count(), 6); await page.keyboard.press('Control+z');
+    await btn(page, 'Przepisy').click(); await btn(page, 'Nowy przepis').click(); await page.getByLabel('Nazwa przepisu').fill('Latarnia'); await page.getByLabel('2. Z czego się to robi: dodaj').selectOption({ label: 'Kijek' }); await page.getByLabel('2. Z czego się to robi: dodaj').selectOption({ label: 'Magnes' }); await btn(page, 'Utwórz nową rzecz').click(); await btn(page, 'Otwórz: Nowy wynalazek').waitFor(); await shot('przepis-nowy'); await page.locator('.line', { hasText: 'Wędka na' }).click(); await shot('przepis');
     await btn(page, 'Plansze').click(); await page.locator('.line').first().click();
     const cell = (x, y) => page.locator(`[data-cell="${x},${y}"]`);
-    await page.locator('.tools button', { hasText: 'Woda' }).click(); await cell(1, 4).click(); assert.match(await cell(1, 4).getAttribute('class'), /water/);
+    await page.locator('.tools button', { hasText: 'Woda' }).click(); await cell(1, 3).click(); assert.match(await cell(1, 3).getAttribute('class'), /water/);
     await page.locator('.tools button', { hasText: 'Drużyna' }).click(); await cell(0, 0).click(); assert.equal(await cell(0, 0).locator('.team').count(), 1);
-    await btn(page, 'Dodaj rzecz').click(); await cell(3, 4).click(); assert.equal(await cell(3, 4).locator('.thing').count(), 1); await shot('plansza');
-    await btn(page, 'Szerokość: mniej').click(); assert.equal(await page.locator('.board .cell').count(), 25);
-    await btn(page, 'Postacie').click(); await page.locator('.line', { hasText: 'Nela' }).click(); const n = await page.locator('.talknode').count(); assert.equal(n, 3);
-    await btn(page, 'Dopisz ciąg dalszy').first().click(); assert.equal(await page.locator('.talknode').count(), 4); await page.locator('.talknode').first().scrollIntoViewIfNeeded(); await shot('rozmowa');
-    await page.getByRole('button', { name: /^Sprawdź/ }).click(); await page.getByText('Osiągalne zakończenia: 5 z 5.').waitFor();
+    await btn(page, 'Dodaj rzecz').click(); await cell(3, 3).click(); assert.equal(await cell(3, 3).locator('.thing').count(), 1); await shot('plansza');
+    await btn(page, 'Szerokość: mniej').click(); assert.equal(await page.locator('.board .cell').count(), 16);
+    await btn(page, 'Postacie').click(); await page.locator('.line', { hasText: 'Nela' }).click(); const n = await page.locator('.talknode').count(); assert.equal(n, 2);
+    await btn(page, 'Dopisz ciąg dalszy').first().click(); assert.equal(await page.locator('.talknode').count(), 3); await page.locator('.talknode').first().scrollIntoViewIfNeeded(); await shot('rozmowa');
+    await page.getByRole('button', { name: /^Sprawdź/ }).click(); await page.getByText('Osiągalne zakończenia: 3 z 3.').waitFor();
     assert.deepEqual(errors, []); await ctx.close();
   },
   async 'próba: cała przykładowa przygoda'(b) {
     const { page, errors, shot, ctx } = await setup(b, { width: 1366, height: 900 });
     await btn(page, 'Otwórz przykład').click(); await btn(page, 'Wypróbuj').click(); await shot('proba');
-    const ph = page.locator('.phone'), step = (t) => ph.getByRole('heading', { name: t }).waitFor(), tap = (n) => ph.getByRole('button', { name: n, exact: true }).click(), say = (t) => ph.locator('.answer', { hasText: t }).click();
-    await step('Alarm na poczcie'); await tap('Dalej'); await tap('Doszli na miejsce');
-    await ph.getByRole('button', { name: /Rozmawiaj: Nela/ }).click(); await say('Miau.'); await say('Widziałaś'); await say('Może mu zimno'); await shot('proba-rozmowa'); await tap('Koniec rozmowy'); await tap('Rozmowa skończona');
-    await tap('Zrobione'); await say('Naokoło'); await step('Cichy łuk'); await tap('Zrobione');
-    await say('Rekin'); await ph.locator('.scene').getByText('płetwa').waitFor(); await ph.locator('.scene').getByRole('button').click(); await say('Grzebień'); await ph.locator('.scene').getByRole('button').click();
-    await step('Zguba naukowa');
-    const main = ph.locator('.card').first(); await main.getByRole('button', { name: /Rozmawiaj/ }).click(); await ph.getByText('Podobno przeszli tak cicho').or(ph.getByText('skontrolowali karton')).first().waitFor(); await ph.getByText('Marznie mu nos? Fascynujące').waitFor(); await tap('Koniec rozmowy');
-    await main.getByRole('button', { name: 'Rozmowa skończona' }).click(); await main.getByRole('button', { name: 'Znaleźli' }).click();
-    await ph.getByRole('button', { name: 'Zaczynamy: Skarpetnik' }).click(); await ph.getByText('Złość 5 z 5').waitFor(); await shot('spotkanie');
-    await tap('Serce'); await tap('Ola'); await shot('spotkanie-pomysl'); await ph.getByRole('button', { name: /^Udało się/ }).click(); await ph.getByText('Złość 3 z 5').waitFor();
-    await tap('Tura przeciwnika'); assert.ok(await ph.getByRole('button', { name: 'Spryt', exact: true }).isDisabled());
-    await ph.getByRole('button', { name: /^Ciepły piecyk/ }).isDisabled().then((d) => assert.ok(d)); await ph.locator('[data-cell="3,3"]').click(); await ph.getByRole('button', { name: /^Ciepły piecyk/ }).click(); await ph.getByText('Złość 1 z 5').waitFor();
-    await ph.getByRole('button', { name: 'Cofnij ostatni ruch' }).click(); await ph.getByText('Złość 3 z 5').waitFor();
-    await ph.getByRole('button', { name: /Użyj: Ciepła Jagoda/ }).click(); await ph.getByRole('heading', { name: 'Zwycięża Serce' }).waitFor(); await tap('Dalej');
-    await ph.getByRole('button', { name: 'Mapa' }).click(); await page.waitForTimeout(200); assert.equal(await ph.locator('.pin').count(), 5); await shot('proba-mapa'); await ph.getByRole('button', { name: 'Teraz' }).click();
-    await main.getByRole('button', { name: 'Znaleźli' }).click(); await step('Szalik dla goblina'); await main.getByRole('button', { name: 'Zakończ misję' }).click(); await ph.locator('.finale').waitFor(); await shot('final');
-    await ph.getByRole('button', { name: 'Kronika' }).click(); await ph.getByText('Spotkanie: Skarpetnik.').waitFor(); await shot('kronika');
+    const ph = page.locator('.phone'), step = (t) => ph.getByRole('heading', { name: t }).waitFor(), tap = (n) => ph.getByRole('button', { name: n, exact: true }).click(), say = (t) => ph.locator('.answer', { hasText: t }).click(), card = (t) => ph.locator('.card', { hasText: t }), ok = () => ph.locator('.scene').getByRole('button').click(), tab = (n) => ph.locator('nav').getByRole('button', { name: n }).click();
+    await step('Pilny list'); await ph.locator('summary', { hasText: 'Czekające misje' }).click(); await ph.getByText('Zacznie ją: rozmowa z postacią „Nela”').first().waitFor(); await shot('proba-czekaja'); await tap('Dalej'); await tap('Doszli na miejsce');
+    // każda odpowiedź ma reakcję, a zgoda ogłasza nową misję
+    await ph.getByRole('button', { name: /Rozmawiaj: Nela/ }).click(); await say('Miau!'); await ph.getByText('Nareszcie ktoś mówi po kociemu').waitFor(); assert.equal(await ph.locator('.read').count(), 1); await shot('proba-rozmowa');
+    await say('Czemu kręcisz'); await ph.locator('.newsbox').getByText('Zgubiony dzwonek').waitFor(); await say('A widziałaś go?'); await say('Pomożemy!'); await ph.locator('.newsbox').getByText('Kto zabrał lewe skarpetki?').waitFor(); await shot('proba-nowa-misja'); await ph.locator('.newsbox').getByRole('button').click(); await tap('Koniec rozmowy');
+    const main = () => ph.locator('.card').first(), main_ = async (n) => main().getByRole('button', { name: n }).click();
+    await step('Ślad pod kartonem'); await main_('Znaleźli');
+    await main().getByRole('button', { name: /Rozmawiaj: Kamyk/ }).click(); await say('Miau, miau, pudełko!'); await ph.getByText('Kijek. Dla przyjaciół').waitFor(); await say('Co tak chlupocze?'); await say('Czy ktoś tędy szedł'); await tap('Koniec rozmowy'); await main_('Rozmowa skończona'); await main_('Zrobione');
+    // brakujące składniki leżą w innych miejscach
+    await tab('Mapa'); for (const [o, i] of [['Poczta', 'Sznurek'], ['Jaskinia', 'Magnes']]) { await ph.locator(`.pin[title*="${o}"], .pin:has-text("${o}")`).first().click(); await ph.getByRole('button', { name: `Znaleźli: ${i}` }).click(); }
+    await tab('Teraz'); const river = card('Coś pływa w rzece'), pick = (n) => river.locator('.mix').getByRole('button', { name: n, exact: true }).click();
+    await pick('Kijek'); await pick('Magnes'); await pick('Połącz'); await ph.locator('.scene').getByText('dorodne powietrze').waitFor(); await ok();
+    await pick('Kijek'); await pick('Magnes'); await pick('Sznurek'); await river.scrollIntoViewIfNeeded(); await shot('proba-przepis'); await pick('Połącz'); await ph.getByText('Udało się: Wędka!').waitFor(); await shot('proba-wedka'); await ok(); await card('Łowimy!').getByRole('button', { name: 'Znaleźli' }).click();
+    await main().getByRole('button', { name: 'Zaczynamy: Skarpetnik' }).click(); await ph.getByText('Złość 3 z 3').waitFor(); await shot('spotkanie');
+    await tap('Serce'); await tap('Ola'); await ph.getByRole('button', { name: /^Udało się/ }).click(); await ph.getByText('Złość 1 z 3').waitFor(); await ph.getByRole('button', { name: 'Cofnij ostatni ruch' }).click(); await ph.getByText('Złość 3 z 3').waitFor(); await ph.getByRole('button', { name: /Użyj: Chusteczka/ }).click(); await tap('Serce'); await ph.getByRole('button', { name: /^Udało się/ }).click(); await ph.getByRole('heading', { name: 'Zwycięża Serce' }).waitFor(); await tap('Dalej');
+    await say('Zakopał się'); await ph.locator('.scene').getByText('kreta').waitFor(); await ok(); await say('Odleciał!'); await ok(); await main().getByRole('button', { name: /Rozmawiaj: Profesor/ }).click(); await say('Gdzie są Pana okulary?'); await tap('Koniec rozmowy'); await main_('Rozmowa skończona');
+    await tab('Notes'); await ph.getByRole('heading', { name: 'Tropy: 4 z 6' }).waitFor(); await shot('proba-notes'); await tab('Teraz');
+    await main_('Zrobione'); await step('Wielkie Zebranie'); await card('Gdzie są okulary?').getByRole('button', { name: 'Znaleźli' }).click(); await main().getByRole('button', { name: 'Kamyk', exact: true }).click(); await shot('proba-final'); await main().locator('.answer', { hasText: 'Nocne' }).click(); await ph.getByText('Poszedłem. Tańczyć!').waitFor(); await shot('proba-tajemnica'); await ok();
+    await main_('Dzieci wskazują: Kamyk'); await ph.getByText('Nowa podpowiedź: Złodziej umie latać.').waitFor(); await ok(); await main().getByText('Zdradzone tajemnice: 1 z 4').waitFor();
+    await main().getByRole('button', { name: 'Profesor Mądruś', exact: true }).click(); await main_('Dzieci wskazują: Profesor'); await ph.getByText('Edward').waitFor(); await ok(); await step('Hu… to nie pisklęta!'); await main_('Zakończ misję'); await ph.locator('.finale').waitFor(); await shot('final');
+    await tab('Kronika'); await ph.getByText('Spotkanie: Skarpetnik.').waitFor(); await shot('kronika');
     assert.deepEqual(errors, []); await ctx.close();
   },
   async 'telefon: przegląd wszystkich ekranów'(b) {
     const { page, errors, shot, ctx } = await setup(b, { width: 390, height: 800 }, true);
     await shot('t-start'); await btn(page, 'Otwórz przykład').click(); await page.locator('.pin').first().waitFor(); await page.waitForTimeout(300); await shot('t-mapa'); await noOverflow(page, 'mapa');
     await btn(page, 'Lista').click(); await page.locator('.line', { hasText: 'Dziupla' }).click(); await page.waitForTimeout(400); await shot('t-miejsce'); await noOverflow(page, 'miejsce');
-    for (const [n, who] of [['Postacie', 'Nela'], ['Wrogowie', 'Skarpetnik'], ['Rzeczy', 'Jagoda'], ['Misje', 'Kto zabrał'], ['Plansze', 'Jaskinia']]) { await btn(page, n).click(); await noOverflow(page, n); await page.locator('.line', { hasText: who }).click(); await noOverflow(page, who); if (n === 'Misje') { await page.locator('.step .head').nth(7).click(); await noOverflow(page, 'krok'); } await shot(`t-${n}`); }
+    for (const [n, who] of [['Postacie', 'Nela'], ['Wrogowie', 'Skarpetnik'], ['Rzeczy', 'Magnes'], ['Przepisy', 'Wędka'], ['Misje', 'Kto zabrał'], ['Plansze', 'Jaskinia']]) { await btn(page, n).click(); await noOverflow(page, n); await page.locator('.line', { hasText: who }).click(); await noOverflow(page, who); if (n === 'Misje') { await page.locator('.step .head').nth(7).click(); await noOverflow(page, 'krok'); } await shot(`t-${n}`); }
     await btn(page, 'Wypróbuj').click(); await noOverflow(page, 'próba'); await shot('t-proba'); await btn(page, 'Przygotuj zabawę').click(); await noOverflow(page, 'wydruki'); await shot('t-wydruki'); await btn(page, 'Lista rzeczy').click(); await noOverflow(page, 'lista rzeczy'); await btn(page, 'Telefon').click(); await noOverflow(page, 'na telefon'); await shot('t-telefon'); 
     await page.getByRole('button', { name: 'Sprawdź' }).first().click(); await noOverflow(page, 'sprawdź'); assert.deepEqual(errors, []); await ctx.close();
   },
@@ -176,7 +181,7 @@ const tests = {
     await btn(page, 'Otwórz przykład').click(); await btn(page, 'Wszystkie przygody').click();
     await page.getByRole('button', { name: /^Graj:/ }).click(); await page.getByLabel('Imię 1').fill('Ola'); await page.getByLabel('Imię 2').fill('Staś'); await shot('g-druzyna'); await noOverflow(page, 'drużyna');
     await btn(page, 'Zaczynamy').click(); const ph = page.locator('.phone'), tap = (n) => ph.getByRole('button', { name: n, exact: true }).click(), h = (t) => ph.getByRole('heading', { name: t }).waitFor();
-    await h('Alarm na poczcie'); await shot('g-krok'); await tap('Dalej');
+    await h('Pilny list'); await shot('g-krok'); await tap('Dalej');
     // odświeżenie strony w środku gry
     await page.waitForTimeout(200); await page.reload(); await h(/Dojście/); await noOverflow(page, 'gra');
     await tap('Doszli na miejsce'); await ph.getByRole('button', { name: /Rozmawiaj: Nela/ }).click(); await tap('Pokaż dzieciom');
@@ -198,7 +203,7 @@ const tests = {
     const { page, errors, shot, ctx } = await setup(b, { width: 390, height: 800 }, true);
     await ctx.grantPermissions(['geolocation']); await ctx.setGeolocation({ latitude: 52.24, longitude: 21.03, accuracy: 8 });
     await btn(page, 'Otwórz przykład').click(); await page.waitForTimeout(500);
-    await page.evaluate(() => new Promise((ok) => { indexedDB.open('dolina-kreator').onsuccess = (e) => { const d = e.target.result, o = d.transaction('projects', 'readwrite').objectStore('projects'); o.getAll().onsuccess = (r) => { const p = r.target.result[0], m = { ...p.maps[0], id: 'geo1', kind: 'geo', name: 'Park', center: [52.24, 21.03], zoom: 16 }, id = p.quests.find((q) => q.main).steps.find((s) => s.kind === 'go').place; p.maps.push(m); Object.assign(p.places.find((x) => x.id === id), { map: 'geo1', pos: [52.2418, 21.03], trigger: 'gps', radius: 25 }); o.put(p).onsuccess = () => { d.close(); ok(); }; }; }; }));
+    await page.evaluate(() => new Promise((ok) => { indexedDB.open('dolina-kreator').onsuccess = (e) => { const d = e.target.result, o = d.transaction('projects', 'readwrite').objectStore('projects'); o.getAll().onsuccess = (r) => { const p = r.target.result[0], m = { ...p.maps[0], id: 'geo1', kind: 'geo', name: 'Park', center: [52.24, 21.03], zoom: 16 }, id = p.quests[0].steps.find((s) => s.kind === 'go').place; p.maps.push(m); Object.assign(p.places.find((x) => x.id === id), { map: 'geo1', pos: [52.2418, 21.03], trigger: 'gps', radius: 25 }); o.put(p).onsuccess = () => { d.close(); ok(); }; }; }; }));
     await page.reload(); await btn(page, 'Wszystkie przygody').click(); await page.getByRole('button', { name: /^Graj:/ }).click(); await btn(page, 'Zaczynamy').click(); await btn(page, 'Dalej').click();
     await btn(page, 'Włącz GPS').click(); await page.getByText('200 m').waitFor(); await page.getByText('kierunek: północ,').waitFor(); await shot('g-gps');
     await ctx.setGeolocation({ latitude: 52.2417, longitude: 21.03, accuracy: 8 }); await page.getByText('Jesteście na miejscu!').waitFor();
@@ -209,7 +214,7 @@ const tests = {
     await btn(page, 'Otwórz przykład').click(); await btn(page, 'Przygotuj zabawę').click(); await page.getByLabel(/Ściąga prowadzącego/).check(); await shot('wydruki');
     const n = await page.locator('.sheet').count(), pdf = await page.pdf({ path: path.join(out, 'wydruki.pdf'), preferCSSPageSize: true, printBackground: true });
     const pages = (pdf.toString('latin1').match(/\/Type\s*\/Page\b(?!s)/g) || []).length; assert.ok(pages >= n && pages <= n + 1, `stron PDF ${pages}, arkuszy ${n}`);
-    await btn(page, 'Lista rzeczy').click(); await page.locator('.tick input').first().check(); await shot('lista'); await page.emulateMedia({ colorScheme: 'dark' }); await shot('lista-ciemna'); await page.pdf({ path: path.join(out, 'lista.pdf'), preferCSSPageSize: true }); await page.emulateMedia({ colorScheme: 'light' }); await page.reload(); await btn(page, 'Przygotuj zabawę').click(); await btn(page, 'Lista rzeczy').click(); assert.ok(await page.locator('.tick input').first().isChecked());
+    await page.getByLabel(/Karty postaci/).uncheck(); await btn(page, 'Lista rzeczy').click(); await btn(page, 'W domu').click(); await page.getByText('Przedpokój').first().waitFor(); await page.locator('.tick input').first().check(); await shot('lista'); await page.emulateMedia({ colorScheme: 'dark' }); await shot('lista-ciemna'); await page.pdf({ path: path.join(out, 'lista.pdf'), preferCSSPageSize: true }); await page.emulateMedia({ colorScheme: 'light' }); await page.reload(); await btn(page, 'Przygotuj zabawę').click(); await btn(page, 'Lista rzeczy').click(); assert.ok(await page.locator('.tick input').first().isChecked());
     await btn(page, 'Telefon').click(); await btn(page, 'Wyślij na telefon').click(); await page.getByText('Tryb telefonu jest wyłączony').waitFor();
     assert.deepEqual(errors.filter((e) => !e.includes('409')), []); await ctx.close();
   },
@@ -222,7 +227,7 @@ const tests = {
       const url = await page.locator('.url').innerText(); assert.doesNotMatch(url, /localhost|127\./);
       const base = url.split('#')[0]; assert.equal((await fetch(`${base}api/przygoda/zly-token-zly-token`)).status, 404); assert.equal((await fetch(`${base}api/przygoda`, { method: 'PUT', headers: { 'X-Kreator': '1' }, body: '{}' })).status, 403); assert.equal((await fetch(`${home}api/przygoda`, { method: 'PUT', body: '{}' })).status, 403);
       const phone = await setup(b, { width: 390, height: 800 }, true); await phone.page.goto(url); await phone.page.getByText('Kto dziś idzie?').waitFor();
-      assert.equal(await phone.page.evaluate(() => window.isSecureContext), false); await btn(phone.page, 'Zaczynamy').click(); await phone.page.getByRole('heading', { name: 'Alarm na poczcie' }).waitFor(); await phone.page.getByRole('button', { name: 'Mapa' }).click(); await phone.page.locator('.pin').first().waitFor(); await phone.shot('g-przez-wifi');
+      assert.equal(await phone.page.evaluate(() => window.isSecureContext), false); await btn(phone.page, 'Zaczynamy').click(); await phone.page.getByRole('heading', { name: 'Pilny list' }).waitFor(); await phone.page.getByRole('button', { name: 'Mapa' }).click(); await phone.page.locator('.pin').first().waitFor(); await phone.shot('g-przez-wifi');
       assert.deepEqual(phone.errors, []); await phone.ctx.close(); await ctx.close();
     } finally { s.kill(); }
   },

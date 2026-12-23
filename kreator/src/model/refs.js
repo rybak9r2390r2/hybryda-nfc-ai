@@ -16,12 +16,14 @@ export function refs(p) {
   for (const o of p.enemies) list('enemies', o, o, 'weakTo', 'items');
   for (const c of p.chars) for (const n of c.talk) { rules('chars', c, n, 'needs', CONDS); n.options.forEach((r) => both('chars', c, r)); }
   for (const b of p.boards) { field('boards', b, b, 'enemy', 'enemies'); field('boards', b, b, 'place', 'places'); }
+  for (const r of p.recipes) { list('recipes', r, r, 'parts', 'items'); field('recipes', r, r, 'result', 'items'); rules('recipes', r, r, 'effects', EFFECTS); }
   for (const q of p.quests) {
     field('quests', q, q, 'giver', 'chars'); rules('quests', q, q, 'needs', CONDS);
     for (const s of q.steps) {
       field('quests', q, s, 'place', 'places');
       if (STEPS[s.kind].ref) field('quests', q, s, 'ref', STEPS[s.kind].ref);
       both('quests', q, s); s.options.forEach((o) => both('quests', q, o));
+      for (const x of s.suspects) { field('quests', q, x, 'who', 'chars', 'enemies'); x.answers.forEach((a) => field('quests', q, a, 'clue', 'items')); }
     }
   }
   return out;

@@ -1,12 +1,12 @@
 // Prawdziwa gra na telefonie prowadzącego: wybór zapisu, drużyna i ekran prowadzenia.
 import { useState } from 'preact/hooks';
-import { project } from '../state/store.js';
+import { project, change } from '../state/store.js';
 import { game, startGame, resumeGame, dropGame, sendGame, takeBack, canTakeBack, leaveGame } from '../state/game.js';
 import { freshHeroes } from '../state/trial.js';
 import { hero } from '../engine/play.js';
 import { names } from '../engine/chronicle.js';
 import { dealMissions } from '../data/missions.js';
-import { PATHS, label } from '../model/schema.js';
+import { PATHS, VENUES, label } from '../model/schema.js';
 import { check } from '../model/check.js';
 import { Phone } from './Phone.jsx';
 import { useLive } from './live.js';
@@ -26,7 +26,7 @@ function Setup({ list }) {
   return <div class="setup"><div class="stack"><div class="row between"><h1>{label(p)}</h1><button type="button" aria-label="Wyjdź z gry" onClick={leaveGame}><Icon k="x" /></button></div>
     {p.summary && <p>{p.summary}</p>}{stops > 0 && <p class="bad">Kreator widzi problemy w tej przygodzie ({stops}). Zajrzyj do „Sprawdź”, zanim wyjdziecie.</p>}
     {list.length > 0 && <section class="stack tight"><h2>Trwające gry</h2>{list.map((s) => <div key={s.id} class="saveline"><button type="button" class="primary" onClick={() => resumeGame(s)}><Icon k="play" /><span>{names(s.heroes.map((h) => h.name))}<small>{when(s.saved)}{s.over ? ', skończona' : ''}</small></span></button>{ask === s.id ? <button type="button" class="danger" onClick={() => dropGame(s.id)}>Usuń na zawsze</button> : <button type="button" aria-label="Usuń zapis gry" onClick={() => setAsk(s.id)}><Icon k="trash" /></button>}</div>)}</section>}
-    <form class="stack" onSubmit={go}><h2>Kto dziś idzie?</h2>{team.map((h, i) => <div key={h.id} class="heroline"><input type="text" autocomplete="off" aria-label={`Imię ${i + 1}`} placeholder={`Imię ${i + 1}`} value={h.name} onInput={(e) => upd(h.id, 'name', e.target.value)} />
+    <form class="stack" onSubmit={go}><h2>Gdzie gracie?</h2><div class="row" role="group" aria-label="Gdzie gracie">{Object.entries(VENUES).map(([k, n]) => <button key={k} type="button" aria-pressed={p.venue === k} onClick={() => change((d) => { d.venue = k; })}>{n}</button>)}</div><h2>Kto dziś idzie?</h2>{team.map((h, i) => <div key={h.id} class="heroline"><input type="text" autocomplete="off" aria-label={`Imię ${i + 1}`} placeholder={`Imię ${i + 1}`} value={h.name} onInput={(e) => upd(h.id, 'name', e.target.value)} />
       <div class="gifts" role="group" aria-label={`Dar ${i + 1}`}>{Object.entries(PATHS).map(([k, d]) => <button key={k} type="button" aria-pressed={h.gift === k} onClick={() => upd(h.id, 'gift', k)}><Icon k={d.icon} size={18} />{d.name}</button>)}</div>{team.length > 1 && <button type="button" aria-label={`Usuń dziecko ${i + 1}`} onClick={() => setTeam(team.filter((x) => x.id !== h.id))}><Icon k="x" /></button>}</div>)}
       {team.length < 8 && <div><button type="button" onClick={() => setTeam([...team, hero({ name: '', gift: Object.keys(PATHS)[team.length % 3] })])}><Icon k="plus" />Dodaj dziecko</button></div>}
       <p class="hint">Dar mówi, w czym dziecko jest wyjątkowo dobre: w rozmowie i pomaganiu, w sprytnych pomysłach albo w śmiałych wyzwaniach.</p>

@@ -46,7 +46,7 @@ export function Avatar({ o, size = 40 }) {
   const img = o.image && project.value.assets[o.image];
   if (img) return <img class="avatar" src={img.data} width={size} height={size} alt="" />;
   if (o.look) return <span class="avatar" style={{ width: size, height: size }} dangerouslySetInnerHTML={{ __html: faceSvg(o.look, size) }} />;
-  return <span class="avatar ico" style={{ width: size, height: size }}><Icon k={o.icon || (o.steps ? 'flag' : 'grid')} size={size * 0.62} /></span>;
+  return <span class="avatar ico" style={{ width: size, height: size }}><Icon k={o.icon || (o.steps ? 'flag' : o.parts ? 'hammer' : 'grid')} size={size * 0.62} /></span>;
 }
 
 /** Zmniejsza obrazek i zapisuje jako WebP. SVG też zamienia na piksele, więc nic aktywnego nie trafia do pliku. */

@@ -1,6 +1,6 @@
 // Warunki i skutki. Silnik nie zna interfejsu: dostaje projekt i stan rozgrywki.
 import { find } from '../model/edit.js';
-import { label } from '../model/schema.js';
+import { CLUE, label } from '../model/schema.js';
 
 export const MAX_SPARKS = 6;
 export const has = (play, item) => Object.hasOwn(play.items, item);
@@ -24,7 +24,8 @@ export function give(p, play, id) {
   if (!item || has(play, id)) return;
   play.items[id] = item.uses || -1; // -1 oznacza brak limitu
   play.found[id] = true;
-  note(play, 'item', `Zdobyta rzecz: ${label(item)}.`, { got: label(item) });
+  const clue = item.kind === CLUE;
+  note(play, 'item', `${clue ? 'Nowy trop' : 'Zdobyta rzecz'}: ${label(item)}.`, { got: label(item), clue });
 }
 export function apply(p, play, list, start) {
   for (const e of list) {

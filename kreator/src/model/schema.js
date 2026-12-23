@@ -14,6 +14,7 @@ export const COLL = {
   chars: { one: 'Postać', many: 'Postacie', add: 'Nowa postać', icon: 'paw' },
   enemies: { one: 'Przeciwnik', many: 'Przeciwnicy', add: 'Nowy przeciwnik', icon: 'foe' },
   items: { one: 'Przedmiot', many: 'Przedmioty', add: 'Nowy przedmiot', icon: 'bag' },
+  recipes: { one: 'Przepis', many: 'Przepisy', add: 'Nowy przepis', icon: 'hammer' },
   quests: { one: 'Misja', many: 'Misje', add: 'Nowa misja', icon: 'flag' },
   boards: { one: 'Spotkanie', many: 'Spotkania', add: 'Nowe spotkanie', icon: 'grid' },
   maps: { one: 'Mapa', many: 'Mapy', add: 'Nowa mapa', icon: 'map' },
@@ -34,8 +35,11 @@ export const LAYERS = {
   topo: 'Mapa terenowa',
 };
 export const CHAR_ROLES = { npc: 'Mieszkaniec', guide: 'Przewodnik', companion: 'Towarzysz drużyny' };
+/** Trop trafia do notesu detektywa zamiast do zwykłych rzeczy. */
+export const CLUE = 'clue';
+export const VENUES = { out: 'W ogrodzie', home: 'W domu' };
 export const ITEM_KINDS = {
-  tool: 'Narzędzie', gift: 'Dar', spell: 'Zaklęcie', weapon: 'Broń', key: 'Klucz', keepsake: 'Pamiątka',
+  tool: 'Narzędzie', gift: 'Dar', spell: 'Zaklęcie', weapon: 'Broń', key: 'Klucz', keepsake: 'Pamiątka', clue: 'Trop',
 };
 export const ITEM_EFFECTS = {
   none: 'Nic, to pamiątka',
@@ -63,7 +67,7 @@ export const make = {
   }),
   places: (o = {}) => ({
     id: uid(), map: '', name: 'Tajemnicze miejsce', real: '', pos: [], color: '', trigger: 'gps', radius: 15,
-    who: [], items: [], hidden: false, read: '', secret: '', prep: '', rainPlan: '',
+    who: [], items: [], hidden: false, read: '', secret: '', prep: '', rainPlan: '', homePrep: '',
     weather: { rain: '', wind: '', dusk: '' }, image: '', ...o,
   }),
   areas: (o = {}) => ({
@@ -87,6 +91,10 @@ export const make = {
     id: uid(), name: 'Nowy przedmiot', icon: 'star', kind: 'tool', effect: 'none', power: 1, uses: 1,
     desc: '', prop: '', image: '', ...o,
   }),
+  /** Kłopot, składniki i to, co z nich powstaje. `miss` to scenka, gdy czegoś brakuje. */
+  recipes: (o = {}) => ({
+    id: uid(), name: 'Nowy przepis', trouble: '', parts: [], result: '', real: '', success: '', miss: '', effects: [], ...o,
+  }),
   quests: (o = {}) => ({
     id: uid(), name: 'Nowa misja', giver: '', main: false, auto: true, needs: [], steps: [], ...o,
   }),
@@ -108,6 +116,8 @@ export const STEPS = {
   task: { name: 'Zadanie', icon: 'star', does: 'Ruch, pokaz, wspólna próba' },
   choice: { name: 'Wybór', icon: 'route', does: 'Drużyna decyduje, co dalej' },
   meet: { name: 'Spotkanie', icon: 'foe', ref: 'boards', does: 'Plansza i przeciwnik' },
+  make: { name: 'Łączenie rzeczy', icon: 'hammer', ref: 'recipes', does: 'Z kilku rzeczy powstaje nowa' },
+  finale: { name: 'Wielki finał', icon: 'search', does: 'Zebranie podejrzanych i wskazanie winnego' },
   end: { name: 'Zakończenie', icon: 'flag', does: 'Finał tej drogi' },
 };
 /** Warunki i skutki. `coll` to lista, z której wybiera się `ref`; bez niej liczy się sama wartość. */
@@ -135,11 +145,15 @@ export const END = 'end';
 
 export const step = (o = {}) => ({
   id: uid(), kind: 'story', name: '', place: '', ref: '', read: '', secret: '', calm: '', hints: [],
-  options: [], needs: [], effects: [], next: '', rumor: '', ...o,
+  options: [], needs: [], effects: [], next: '', rumor: '', suspects: [], ...o,
 });
+/** Podejrzany w wielkim finale. `accused` mówi, gdy dzieci wskażą go jako winnego, `excuse`, gdy trop go nie dotyczy. */
+export const suspect = (o = {}) => ({ id: uid(), who: '', guilty: false, opens: '', excuse: '', accused: '', answers: [], ...o });
+/** Odpowiedź na pokazany trop. `right` oznacza, że podejrzany przyznaje się wtedy do swojej tajemnicy. */
+export const answer = (o = {}) => ({ id: uid(), clue: '', text: '', right: false, ...o });
 export const option = (o = {}) => ({ id: uid(), text: '', good: false, scene: '', next: '', needs: [], effects: [], ...o });
 export const node = (o = {}) => ({ id: uid(), says: '', entry: false, needs: [], options: [], ...o });
-export const reply = (o = {}) => ({ id: uid(), text: '', next: '', needs: [], effects: [], ...o });
+export const reply = (o = {}) => ({ id: uid(), text: '', reaction: '', next: '', needs: [], effects: [], ...o });
 export const cond = (o = {}) => ({ id: uid(), kind: 'flag', ref: '', not: false, value: 1, ...o });
 export const effect = (o = {}) => ({ id: uid(), kind: 'flag', ref: '', value: 1, ...o });
 export const variable = (o = {}) => ({ id: uid(), name: 'Nowe zdarzenie', kind: 'flag', start: 0, ...o });
@@ -150,11 +164,13 @@ export function newProject(o = {}) {
   const now = Date.now();
   const map = make.maps();
   return {
-    format: FORMAT, version: VERSION, id: uid(), name: 'Nowa przygoda', summary: '', players: 2, minutes: 45,
+    format: FORMAT, version: VERSION, id: uid(), name: 'Nowa przygoda', summary: '', players: 2, minutes: 45, venue: 'out',
     created: now, updated: now, mainMap: map.id,
-    maps: [map], places: [], areas: [], routes: [], chars: [], enemies: [], items: [],
+    maps: [map], places: [], areas: [], routes: [], chars: [], enemies: [], items: [], recipes: [],
     quests: [], boards: [], vars: [], missions: [], assets: {}, ...o,
   };
 }
 
+/** Gdzie to jest i co przygotować: w ogrodzie albo w domu. */
+export const spot = (o, venue) => (venue === 'home' ? { real: o.rainPlan || o.real, prep: o.homePrep || o.prep } : { real: o.real, prep: o.prep });
 export const label = (o) => (o?.name || '').trim() || 'Bez nazwy';

@@ -1,4 +1,4 @@
-import { FORMAT, VERSION, COLL, STEPS, CONDS, EFFECTS, TILES, PATHS, FOE_EFFECTS, END, make, newProject, uid, path, intent, step, option, node, reply, cond, effect, variable, prop, phase } from './schema.js';
+import { FORMAT, VERSION, COLL, STEPS, CONDS, EFFECTS, TILES, PATHS, VENUES, FOE_EFFECTS, END, make, newProject, uid, path, intent, step, option, node, reply, suspect, answer, cond, effect, variable, prop, phase } from './schema.js';
 import { refs } from './refs.js';
 
 /** Migracje: klucz to wersja, z której przechodzimy na następną. */
@@ -87,6 +87,7 @@ export function normalize(raw) {
   });
   p.items.forEach((i) => { i.power = clamp(Math.round(i.power), 1, 3); i.uses = clamp(Math.round(i.uses), 0, 9); });
   p.missions = strings(p.missions);
+  if (!(p.venue in VENUES)) p.venue = 'out';
   story(p, fixes);
   for (const o of [...p.maps, ...p.places, ...p.chars, ...p.enemies, ...p.items]) if (o.image && !p.assets[o.image]) o.image = '';
   return { project: p, fixes };
@@ -108,9 +109,10 @@ function story(p, fixes) {
   for (const q of p.quests) {
     q.needs = rules(q.needs, cond, CONDS);
     q.steps = parts(q.steps, step).filter((s) => s.kind in STEPS || (fixes.push(`Pominięto nieznany krok w misji „${q.name}”.`), false));
-    for (const s of q.steps) { choice(s); s.hints = strings(s.hints); s.options = parts(s.options, option); s.options.forEach(choice); }
+    for (const s of q.steps) { choice(s); s.hints = strings(s.hints); s.options = parts(s.options, option); s.options.forEach(choice); s.suspects = parts(s.suspects, suspect); s.suspects.forEach((x) => { x.answers = parts(x.answers, answer); }); }
     links(q.steps);
   }
+  for (const r of p.recipes) { r.parts = [...new Set(strings(r.parts))]; r.effects = rules(r.effects, effect, EFFECTS); }
   for (const c of p.chars) {
     c.talk = parts(c.talk, node);
     for (const n of c.talk) { n.needs = rules(n.needs, cond, CONDS); n.options = parts(n.options, reply); n.options.forEach(choice); }

@@ -8,6 +8,7 @@ import { check } from '../model/check.js';
 import { stepName } from '../model/checkStory.js';
 import { Text, Toggle, Label, Section, edit, set } from './fields.jsx';
 import { RefPick, Conds, Effects } from './Rules.jsx';
+import { FinaleEditor, freshSuspects } from './FinaleEditor.jsx';
 import { Icon } from './icons.jsx';
 
 const Next = ({ q, k, value, label: name, first = 'Następny krok', not }) => <Label label={name}><select value={value} onChange={(e) => set('quests', q.id, k, e.target.value, false)}><option value="">{first}</option>{q.steps.map((s, i) => s.id !== not && <option key={s.id} value={s.id}>{i + 1}. {stepName(project.value, s)}</option>)}<option value={END}>Koniec misji</option></select></Label>;
@@ -15,7 +16,7 @@ const Next = ({ q, k, value, label: name, first = 'Następny krok', not }) => <L
 export function QuestEditor({ o: q }) {
   const p = project.value, t = { coll: 'quests', o: q };
   const problems = useMemo(() => check(p).filter((x) => x.id === q.id && x.level !== 'tip'), [p, q.id]);
-  const insert = (i, kind) => { const s = step({ kind, options: kind === 'riddle' ? [option({ good: true }), option()] : kind === 'choice' ? [option(), option()] : [] }); edit('quests', q.id, (d) => { d.steps.splice(i, 0, s); }); openStep.value = s.id; };
+  const insert = (i, kind) => { const s = step({ kind, options: kind === 'riddle' ? [option({ good: true }), option()] : kind === 'choice' ? [option(), option()] : [], suspects: kind === 'finale' ? freshSuspects(p) : [] }); edit('quests', q.id, (d) => { d.steps.splice(i, 0, s); }); openStep.value = s.id; };
   return <><div class="grid2"><Text {...t} k="name" label="Nazwa misji" /><Label label="Kto ją zleca"><RefPick coll="chars" value={q.giver} empty="Nikt" onChange={(v) => set('quests', q.id, 'giver', v, false)} /></Label>
     <Toggle {...t} k="main" label="Główna misja" hint="Jej koniec kończy przygodę." /><Toggle {...t} k="auto" label="Zaczyna się sama" hint="Gdy spełnią się warunki, a bez warunków od razu." /></div>
     <Section title="Warunki rozpoczęcia" open={q.needs.length > 0} count={q.needs.length}><Conds {...t} k="needs" title="Misja rusza" /></Section>
@@ -39,7 +40,7 @@ function StepCard({ q, s, i, bad }) {
     <button type="button" class="head" aria-expanded={on} onClick={() => { openStep.value = on ? null : s.id; }}><b class="no">{i + 1}</b><Icon k={K.icon} /><span><b>{stepName(p, s)}</b><small>{K.name}{s.place && s.kind !== 'go' ? `, ${label(find(p, 'places', s.place))}` : ''}{s.needs.length ? ', z warunkiem' : ''}</small>{way.map((w) => <small key={w} class="way">{w}</small>)}</span>{bad.length > 0 && <span class="flag" title={bad.map((x) => x.text).join('\n')}><Icon k="warn" /></span>}</button>
     {on && <StepForm q={q} s={s} i={i} bad={bad} />}</article>;
 }
-const READ = { story: 'Przeczytaj dzieciom', go: 'Wskazówka, dokąd iść', talk: 'Zanim zacznie się rozmowa', find: 'Co widać i czego szukać', riddle: 'Treść zagadki', task: 'Zadanie dla drużyny', choice: 'O czym decydują', meet: 'Zanim zobaczą przeciwnika', end: 'Zakończenie do przeczytania' };
+const READ = { story: 'Przeczytaj dzieciom', go: 'Wskazówka, dokąd iść', talk: 'Zanim zacznie się rozmowa', find: 'Co widać i czego szukać', riddle: 'Treść zagadki', task: 'Zadanie dla drużyny', choice: 'O czym decydują', meet: 'Zanim zobaczą przeciwnika', make: 'Kłopot do rozwiązania (puste: tekst z przepisu)', finale: 'Otwarcie zebrania', end: 'Zakończenie do przeczytania' };
 
 function StepForm({ q, s, i, bad }) {
   const t = { coll: 'quests', o: q }, f = `steps.${i}`, K = STEPS[s.kind], p = project.value;
@@ -48,9 +49,10 @@ function StepForm({ q, s, i, bad }) {
   const newBoard = () => { let id; edit('quests', q.id, (d, all) => { id = addTo(all, 'boards', { name: `Spotkanie ${all.boards.length + 1}`, place: s.place }); d.steps[i].ref = id; }); show('boards', id); };
   return <div class="body stack">{bad.map((x) => <p key={x.text} class="bad">{x.text.replace(/^.*?krok \d+: /, '')}</p>)}
     <div class="grid2"><Text {...t} k={`${f}.name`} label="Nazwa kroku" placeholder={stepName(p, { ...s, name: '' })} /><Label label={s.kind === 'go' ? 'Dokąd idą' : 'Gdzie'}><RefPick coll="places" value={s.place} empty={s.kind === 'go' ? 'Wybierz…' : 'Bez miejsca'} onChange={(v) => pick('place', v)} /></Label>
-      {K.ref && <Label label={{ chars: 'Z kim rozmawiają', items: 'Czego szukają', boards: 'Które spotkanie' }[K.ref]}><RefPick coll={K.ref} value={s.ref} onChange={(v) => pick('ref', v)} /></Label>}
+      {K.ref && <Label label={{ chars: 'Z kim rozmawiają', items: 'Czego szukają', boards: 'Które spotkanie', recipes: 'Który przepis' }[K.ref]}><RefPick coll={K.ref} value={s.ref} onChange={(v) => pick('ref', v)} /></Label>}
       {K.ref && <div class="field end">{s.ref ? <div><button type="button" onClick={() => show(K.ref, s.ref)}>Otwórz: {COLL[K.ref].one.toLowerCase()}</button></div> : K.ref === 'boards' && <div><button type="button" onClick={newBoard}><Icon k="plus" />Utwórz spotkanie</button></div>}</div>}</div>
     <Text {...t} k={`${f}.read`} label={READ[s.kind]} area rows={4} />
+    {s.kind === 'finale' && <FinaleEditor q={q} s={s} f={f} />}
     {(s.kind === 'riddle' || s.kind === 'choice') && <Options q={q} s={s} f={f} />}
     <div class="grid2"><Text {...t} k={`${f}.secret`} label={s.kind === 'riddle' ? 'Odpowiedź i uwagi dla Ciebie' : 'Tylko dla prowadzącego'} area rows={2} />{s.kind === 'task' ? <Text {...t} k={`${f}.calm`} label="Spokojna wersja" area rows={2} placeholder="Dla zmęczonych, nieśmiałych i w deszczu" /> : <Text {...t} k={`${f}.rumor`} label="Co powiedzą o tym inni" area rows={2} placeholder="Plotka, którą powtórzy następna postać" />}</div>
     {s.kind === 'task' && <Text {...t} k={`${f}.rumor`} label="Co powiedzą o tym inni" placeholder="Plotka, którą powtórzy następna postać" />}

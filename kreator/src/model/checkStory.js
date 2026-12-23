@@ -25,6 +25,34 @@ function reach(steps) {
   while (go.length && steps.length) { const i = go.pop(); if (i < 0 || seen.has(i)) continue; seen.add(i); go.push(...exits(steps, i)); if (i === 0 && steps[0].needs.length) go.push(1); }
   return seen;
 }
+function finale(s, at) {
+  if (!s.suspects.some((x) => x.guilty)) at('stop', 'nikt nie jest winny, więc finału nie da się skończyć.');
+  if (s.suspects.length < 2) at('warn', 'dodaj co najmniej dwoje podejrzanych.');
+  if (s.suspects.some((x) => !x.who)) at('warn', 'jeden z podejrzanych nie ma wybranej postaci.');
+  if (s.suspects.some((x) => !x.accused.trim())) at('warn', 'ktoś nie ma odpowiedzi na oskarżenie.');
+  if (s.suspects.some((x) => !x.answers.some((a) => a.right))) at('tip', 'ktoś nie ma tropu, po którym zdradza swoją tajemnicę.');
+  if (!s.hints.length) at('tip', 'po pomyłce drużyna nie dostanie podpowiedzi.');
+}
+function checkRecipes(p, given, say) {
+  p.recipes.forEach((r, i) => {
+    const at = (level, text) => say(level, `Przepis „${label(r)}”: ${text}`, 'recipes', r);
+    if (r.parts.length < 2) at('warn', 'potrzebuje co najmniej dwóch składników.');
+    if (!r.result) at('warn', 'nie wybrano, co powstaje.');
+    if (!r.trouble.trim()) at('tip', 'opisz kłopot, który rozwiązuje.');
+    if (!r.success.trim()) at('tip', 'dodaj tekst po udanym połączeniu.');
+    for (const id of r.parts) if (!given.has(id)) at('warn', `składnika „${label(find(p, 'items', id))}” nie da się zdobyć.`);
+    if (r.parts.length && p.recipes.slice(0, i).some((x) => x.parts.length === r.parts.length && x.parts.every((id) => r.parts.includes(id)))) at('warn', 'inny przepis ma te same składniki.');
+  });
+}
+/** Czy postacie zauważają, co powiedziały dzieci. */
+function reactions(p, say) {
+  for (const c of p.chars) c.talk.forEach((n, i) => {
+    const mute = n.options.filter((o) => !o.reaction.trim()), name = (o) => `„${o.text.trim() || '…'}”`;
+    const last = mute.filter((o) => !c.talk.some((x) => x.id === o.next)), same = mute.filter((o) => !last.includes(o) && n.options.some((x) => x !== o && x.next === o.next));
+    if (last.length) say('warn', `Rozmowa: ${label(c)}, wypowiedź ${i + 1}: brakuje reakcji na ${last.map(name).join(', ')}.`, 'chars', c);
+    if (same.length) say('warn', `Rozmowa: ${label(c)}, wypowiedź ${i + 1}: różne odpowiedzi prowadzą do tych samych słów. Dodaj reakcję na ${same.map(name).join(', ')}.`, 'chars', c);
+  });
+}
 export function checkStory(p, say) {
   if (!p.quests.length) say('warn', 'Nie ma jeszcze żadnej misji. Bez niej przygoda nie ma początku ani końca.');
   else if (!p.quests.some((q) => q.main)) say('warn', 'Żadna misja nie jest główna, więc przygoda nie będzie wiedzieć, kiedy się skończyć.', 'quests', p.quests[0]);
@@ -37,11 +65,12 @@ export function checkStory(p, say) {
     if (!q.auto && !started.has(q.id)) say('tip', `Misji „${label(q)}” nic nie uruchamia. Zaczniesz ją ręcznie.`, 'quests', q);
     q.steps.forEach((s, i) => {
       const K = STEPS[s.kind];
-      if (K.ref && !s.ref) at(s.kind === 'meet' || s.kind === 'talk' ? 'stop' : 'warn', i, { chars: 'nie wybrano postaci.', items: 'nie wybrano przedmiotu.', boards: 'nie wybrano spotkania.' }[K.ref]);
+      if (K.ref && !s.ref) at(['meet', 'talk', 'make'].includes(s.kind) ? 'stop' : 'warn', i, { chars: 'nie wybrano postaci.', items: 'nie wybrano przedmiotu.', boards: 'nie wybrano spotkania.', recipes: 'nie wybrano przepisu.' }[K.ref]);
       if (s.kind === 'go' && !s.place) at('stop', i, 'nie wybrano miejsca, do którego idą.');
       if (s.kind === 'riddle') { if (!s.options.some((o) => o.good)) at('stop', i, 'zagadka nie ma dobrej odpowiedzi.'); if (!s.options.some((o) => !o.good)) at('tip', i, 'dodaj zabawną złą odpowiedź.'); if (!s.hints.length) at('tip', i, 'zagadka nie ma podpowiedzi.'); }
+      if (s.kind === 'finale') finale(s, (level, text) => at(level, i, text));
       if (s.kind === 'choice' && s.options.length < 2) at('stop', i, 'wybór potrzebuje co najmniej dwóch dróg.');
-      if (['story', 'riddle', 'task', 'choice', 'end'].includes(s.kind) && !s.read.trim()) at('warn', i, 'nie ma tekstu dla dzieci.');
+      if (['story', 'riddle', 'task', 'choice', 'finale', 'end'].includes(s.kind) && !s.read.trim()) at('warn', i, 'nie ma tekstu dla dzieci.');
       if (s.kind === 'task' && !s.calm.trim()) at('tip', i, 'dodaj spokojną wersję zadania.');
       if (s.options.some((o) => !o.text.trim())) at('warn', i, 'jedna z odpowiedzi jest pusta.');
     });
@@ -54,6 +83,9 @@ export function checkStory(p, say) {
   const flags = sets(['flag', 'count']), given = sets(['give']);
   p.quests.forEach((q) => q.steps.forEach((s) => { if (s.kind === 'find') given.add(s.ref); }));
   p.places.forEach((o) => o.items.forEach((i) => given.add(i)));
+  p.recipes.forEach((r) => given.add(r.result));
+  checkRecipes(p, given, say);
+  reactions(p, say);
   const told = new Set();
   for (const r of all) {
     if (!r.rule || !('not' in r.rule) || r.rule.not || told.has(r.id)) continue;

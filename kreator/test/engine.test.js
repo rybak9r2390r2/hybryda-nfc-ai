@@ -107,24 +107,25 @@ test('sprawdzanie: ślepe zaułki, pętle, braki i nieosiągalne warunki', () =>
   assert.match(stops(c, { runs: true }), /może utknąć/);
 });
 test('usuwanie i kopiowanie pilnuje połączeń', () => {
-  const p = sampleProject(), berry = p.items[0].id, main = p.quests[0];
-  assert.ok(usedIn(p, berry).some((u) => u.coll === 'quests'));
+  const p = sampleProject(), clue = p.items[0].id, main = p.quests.find((q) => q.main);
+  assert.ok(usedIn(p, clue).some((u) => u.coll === 'quests'));
   const id = duplicate(p, 'quests', main.id), copy = p.quests.find((q) => q.id === id), ids = new Set(copy.steps.map((s) => s.id));
-  assert.ok(main.steps.every((s) => !ids.has(s.id))); assert.ok(copy.steps[4].options.every((o) => ids.has(o.next)));
-  for (const c of ['items', 'chars', 'enemies', 'boards', 'places']) for (const o of [...p[c]]) remove(p, c, o.id);
+  assert.ok(main.steps.every((s) => !ids.has(s.id))); assert.ok(copy.steps.every((s) => !s.suspects.some((x) => main.steps.some((y) => y.suspects.some((z) => z.id === x.id)))));
+  for (const c of ['items', 'chars', 'enemies', 'boards', 'places', 'recipes']) for (const o of [...p[c]]) remove(p, c, o.id);
   const { project, fixes } = parseProject(JSON.stringify(p)); assert.deepEqual(fixes, []); assert.deepEqual(project, p);
   const l = [step({ id: 'a', next: 'b' }), step({ id: 'b', next: 'd' }), step({ id: 'c' }), step({ id: 'd' })]; removeLinked(l, 'b'); assert.equal(l[0].next, 'd');
   const b = make.boards({ foe: [5, 4], cells: { '5,4': 'wall', '1,1': 'bush' } }); resizeBoard(b, 3, 3); assert.deepEqual([b.foe, b.cells], [[2, 2], { '1,1': 'bush' }]);
 });
 test('uszkodzona misja z pliku nie psuje projektu', () => {
-  const p = sampleProject(), raw = JSON.parse(JSON.stringify(p));
+  const p = sampleProject(), raw = JSON.parse(JSON.stringify(p)); raw.quests.unshift(raw.quests.splice(1, 1)[0]);
+  raw.recipes[0].parts = [1, 'nikt', raw.items[0].id, raw.items[0].id]; raw.recipes[0].effects = 'x'; raw.quests[0].steps.find((s) => s.kind === 'finale').suspects[0].answers = [null, { clue: 'nikt' }]; raw.venue = 'kosmos';
   raw.quests[0].steps[0].options = 5; raw.quests[0].steps[1].kind = 'magia'; raw.quests[0].steps[2].ref = 'nikt'; raw.quests[0].steps[3].effects = [{ kind: 'constructor' }, null]; raw.chars[0].talk = [{ options: [{ next: 'x' }] }]; raw.boards[0].cells = { 'a,b': 'wall', '1,1': 'toString' }; raw.boards[0].props = 'x'; raw.vars = [1];
-  const { project: q, fixes } = parseProject(JSON.stringify(raw)); assert.ok(fixes.length); assert.deepEqual(q.boards[0].cells, {}); assert.equal(q.chars[0].talk[0].options[0].next, '');
+  const { project: q, fixes } = parseProject(JSON.stringify(raw)); assert.ok(fixes.length); assert.deepEqual(q.boards[0].cells, {}); assert.equal(q.chars[0].talk[0].options[0].next, ''); assert.equal(q.venue, 'out'); assert.deepEqual(q.recipes[0].parts, [raw.items[0].id]); assert.deepEqual(q.quests[0].steps.find((s) => s.kind === 'finale').suspects[0].answers.map((a) => a.clue), ['']);
   check(q, { runs: true }); newPlay(q);
 });
 test('przykład: da się dojść do każdego zakończenia i nie ma błędów', () => {
   const p = sampleProject(), t = Date.now(), r = explore(p);
-  assert.ok(r.full, 'przejrzano wszystko'); assert.equal(r.stuck, null); assert.equal(r.finished.size, 2);
+  assert.ok(r.full, 'przejrzano wszystko'); assert.equal(r.stuck, null); assert.equal(r.finished.size, 5);
   assert.equal(r.endings.size, p.quests.flatMap((q) => q.steps).filter((s) => s.kind === 'end').length);
   assert.deepEqual(check(p, { runs: true }).filter((x) => x.level !== 'tip').map((x) => x.text), []);
   assert.ok(Date.now() - t < 8000);
@@ -133,7 +134,7 @@ test('szkic misji zawsze daje się przejść', async () => {
   const { draftQuest } = await import('../src/model/draft.js');
   for (let seed = 1; seed < 30; seed++) {
     let x = seed; const rnd = () => (x = (x * 16807) % 2147483647) / 2147483647;
-    const p = sampleProject(); p.quests = []; p.boards = [];
+    const p = sampleProject(); p.quests = []; p.boards = []; p.chars.forEach((c) => { c.talk = []; });
     assert.ok(draftQuest(p, rnd)); const r = explore(p); assert.equal(r.endings.size, 1); assert.equal(stops(p, { runs: true }), '');
     assert.deepEqual(parseProject(JSON.stringify(p)).fixes, []);
   }

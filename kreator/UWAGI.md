@@ -80,6 +80,13 @@ Użytkownik: „wiem, bo ty nie starasz się tego przemyśleć, tylko dajesz mi 
   - Kółko: skarpetka Liska jest u Skarpetnika, czapka Skarpetnika u Profesora (nosi ją na nodze i myśli, że to jego kapeć), kapeć Profesora u Neli, rękawiczka Neli u Lunka, szalik Lunka u Liska.
   - Kamyka nie było, bo szykowali mu niespodziankę. Jemu jednemu nic nie zginęło. Odstępstwa od wcześniejszych słów użytkownika: Kamyk nie jest okradziony, a Skarpetnik grzeje nos cudzą skarpetką, myśląc, że swoją.
 
+- **Dziura znaleziona przez użytkownika: przy ubieraniu się zwierzęta zauważyłyby cudze rzeczy.** Propozycja, jeszcze niepotwierdzona, zastępuje wieszak i torby: to są zapakowane prezenty dla Kamyka, wszystkie w takim samym papierze, z karteczkami z imieniem tego, kto daje.
+  - Profesor strąca paczki, karteczki odpadają, a on bez okularów przykleja je źle. Każdy bierze do domu paczkę ze swoim imieniem i niczego nie zauważa.
+  - Lisek zapakował lewą skarpetkę, bo prawej jeszcze nie skończył. Rano otwiera paczkę, żeby ją dołożyć, a lewej nie ma. Stąd list.
+  - Nikt nie mówi całej prawdy, bo prezent to niespodzianka, a cudza rzecz wygląda jak kradziona.
+  - Kółko: skarpetka Liska u Skarpetnika, czapka Skarpetnika u Profesora, kapcie Profesora u Neli, szalik Neli u Lunka, rękawiczki Lunka u Liska.
+  - Wspólna cecha: wszystko jest ciepłe, bo Kamyk marznie na moście. W finale dostaje cały komplet.
+
 ## Zauważone podczas próby (poprawione)
 
 - **„Czekające misje” mylą.** „Okulary Profesora” widać od początku, choć drużyna nie zna jeszcze Profesora. Propozycja: napis „Zacznie się sama, gdy: …” i przycisk „Zacznij wcześniej”.

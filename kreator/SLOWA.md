@@ -67,3 +67,5 @@ Dosłowne wypowiedzi o tym, czym ma być gra. Pisownia oryginalna. **Czytaj to p
 > nadal mi coś nie pasuje, bo dlaczego zwierzęta nie ubrały się, zauważyłyby zamienione rzeczy
 
 > to jest wersja zmieniona przez chatgpt, podejdź do tego krytycznie i szukaj nie ścisłości, błędów logicznych i rozbuduj
+
+> teraz sprawdz to krytycznie i logicznie (wersja v3 od ChatGPT)

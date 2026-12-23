@@ -89,6 +89,12 @@ Użytkownik: „wiem, bo ty nie starasz się tego przemyśleć, tylko dajesz mi 
 
 - **Druga wersja historii do oceny:** `historia/kto-okradl-miasto-2.pdf` (tekst w `historia/zrob-pdf-2.mjs`). Pomylone paczki z prezentami, spotkanie u Neli. Z wersji ChatGPT zostały: przesłuchanie skarpetki, znak ciszy, piszczące ucho kosza, opowieść na opak podczas zebrania, „chodzą na palcach” Kamyka i strona o tym, co robić, gdy dzieci przejmą śledztwo. Odpadły: ognisko, pranie, pióro, rysunek i świadek, który widział sowę z koszem.
 
+- **Ocena wersji v3 od ChatGPT** (nic jeszcze nie scalone, czeka na decyzję użytkownika):
+  - Kółko paczek jest poprawne. Do wzięcia: portrety przesunięte o jedno miejsce (jedna przyczyna zamiast pięciu pomyłek), stukanie Kamyka i pięć odpowiedzi, połówki serca na skarpetkach, pytanie „kto to zrobił, a u kogo leży”, papierowa skarpetka na nos, szczery Profesor.
+  - Do odrzucenia: numery pudełek, program próby, odwracanie lady, próba z kubkami i guzikiem. Za trudne dla 6-7 lat. Numery sprawiają też, że każdy od rana wie o zamianie, więc nikt nie wygląda na winnego.
+  - Dziura w v2 i v3: Profesor bez okularów rozpoznaje własną buzię na paczce, a czapkę bierze za pisklę. Naprawa: paczkę podaje mu Nela.
+  - Finał: siadają w kółku w kolejności Skarpetnik, Lisek, Lunek, Nela, Profesor i na raz podają rzecz w prawo. Jeden ruch naprawia wszystko.
+
 ## Zauważone podczas próby (poprawione)
 
 - **„Czekające misje” mylą.** „Okulary Profesora” widać od początku, choć drużyna nie zna jeszcze Profesora. Propozycja: napis „Zacznie się sama, gdy: …” i przycisk „Zacznij wcześniej”.

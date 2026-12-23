@@ -13,6 +13,8 @@ export const COLL = {
   chars: { one: 'Postać', many: 'Postacie', add: 'Nowa postać', icon: 'paw' },
   enemies: { one: 'Przeciwnik', many: 'Przeciwnicy', add: 'Nowy przeciwnik', icon: 'foe' },
   items: { one: 'Przedmiot', many: 'Przedmioty', add: 'Nowy przedmiot', icon: 'bag' },
+  quests: { one: 'Misja', many: 'Misje', add: 'Nowa misja', icon: 'flag' },
+  boards: { one: 'Spotkanie', many: 'Spotkania', add: 'Nowe spotkanie', icon: 'grid' },
   maps: { one: 'Mapa', many: 'Mapy', add: 'Nowa mapa', icon: 'map' },
 };
 export const MAP_COLLS = ['places', 'areas', 'routes'];
@@ -72,7 +74,7 @@ export const make = {
   }),
   chars: (o = {}) => ({
     id: uid(), name: 'Nowa postać', role: 'npc', look: look(), image: '', want: '', secret: '',
-    greeting: '', hint: '', farewell: '', rumor: '', jokes: [], acting: '', costume: '', trust: 0, ...o,
+    greeting: '', hint: '', farewell: '', rumor: '', jokes: [], acting: '', costume: '', trust: 0, talk: [], ...o,
   }),
   enemies: (o = {}) => ({
     id: uid(), name: 'Nowy przeciwnik', look: look({ shape: 'goblin', color: COLORS[2] }), image: '',
@@ -84,9 +86,64 @@ export const make = {
     id: uid(), name: 'Nowy przedmiot', icon: 'star', kind: 'tool', effect: 'none', power: 1, uses: 1,
     desc: '', prop: '', image: '', ...o,
   }),
+  quests: (o = {}) => ({
+    id: uid(), name: 'Nowa misja', giver: '', main: false, auto: true, needs: [], steps: [], ...o,
+  }),
+  boards: (o = {}) => ({
+    id: uid(), name: 'Nowe spotkanie', enemy: '', place: '', mood: 0, cols: 6, rows: 5, cells: {},
+    team: [0, 2], foe: [5, 2], props: [], phases: [], read: '', setup: '', ...o,
+  }),
 };
 export function path(o = {}) { return { idea: '', reaction: '', ending: '', ...o }; }
-export const intent = (o = {}) => ({ id: uid(), says: '', does: '', ...o });
+export const intent = (o = {}) => ({ id: uid(), says: '', does: '', effect: 'none', ...o });
+
+/** Klocki misji. `ref` mówi, na co wskazuje pole step.ref. */
+export const STEPS = {
+  story: { name: 'Scena', icon: 'book', does: 'Czytasz i gracie dalej' },
+  go: { name: 'Dojście', icon: 'pin', does: 'Drużyna szuka miejsca na mapie' },
+  talk: { name: 'Rozmowa', icon: 'talk', ref: 'chars', does: 'Odgrywasz postać, dzieci pytają' },
+  find: { name: 'Znalezienie', icon: 'bag', ref: 'items', does: 'Szukają schowanej rzeczy' },
+  riddle: { name: 'Zagadka', icon: 'bulb', does: 'Zła odpowiedź uruchamia scenkę' },
+  task: { name: 'Zadanie', icon: 'star', does: 'Ruch, pokaz, wspólna próba' },
+  choice: { name: 'Wybór', icon: 'route', does: 'Drużyna decyduje, co dalej' },
+  meet: { name: 'Spotkanie', icon: 'foe', ref: 'boards', does: 'Plansza i przeciwnik' },
+  end: { name: 'Zakończenie', icon: 'flag', does: 'Finał tej drogi' },
+};
+/** Warunki i skutki. `coll` to lista, z której wybiera się `ref`; bez niej liczy się sama wartość. */
+export const CONDS = {
+  flag: { name: 'Zdarzyło się', coll: 'vars' }, count: { name: 'Licznik ma co najmniej', coll: 'vars', num: true },
+  item: { name: 'Mają przedmiot', coll: 'items' }, quest: { name: 'Skończyli misję', coll: 'quests' },
+  path: { name: 'Przeciwnik pokonany drogą', coll: 'enemies', of: 'path' }, trust: { name: 'Zaufanie postaci co najmniej', coll: 'chars', num: true },
+  weather: { name: 'Pogoda', of: 'weather' },
+};
+export const EFFECTS = {
+  flag: { name: 'Zapamiętaj, że', coll: 'vars' }, unflag: { name: 'Zapomnij, że', coll: 'vars' }, count: { name: 'Zmień licznik o', coll: 'vars', num: true },
+  give: { name: 'Daj przedmiot', coll: 'items' }, take: { name: 'Zabierz przedmiot', coll: 'items' },
+  trust: { name: 'Zmień zaufanie o', coll: 'chars', num: true }, reveal: { name: 'Odkryj miejsce', coll: 'places' },
+  quest: { name: 'Rozpocznij misję', coll: 'quests' }, spark: { name: 'Dodaj Iskry', num: true }, weather: { name: 'Zmień pogodę', of: 'weather' },
+};
+/** Kiedy warunek lub skutek używa flagi, a kiedy licznika. */
+export const varKind = (k) => (k === 'count' ? 'number' : 'flag');
+export const FOE_EFFECTS = {
+  none: 'Tylko to, co opisane', mood: 'Złość rośnie o 1', spark: 'Drużyna traci Iskrę',
+  heart: 'Blokuje Serce na turę', trick: 'Blokuje Spryt na turę', brave: 'Blokuje Odwagę na turę',
+};
+export const TILES = { wall: 'Mur', water: 'Woda', bush: 'Zarośla', mist: 'Mgła', light: 'Światło', goal: 'Cel' };
+export const SOLID = ['wall', 'water'];
+export const END = 'end';
+
+export const step = (o = {}) => ({
+  id: uid(), kind: 'story', name: '', place: '', ref: '', read: '', secret: '', calm: '', hints: [],
+  options: [], needs: [], effects: [], next: '', rumor: '', ...o,
+});
+export const option = (o = {}) => ({ id: uid(), text: '', good: false, scene: '', next: '', needs: [], effects: [], ...o });
+export const node = (o = {}) => ({ id: uid(), says: '', entry: false, needs: [], options: [], ...o });
+export const reply = (o = {}) => ({ id: uid(), text: '', next: '', needs: [], effects: [], ...o });
+export const cond = (o = {}) => ({ id: uid(), kind: 'flag', ref: '', not: false, value: 1, ...o });
+export const effect = (o = {}) => ({ id: uid(), kind: 'flag', ref: '', value: 1, ...o });
+export const variable = (o = {}) => ({ id: uid(), name: 'Nowe zdarzenie', kind: 'flag', start: 0, ...o });
+export const prop = (o = {}) => ({ id: uid(), name: 'Coś przydatnego', icon: 'star', pos: [2, 2], path: 'trick', power: 1, uses: 1, idea: '', reaction: '', ...o });
+export const phase = (o = {}) => ({ id: uid(), at: 3, says: '', likes: '', ...o });
 
 export function newProject(o = {}) {
   const now = Date.now();

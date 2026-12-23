@@ -1,5 +1,6 @@
 // Zmiany w projekcie. Funkcje modyfikują szkic (immer), dlatego nic nie zwracają poza identyfikatorem.
-import { COLL, MAP_COLLS, make, uid, label } from './schema.js';
+import { COLL, MAP_COLLS, SOLID, make, uid, label } from './schema.js';
+import { refs, renew } from './refs.js';
 
 export const find = (p, coll, id) => p[coll]?.find((o) => o.id === id);
 export function locate(p, id) {
@@ -20,7 +21,7 @@ export function duplicate(p, coll, id) {
   const copy = JSON.parse(JSON.stringify(src));
   copy.id = uid();
   copy.name = nextName(p[coll].map((o) => o.name), label(src));
-  copy.intents?.forEach((i) => { i.id = uid(); });
+  renew(copy);
   const off = find(p, 'maps', src.map)?.kind === 'plan' ? 25 : 0.0002;
   if (copy.pos) copy.pos = [copy.pos[0] - off, copy.pos[1] + off];
   if (copy.points) copy.points = copy.points.map(([a, b]) => [a - off, b + off]);
@@ -42,20 +43,35 @@ export function remove(p, coll, id) {
   }
   p[coll] = p[coll].filter((o) => o.id !== id);
   if (coll === 'maps' && p.mainMap === id) p.mainMap = p.maps[0].id;
-  if (coll === 'chars' || coll === 'enemies') p.places.forEach((o) => { o.who = o.who.filter((x) => x !== id); });
-  if (coll === 'items') {
-    p.places.forEach((o) => { o.items = o.items.filter((x) => x !== id); });
-    p.enemies.forEach((o) => { o.weakTo = o.weakTo.filter((x) => x !== id); });
-  }
+  // Usunięcie mapy zabiera też miejsca, dlatego sprawdzamy, czy cel nadal istnieje, zamiast porównywać identyfikator.
+  for (const r of refs(p)) if (!exists(p, r)) r.clear();
   return true;
 }
 
 /** Gdzie obiekt jest używany. Pokazywane przed usunięciem i w formularzach. */
 export function usedIn(p, id) {
-  const out = [];
-  for (const o of p.places) if (o.who.includes(id) || o.items.includes(id)) out.push({ coll: 'places', obj: o });
-  for (const o of p.enemies) if (o.weakTo.includes(id)) out.push({ coll: 'enemies', obj: o });
-  return out;
+  const out = new Map();
+  for (const r of refs(p)) if (r.id === id && r.obj.id !== id) out.set(r.obj.id, { coll: r.owner, obj: r.obj });
+  return [...out.values()];
+}
+export const exists = (p, { id, to }) => to.some((coll) => find(p, coll, id));
+
+/** Usuwa krok, wypowiedź rozmowy itp. i naprawia połączenia, które na nie wskazywały. */
+export function removeLinked(list, id) {
+  const i = list.findIndex((x) => x.id === id);
+  if (i < 0) return;
+  const after = list[i].next || '';
+  list.splice(i, 1);
+  for (const x of list) { if (x.next === id) x.next = after === x.id ? '' : after; x.options.forEach((o) => { if (o.next === id) o.next = after; }); }
+}
+export function moveIn(list, i, by) { const j = i + by; if (j >= 0 && j < list.length) list.splice(j, 0, ...list.splice(i, 1)); }
+
+export const free = (b, x, y) => x >= 0 && y >= 0 && x < b.cols && y < b.rows && !SOLID.includes(b.cells[`${x},${y}`]);
+export function resizeBoard(b, cols, rows) {
+  b.cols = cols; b.rows = rows;
+  const clip = ([x, y]) => [Math.min(x, cols - 1), Math.min(y, rows - 1)];
+  b.team = clip(b.team); b.foe = clip(b.foe); b.props.forEach((o) => { o.pos = clip(o.pos); });
+  for (const k of Object.keys(b.cells)) { const [x, y] = k.split(',').map(Number); if (x >= cols || y >= rows) delete b.cells[k]; }
 }
 
 /** Przenosi postać do jednego miejsca (albo zabiera ją z mapy, gdy place jest puste). */

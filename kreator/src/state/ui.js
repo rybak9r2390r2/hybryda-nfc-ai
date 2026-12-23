@@ -10,6 +10,7 @@ export const tool = signal('move');     // move | place | area | route
 export const land = signal(false);      // widok krainy, czyli to, co zobaczą dzieci
 export const dialog = signal(null);
 export const toast = signal(null);
+export const openStep = signal(null);   // rozwinięty krok misji
 export const focusOn = signal(null);    // prośba o pokazanie obiektu na mapie
 
 let toastTimer;
@@ -29,7 +30,8 @@ effect(() => {
 export function reset() { view.value = 'map'; sel.value = null; tool.value = 'move'; land.value = false; mapId.value = project.value?.mainMap ?? null; dialog.value = null; }
 
 /** Otwiera obiekt tam, gdzie się go edytuje. */
-export function show(coll, id) {
+export function show(coll, id, step = null) {
+  if (step) openStep.value = step;
   tool.value = 'move';
   if (coll === 'maps') { view.value = 'map'; mapId.value = id; sel.value = null; return; }
   if (COLL[coll].onMap) {

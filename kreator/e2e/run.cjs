@@ -119,7 +119,7 @@ const tests = {
     await btn(page, 'Wypróbuj misję').click();
     await btn(page, 'Papuga').click(); await page.locator('.scene').getByText('Papuga się obraża.').waitFor(); await btn(page, 'Dalej').click();
     await page.locator('.answer', { hasText: 'Echo' }).click(); await page.getByText('Echo mówi').waitFor(); assert.equal(await page.locator('.facts .yes').innerText(), 'Znają echo');
-    await btn(page, 'Zakończ misję').click(); await page.locator('.finale').waitFor();
+    await btn(page, 'Zakończ misję').click(); await page.locator('.ending').waitFor();
     await btn(page, 'Misje').click(); await page.locator('.line', { hasText: 'Echo' }).click(); await page.locator('.step .head').first().click(); await btn(page, 'Usuń krok').click(); assert.equal(await page.locator('.step').count(), 1);
     await page.keyboard.press('Control+z'); assert.equal(await page.locator('.step').count(), 2);
     await page.waitForFunction(() => document.querySelector('.saved').textContent === 'Zapisane'); await page.reload(); await btn(page, 'Misje').click(); await page.locator('.line', { hasText: 'Echo' }).click(); assert.equal(await page.locator('.step').count(), 2);
@@ -163,7 +163,7 @@ const tests = {
     await tab('Notes'); await ph.getByRole('heading', { name: 'Tropy: 4 z 6' }).waitFor(); await shot('proba-notes'); await tab('Teraz');
     await main_('Zrobione'); await step('Wielkie Zebranie'); await card('Gdzie są okulary?').getByRole('button', { name: 'Znaleźli' }).click(); await main().getByRole('button', { name: 'Kamyk', exact: true }).click(); await shot('proba-final'); await main().locator('.answer', { hasText: 'Nocne' }).click(); await ph.getByText('Poszedłem. Tańczyć!').waitFor(); await shot('proba-tajemnica'); await ok();
     await main_('Dzieci wskazują: Kamyk'); await ph.getByText('Nowa podpowiedź: Złodziej umie latać.').waitFor(); await ok(); await main().getByText('Zdradzone tajemnice: 1 z 4').waitFor();
-    await main().getByRole('button', { name: 'Profesor Mądruś', exact: true }).click(); await main_('Dzieci wskazują: Profesor'); await ph.getByText('Edward').waitFor(); await ok(); await step('Hu… to nie pisklęta!'); await main_('Zakończ misję'); await ph.locator('.finale').waitFor(); await shot('final');
+    await main().getByRole('button', { name: 'Profesor Mądruś', exact: true }).click(); await main_('Dzieci wskazują: Profesor'); await ph.getByText('Edward').waitFor(); await ok(); await step('Hu… to nie pisklęta!'); await main_('Zakończ misję'); await ph.locator('.ending').waitFor(); await shot('final');
     await tab('Kronika'); await ph.getByText('Spotkanie: Skarpetnik.').waitFor(); await shot('kronika');
     assert.deepEqual(errors, []); await ctx.close();
   },

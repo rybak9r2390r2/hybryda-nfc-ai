@@ -2,6 +2,10 @@
 
 Zbieramy tu uwagi i pomysły. **Nic z tej listy nie jest budowane, dopóki użytkownik nie powie, że zaczynamy.**
 
+**Zbudowane jako część „Śledztwo”:** nowa historia, pole „Reakcja”, „Nowa misja”, opis czekających misji, notes detektywa, łączenie rzeczy, wielki finał, wydruki detektywa, wersja domowa i ogrodowa.
+
+**Czeka na próbę użytkownika, potem kolejno:** głosy postaci, „Opowiadam, AI uzupełnia pola”, kreskówkowa mapa.
+
 ## Prosi o to użytkownik
 
 - **Opowiadam, AI uzupełnia pola.** Użytkownik opowiada o postaci własnymi słowami, a AI wypełnia jej pola. Najlepiej jednym przyciskiem, z kluczem API użytkownika. Klucz trzyma tylko komputer z kreatorem: nie trafia do pliku przygody, na telefon ani na GitHub. Najpierw wersja darmowa: skopiuj polecenie, wklej odpowiedź, w dowolnej rozmowie z AI. Użytkownik ma roczny abonament Gemini, więc przycisk ma obsługiwać też klucz Google. Do sprawdzenia przed budową: czy abonament daje kredyty na API i czy darmowy klucz wolno tak używać w Polsce.
@@ -15,7 +19,7 @@ Zbieramy tu uwagi i pomysły. **Nic z tej listy nie jest budowane, dopóki użyt
 - **Kreskówkowa mapa.** Szkic, zdjęcie lub zrzut okolicy, przerobione przez Gemini na mapę krainy i wgrane jako „Mój rysunek lub plan”. Kreator może dać gotowe polecenie do skopiowania. Zamiast Map Google używamy OpenStreetMap z podpisem.
 - **Głosy postaci.** Prowadzący gra na żywo. Przy wybranych kwestiach nagranie własnego głosu ze zmianą brzmienia, przycisk „Odtwórz” w telefonie. Budujemy po śledztwie.
 
-## Zauważone podczas próby
+## Zauważone podczas próby (poprawione)
 
 - **„Czekające misje” mylą.** „Okulary Profesora” widać od początku, choć drużyna nie zna jeszcze Profesora. Propozycja: napis „Zacznie się sama, gdy: …” i przycisk „Zacznij wcześniej”.
 - **Nela nie reaguje na „Miau.”** Odpowiedź po cichu dodaje zaufanie, ale Nela mówi to samo, co po zwykłym pytaniu. To samo dotyczy pary „Widziałaś, kto to zrobił?” i „To skręcaj trzy razy w prawo”. Każda odpowiedź dzieci powinna dostać własną reakcję.
@@ -36,7 +40,7 @@ Zbieramy tu uwagi i pomysły. **Nic z tej listy nie jest budowane, dopóki użyt
 - Kolejne przygody na później: „Jajko w ogrodzie”, „Smok, który zgubił ogień”. Najpierw kończymy historię o goblinie, w 6-8 krokach.
 - Po co goblinowi skarpetki (do wyboru): koc na zimę, zmarznięte maluchy albo skarpetki jako zwierzątka z imionami.
 
-### Szkic śledztwa (do uzgodnienia)
+### Szkic śledztwa (zbudowany)
 
 Podejrzani: Nela, Kamyk, goblin Skarpetnik, Profesor Mądruś. Winny: Profesor, niechcący. Zgubił okulary i w nocy wziął skarpetki za zmarznięte pisklęta, więc zaniósł je do ciepłej dziupli. Misja „Okulary Profesora” staje się częścią rozwiązania.
 

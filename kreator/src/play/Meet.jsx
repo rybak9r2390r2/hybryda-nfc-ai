@@ -11,7 +11,7 @@ import { Read, Secret, ShowKids } from './Phone.jsx';
 export function Meet({ p, play, act, b, kids }) {
   const m = play.meet, e = find(p, 'enemies', m.enemy), [path, setPath] = useState(''), [hero, setHero] = useState(''), [spark, setSpark] = useState(false), [who, setWho] = useState('team');
   if (!e) return <button type="button" onClick={() => act({ type: 'leave' })}>Wróć</button>;
-  if (m.won) return <div class="stack finale"><Avatar o={e} size={150} /><h2>{m.won === 'kind' ? 'Rozstajecie się w zgodzie' : `Zwycięża ${PATHS[m.won].name}`}</h2><Read>{m.says}</Read><button type="button" class="primary big" onClick={() => act({ type: 'leave' })}>Dalej</button></div>;
+  if (m.won) return <div class="stack ending"><Avatar o={e} size={150} /><h2>{m.won === 'kind' ? 'Rozstajecie się w zgodzie' : `Zwycięża ${PATHS[m.won].name}`}</h2><Read>{m.says}</Read><button type="button" class="primary big" onClick={() => act({ type: 'leave' })}>Dalej</button></div>;
   const next = currentIntent(e, m), items = Object.keys(play.items).map((id) => find(p, 'items', id)).filter((i) => i && (['calm', 'shield', 'delay', 'boost', 'hint'].includes(i.effect) || e.weakTo.includes(i.id)));
   const props = b.props.filter((o) => m.props[o.id] !== undefined);
   const send = (result) => { act({ type: 'idea', path, result, hero, spark }); setPath(''); setSpark(false); };

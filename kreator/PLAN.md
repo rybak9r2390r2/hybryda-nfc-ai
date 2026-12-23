@@ -38,6 +38,7 @@ Nastrój przeciwnika zamiast punktów życia, zapowiadany zamiar, trzy drogi Ser
 - [x] **1. Fundament**: model, zapis, mapa, postacie, przeciwnicy, przedmioty, przykład
 - [x] **2. Opowieść**: misje, dialogi, plansze i spotkania, sprawdzanie, próba na komputerze
 - [x] **3. Gra**: telefon prowadzącego, „Pokaż dzieciom”, wydruki, przeniesienie na telefon
+- [x] **4. Śledztwo**: reakcje, notes, przepisy, wielki finał, nowa historia
 
 ## Stan po etapie 1
 
@@ -68,6 +69,19 @@ Działa: gra na telefonie z zapisem po każdym ruchu i powrotem po odświeżeniu
 Założenia przyjęte bez pytania: przygoda przysłana drugi raz zastępuje poprzednią na telefonie, a stara wersja trafia do historii; położenie z GPS nigdzie się nie zapisuje; przeciwnik na mapie dla dzieci jest znakiem zapytania.
 
 Niesprawdzone, bo wymaga prawdziwego sprzętu lub internetu: kafelki OpenStreetMap i wyszukiwarka miejsc (w testach są podstawione), `START.bat` i `TELEFON.bat` na Windowsie, zapora Windows, prawdziwy telefon, aparat, NFC, GPS w terenie, drukarka.
+
+## Stan po części „Śledztwo”
+
+Działa: reakcja przy każdej odpowiedzi dzieci, ogłaszanie nowych misji, opis, kiedy zacznie się czekająca misja, notes detektywa, przepisy, wielki finał, wybór „W ogrodzie” lub „W domu”, wydruki detektywa. Przykład to śledztwo z misją główną, listem na początek i trzema misjami pobocznymi.
+
+- Trop to przedmiot rodzaju `clue`. Przepisy są w kolekcji `recipes`, a podejrzani w kroku rodzaju `finale`.
+- Złe oskarżenie daje śmieszne alibi, podpowiedź i Iskrę. Nieudane łączenie niczego nie zabiera.
+- `spot()` wybiera prawdziwe miejsce i przygotowanie dla domu albo ogrodu.
+- `explore.js` pomija drogi, które różnią się tylko kolejnością. Test porównuje go ze zwykłym przechodzeniem na 400 losowych przygodach.
+
+Założenia przyjęte bez pytania: rozmowa doprowadzona do końca sama zalicza krok misji; okulary Profesora nie są konieczne, ale dają lepsze zakończenie.
+
+Naprawiony błąd: pierwsze dotknięcie mapy w telefonie mogło przewinąć ekran i nie otworzyć miejsca.
 
 ## Do decyzji użytkownika
 

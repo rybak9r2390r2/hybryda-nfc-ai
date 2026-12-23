@@ -18,8 +18,10 @@ Nie otwieraj `dist/index.html` bezpośrednio. OpenStreetMap odmawia obrazów map
 - **Miejsce, Obszar, Trasa** nad mapą to narzędzia do rysowania. Klawisze: `M`, `O`, `T`, powrót `V` lub `Esc`.
 - **Dodaj mapę**: prawdziwa okolica, własny rysunek (zdjęcie szkicu) albo czysta kartka.
 - **Oczami dzieci** ukrywa sekrety i prawdziwe nazwy.
-- **Misje** składasz z klocków: scena, dojście, rozmowa, zagadka, zadanie, wybór, znalezienie, spotkanie, zakończenie. **Ułóż szkic** zrobi pierwszą wersję z tego, co już jest na mapie.
+- **Misje** składasz z klocków: scena, dojście, rozmowa, zagadka, zadanie, wybór, znalezienie, spotkanie, łączenie rzeczy, wielki finał, zakończenie. **Ułóż szkic** zrobi pierwszą wersję z tego, co już jest na mapie.
 - **Plansze** to spotkania z przeciwnikami. Przeciwnik ma złość zamiast punktów życia i nikt nie ginie.
+- **Przepisy** łączą kilka znalezionych rzeczy w nową, na przykład kijek, sznurek i magnes w wędkę.
+- **Śledztwo**: rzeczy rodzaju „Trop” trafiają do notesu detektywa, a w wielkim finale dzieci pokazują je podejrzanym.
 - **Wypróbuj** pokazuje telefon prowadzącego na ekranie komputera. Możesz zacząć od dowolnego kroku.
 - **Sprawdź** przechodzi przygodę wszystkimi drogami i wypisuje, co poprawić przed wyjściem.
 - **Przygotuj** ma trzy części: wydruki dla dzieci (mapa, list, karty, tajne misje, plansze, kody), listę rzeczy do spakowania i posprzątania oraz wysłanie przygody na telefon.

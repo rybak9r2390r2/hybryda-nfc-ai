@@ -20,10 +20,10 @@ export function Prepare() {
     {tab === 'print' ? <Prints p={p} /> : tab === 'list' ? <Packing p={p} /> : <ToPhone p={p} />}</div>;
 }
 function Prints({ p }) {
-  const ready = SHEETS.map((s) => ({ ...s, pages: s.pages(p) })).filter((s) => s.pages.length), [off, setOff] = useState(['guide']);
+  const ready = SHEETS.map((s) => ({ ...s, pages: s.pages(p) })).filter((s) => s.pages.length), [off, setOff] = useState(['crib']);
   const on = ready.filter((s) => !off.includes(s.id)), count = on.reduce((n, s) => n + s.pages.length, 0);
   return <div class="printview"><aside class="stack noprint"><h2>Wydruki</h2>{ready.map((s) => <label key={s.id} class="toggle"><input type="checkbox" checked={!off.includes(s.id)} onChange={(e) => setOff(e.target.checked ? off.filter((x) => x !== s.id) : [...off, s.id])} /><span><b>{s.name}</b><span class="hint">{s.hint} Stron: {s.pages.length}.</span></span></label>)}
-    <button type="button" class="primary" disabled={!count} onClick={() => window.print()}><Icon k="print" />Drukuj, stron: {count}</button>
+    <button type="button" class="primary" disabled={!count} onClick={() => window.print()}><Icon k="print" />Drukuj zaznaczone</button>
     <details class="section"><summary><h3>Własne tajne misje</h3><Icon k="down" size={18} /></summary><div class="stack"><p class="hint">Gdy lista jest pusta, używane są gotowe misje.</p>{p.missions.map((m, i) => <div class="row nowrap" key={i}><input type="text" aria-label={`Tajna misja ${i + 1}`} value={m} onInput={(e) => { const v = e.target.value; change((d) => { d.missions[i] = v; }, `m${i}`); }} /><button type="button" aria-label="Usuń misję" onClick={() => change((d) => { d.missions.splice(i, 1); })}><Icon k="x" /></button></div>)}<div class="row"><button type="button" class="small" onClick={() => change((d) => { d.missions.push(''); })}><Icon k="plus" size={16} />Misja</button>{!p.missions.length && <button type="button" class="small" onClick={() => change((d) => { d.missions = [...MISSIONS]; })}>Zacznij od gotowych</button>}</div></div></details></aside>
     <div class="sheets">{on.flatMap((s) => s.pages.map((x, i) => <section key={s.id + i} class={`sheet ${s.id}`}>{x}</section>))}{!count && <p class="hint">Zaznacz, co wydrukować.</p>}</div></div>;
 }

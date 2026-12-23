@@ -25,7 +25,7 @@ function begin(p, play, id, at = 0) {
   const q = find(p, 'quests', id);
   if (!q?.steps.length || play.quests[id]) return;
   play.quests[id] = { state: 'on', step: '', ending: '' };
-  note(play, 'quest', `Zaczyna się misja: ${label(q)}.`);
+  note(play, 'quest', `Zaczyna się misja „${label(q)}”.`);
   enter(p, play, q, at);
 }
 /** Wchodzi w krok o danym numerze. Kroki z niespełnionym warunkiem są pomijane. */

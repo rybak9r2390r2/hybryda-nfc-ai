@@ -37,7 +37,7 @@ Nastrój przeciwnika zamiast punktów życia, zapowiadany zamiar, trzy drogi Ser
 
 - [x] **1. Fundament**: model, zapis, mapa, postacie, przeciwnicy, przedmioty, przykład
 - [x] **2. Opowieść**: misje, dialogi, plansze i spotkania, sprawdzanie, próba na komputerze
-- [ ] **3. Gra**: telefon prowadzącego, „Pokaż dzieciom”, wydruki, przeniesienie na telefon
+- [x] **3. Gra**: telefon prowadzącego, „Pokaż dzieciom”, wydruki, przeniesienie na telefon
 
 ## Stan po etapie 1
 
@@ -57,13 +57,21 @@ Założenia przyjęte bez pytania: krok misji zawsze odkrywa swoje ukryte miejsc
 
 Naprawiony błąd etapu 1: szybkie cofnięcie zmiany mogło zostawić napis „Zapisuję…” na stałe.
 
-## Następny krok (etap 3)
+## Stan po etapie 3
 
-1. Tryb gry na telefonie: `Phone.jsx` już przyjmuje przygodę, stan i funkcję, więc potrzebuje tylko trwałego zapisu rozgrywki (nowy magazyn `plays` w `state/db.js`) i ekranu startowego z imionami dzieci.
-2. „Pokaż dzieciom”: duży obrazek bez sekretów, powrót przez przytrzymanie.
-3. GPS w `go` (odległość i kierunek), skaner QR z ręcznym obejściem.
-4. Wydruki: mapa krainy, karty postaci i rzeczy, plansza, tajne misje (pomysł 3), kody QR, lista przed wyjściem i do sprzątania (7), kronika na dobranoc (8).
-5. Przeniesienie na telefon: plik i PWA. Hosting z HTTPS to decyzja użytkownika.
-6. Raport końcowy po polsku ze zrzutami.
+Działa: gra na telefonie z zapisem po każdym ruchu i powrotem po odświeżeniu, drużyna z imionami i darami, tajne misje, „Pokaż dzieciom”, GPS z odległością i kierunkiem, skaner QR, naklejki NFC, krótkie kody wpisywane ręcznie, wydruki, lista rzeczy, opowieść na dobranoc, wysyłanie na telefon przez Wi-Fi, instalacja jako aplikacja przy HTTPS.
 
-Testy: `npm test`, `npm run e2e` (sześć ścieżek równolegle, kilkanaście sekund). Zrzuty trafiają do `e2e/out`.
+- Rozgrywki są w magazynie `plays` (baza w wersji 2). Stare przygody zostają, co sprawdza test.
+- `src/print` rysuje wydruki. Nazwy zestawów w `sheets.jsx` są klasami CSS, więc nie mogą się powtarzać z klasami ekranu.
+- `start.py --phone` wystawia w domowej sieci tylko katalog `dist` i jedną przygodę pod losowym linkiem. Wysyłać może tylko komputer z kreatorem.
+
+Założenia przyjęte bez pytania: przygoda przysłana drugi raz zastępuje poprzednią na telefonie, a stara wersja trafia do historii; położenie z GPS nigdzie się nie zapisuje; przeciwnik na mapie dla dzieci jest znakiem zapytania.
+
+Niesprawdzone, bo wymaga prawdziwego sprzętu lub internetu: kafelki OpenStreetMap i wyszukiwarka miejsc (w testach są podstawione), `START.bat` i `TELEFON.bat` na Windowsie, zapora Windows, prawdziwy telefon, aparat, NFC, GPS w terenie, drukarka.
+
+## Do decyzji użytkownika
+
+1. **HTTPS albo aplikacja na Androida.** Dopiero wtedy w parku zadziałają GPS, skaner i gra bez zasięgu Wi-Fi.
+2. **Kilka telefonów w jednej grze.** Wymaga serwera.
+
+Testy: `npm test`, `npm run e2e` (jedenaście ścieżek równolegle). Zrzuty i pliki PDF trafiają do `e2e/out`.

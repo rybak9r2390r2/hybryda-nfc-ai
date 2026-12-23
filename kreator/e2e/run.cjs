@@ -167,8 +167,73 @@ const tests = {
     await shot('t-start'); await btn(page, 'Otwórz przykład').click(); await page.locator('.pin').first().waitFor(); await page.waitForTimeout(300); await shot('t-mapa'); await noOverflow(page, 'mapa');
     await btn(page, 'Lista').click(); await page.locator('.line', { hasText: 'Dziupla' }).click(); await page.waitForTimeout(400); await shot('t-miejsce'); await noOverflow(page, 'miejsce');
     for (const [n, who] of [['Postacie', 'Nela'], ['Wrogowie', 'Skarpetnik'], ['Rzeczy', 'Jagoda'], ['Misje', 'Kto zabrał'], ['Plansze', 'Jaskinia']]) { await btn(page, n).click(); await noOverflow(page, n); await page.locator('.line', { hasText: who }).click(); await noOverflow(page, who); if (n === 'Misje') { await page.locator('.step .head').nth(7).click(); await noOverflow(page, 'krok'); } await shot(`t-${n}`); }
-    await btn(page, 'Wypróbuj').click(); await noOverflow(page, 'próba'); await shot('t-proba'); 
+    await btn(page, 'Wypróbuj').click(); await noOverflow(page, 'próba'); await shot('t-proba'); await btn(page, 'Przygotuj zabawę').click(); await noOverflow(page, 'wydruki'); await shot('t-wydruki'); await btn(page, 'Lista rzeczy').click(); await noOverflow(page, 'lista rzeczy'); await btn(page, 'Telefon').click(); await noOverflow(page, 'na telefon'); await shot('t-telefon'); 
     await page.getByRole('button', { name: 'Sprawdź' }).first().click(); await noOverflow(page, 'sprawdź'); assert.deepEqual(errors, []); await ctx.close();
+  },
+  async 'gra: telefon, zapis po odświeżeniu, kod i GPS'(b) {
+    const { page, errors, shot, ctx } = await setup(b, { width: 390, height: 800 }, true);
+    await ctx.grantPermissions(['geolocation']); await ctx.setGeolocation({ latitude: 52.24, longitude: 21.03, accuracy: 8 });
+    await btn(page, 'Otwórz przykład').click(); await btn(page, 'Wszystkie przygody').click();
+    await page.getByRole('button', { name: /^Graj:/ }).click(); await page.getByLabel('Imię 1').fill('Ola'); await page.getByLabel('Imię 2').fill('Staś'); await shot('g-druzyna'); await noOverflow(page, 'drużyna');
+    await btn(page, 'Zaczynamy').click(); const ph = page.locator('.phone'), tap = (n) => ph.getByRole('button', { name: n, exact: true }).click(), h = (t) => ph.getByRole('heading', { name: t }).waitFor();
+    await h('Alarm na poczcie'); await shot('g-krok'); await tap('Dalej');
+    // odświeżenie strony w środku gry
+    await page.waitForTimeout(200); await page.reload(); await h(/Dojście/); await noOverflow(page, 'gra');
+    await tap('Doszli na miejsce'); await ph.getByRole('button', { name: /Rozmawiaj: Nela/ }).click(); await tap('Pokaż dzieciom');
+    const kids = page.locator('.kids'); await kids.waitFor(); await shot('g-dzieci'); await noOverflow(page, 'dzieci');
+    const hold = kids.getByRole('button'), hb = await hold.boundingBox(); await hold.click(); await page.waitForTimeout(200); assert.equal(await kids.count(), 1, 'samo dotknięcie nie zamyka');
+    await page.mouse.move(hb.x + 20, hb.y + 10); await page.mouse.down(); await kids.waitFor({ state: 'detached' }); await page.mouse.up();
+    await tap('Koniec rozmowy'); await tap('Rozmowa skończona');
+    await ph.getByRole('button', { name: 'Mapa' }).click(); await tap('Pokaż mapę dzieciom'); await kids.getByRole('img').waitFor(); await shot('g-mapa-dzieci'); await hold.focus(); await page.keyboard.down('Enter'); await kids.waitFor({ state: 'detached' }); await page.keyboard.up('Enter');
+    await tap('Zeskanuj miejsce'); await page.getByLabel('Krótki kod').fill('zzzz'); await btn(page, 'Sprawdź').click(); await page.getByText('Nie znam takiego kodu').waitFor(); await shot('g-skaner');
+    const code = await page.evaluate(() => new Promise((ok) => { indexedDB.open('dolina-kreator').onsuccess = (e) => { e.target.result.transaction('projects').objectStore('projects').getAll().onsuccess = (r) => { e.target.result.close(); ok(r.target.result[0].places.find((o) => o.name.startsWith('Dziupla')).id.slice(0, 6)); }; }; }));
+    await page.getByLabel('Krótki kod').fill(code); await btn(page, 'Sprawdź').click(); await page.getByText('Jesteście tu: Dziupla').waitFor(); assert.equal(await page.locator('.scan').count(), 0);
+    await ph.getByRole('button', { name: 'Drużyna' }).click(); await ph.getByRole('heading', { name: 'Tajne misje' }).waitFor(); await ph.locator('summary', { hasText: 'Ola' }).click(); await shot('g-druzyna-w-grze');
+    await ph.getByRole('button', { name: 'Kronika' }).click(); await tap('Opowieść na dobranoc'); assert.match(await page.getByLabel('Treść opowieści').inputValue(), /Ola i Staś/); await page.waitForTimeout(300); await shot('g-opowiesc'); await page.pdf({ path: path.join(out, 'opowiesc.pdf'), preferCSSPageSize: true, printBackground: true }); await page.keyboard.press('Escape');
+    // wyjście i powrót do zapisu
+    await tap('Wyjdź z gry'); await btn(page, 'Wszystkie przygody').click(); await page.getByRole('button', { name: /^Graj:/ }).click(); await page.getByRole('button', { name: /Ola i Staś/ }).click(); await ph.waitFor();
+    assert.deepEqual(errors, []); await ctx.close();
+  },
+  async 'gra: GPS prowadzi do miejsca'(b) {
+    const { page, errors, shot, ctx } = await setup(b, { width: 390, height: 800 }, true);
+    await ctx.grantPermissions(['geolocation']); await ctx.setGeolocation({ latitude: 52.24, longitude: 21.03, accuracy: 8 });
+    await btn(page, 'Otwórz przykład').click(); await page.waitForTimeout(500);
+    await page.evaluate(() => new Promise((ok) => { indexedDB.open('dolina-kreator').onsuccess = (e) => { const d = e.target.result, o = d.transaction('projects', 'readwrite').objectStore('projects'); o.getAll().onsuccess = (r) => { const p = r.target.result[0], m = { ...p.maps[0], id: 'geo1', kind: 'geo', name: 'Park', center: [52.24, 21.03], zoom: 16 }, id = p.quests.find((q) => q.main).steps.find((s) => s.kind === 'go').place; p.maps.push(m); Object.assign(p.places.find((x) => x.id === id), { map: 'geo1', pos: [52.2418, 21.03], trigger: 'gps', radius: 25 }); o.put(p).onsuccess = () => { d.close(); ok(); }; }; }; }));
+    await page.reload(); await btn(page, 'Wszystkie przygody').click(); await page.getByRole('button', { name: /^Graj:/ }).click(); await btn(page, 'Zaczynamy').click(); await btn(page, 'Dalej').click();
+    await btn(page, 'Włącz GPS').click(); await page.getByText('200 m').waitFor(); await page.getByText('kierunek: północ,').waitFor(); await shot('g-gps');
+    await ctx.setGeolocation({ latitude: 52.2417, longitude: 21.03, accuracy: 8 }); await page.getByText('Jesteście na miejscu!').waitFor();
+    assert.deepEqual(errors, []); await ctx.close();
+  },
+  async 'wydruki: podgląd, strony PDF i lista'(b) {
+    const { page, errors, shot, ctx } = await setup(b, { width: 1366, height: 900 });
+    await btn(page, 'Otwórz przykład').click(); await btn(page, 'Przygotuj zabawę').click(); await page.getByLabel(/Ściąga prowadzącego/).check(); await shot('wydruki');
+    const n = await page.locator('.sheet').count(), pdf = await page.pdf({ path: path.join(out, 'wydruki.pdf'), preferCSSPageSize: true, printBackground: true });
+    const pages = (pdf.toString('latin1').match(/\/Type\s*\/Page\b(?!s)/g) || []).length; assert.ok(pages >= n && pages <= n + 1, `stron PDF ${pages}, arkuszy ${n}`);
+    await btn(page, 'Lista rzeczy').click(); await page.locator('.tick input').first().check(); await shot('lista'); await page.emulateMedia({ colorScheme: 'dark' }); await shot('lista-ciemna'); await page.pdf({ path: path.join(out, 'lista.pdf'), preferCSSPageSize: true }); await page.emulateMedia({ colorScheme: 'light' }); await page.reload(); await btn(page, 'Przygotuj zabawę').click(); await btn(page, 'Lista rzeczy').click(); assert.ok(await page.locator('.tick input').first().isChecked());
+    await btn(page, 'Telefon').click(); await btn(page, 'Wyślij na telefon').click(); await page.getByText('Tryb telefonu jest wyłączony').waitFor();
+    assert.deepEqual(errors.filter((e) => !e.includes('409')), []); await ctx.close();
+  },
+  async 'wysyłanie: z komputera na telefon przez Wi-Fi'(b) {
+    const s = spawn('python3', [path.join(__dirname, '..', 'start.py'), '--port', '8898', '--no-browser', '--phone'], { stdio: 'ignore' }), home = 'http://localhost:8898/';
+    try {
+      for (let i = 0; i < 50; i++) { try { await fetch(home); break; } catch { await new Promise((r) => setTimeout(r, 100)); } }
+      const { page, shot, ctx } = await setup(b, { width: 1366, height: 900 }); await page.goto(home);
+      await btn(page, 'Otwórz przykład').click(); await btn(page, 'Przygotuj zabawę').click(); await btn(page, 'Telefon').click(); await btn(page, 'Wyślij na telefon').click(); await shot('telefon-wyslij');
+      const url = await page.locator('.url').innerText(); assert.doesNotMatch(url, /localhost|127\./);
+      const base = url.split('#')[0]; assert.equal((await fetch(`${base}api/przygoda/zly-token-zly-token`)).status, 404); assert.equal((await fetch(`${base}api/przygoda`, { method: 'PUT', headers: { 'X-Kreator': '1' }, body: '{}' })).status, 403); assert.equal((await fetch(`${home}api/przygoda`, { method: 'PUT', body: '{}' })).status, 403);
+      const phone = await setup(b, { width: 390, height: 800 }, true); await phone.page.goto(url); await phone.page.getByText('Kto dziś idzie?').waitFor();
+      assert.equal(await phone.page.evaluate(() => window.isSecureContext), false); await btn(phone.page, 'Zaczynamy').click(); await phone.page.getByRole('heading', { name: 'Alarm na poczcie' }).waitFor(); await phone.page.getByRole('button', { name: 'Mapa' }).click(); await phone.page.locator('.pin').first().waitFor(); await phone.shot('g-przez-wifi');
+      assert.deepEqual(phone.errors, []); await phone.ctx.close(); await ctx.close();
+    } finally { s.kill(); }
+  },
+  async 'baza z poprzedniej wersji: przygody zostają'(b) {
+    const ctx = await b.newContext({ locale: 'pl-PL' }), page = await ctx.newPage(); ctx.setDefaultTimeout(7000);
+    await page.goto(URL_); await btn(page, 'Otwórz przykład').click(); await page.waitForTimeout(500);
+    const old = await page.evaluate(() => new Promise((ok) => { indexedDB.open('dolina-kreator').onsuccess = (e) => { const d = e.target.result; d.transaction('projects').objectStore('projects').getAll().onsuccess = (r) => { d.close(); ok(r.target.result[0]); }; }; }));
+    delete old.missions; old.name = 'Stara przygoda';
+    await page.goto(URL_ + 'icon.svg');
+    await page.evaluate((o) => new Promise((ok, no) => { indexedDB.deleteDatabase('dolina-kreator').onsuccess = () => { localStorage.clear(); const r = indexedDB.open('dolina-kreator', 1); r.onerror = no; r.onupgradeneeded = () => { r.result.createObjectStore('projects', { keyPath: 'id' }); r.result.createObjectStore('versions', { keyPath: 'key' }).createIndex('project', 'project'); r.result.createObjectStore('library', { keyPath: 'id' }); }; r.onsuccess = () => { r.result.transaction('projects', 'readwrite').objectStore('projects').put(o).onsuccess = () => { r.result.close(); ok(); }; }; }; }), old);
+    await page.goto(URL_); await page.getByText('Stara przygoda').first().click(); await btn(page, 'Przygotuj zabawę').click(); await page.locator('.sheet').first().waitFor(); await ctx.close();
   },
 };
 (async () => {

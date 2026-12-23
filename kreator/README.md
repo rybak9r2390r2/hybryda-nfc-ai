@@ -22,6 +22,17 @@ Nie otwieraj `dist/index.html` bezpośrednio. OpenStreetMap odmawia obrazów map
 - **Plansze** to spotkania z przeciwnikami. Przeciwnik ma złość zamiast punktów życia i nikt nie ginie.
 - **Wypróbuj** pokazuje telefon prowadzącego na ekranie komputera. Możesz zacząć od dowolnego kroku.
 - **Sprawdź** przechodzi przygodę wszystkimi drogami i wypisuje, co poprawić przed wyjściem.
+- **Przygotuj** ma trzy części: wydruki dla dzieci (mapa, list, karty, tajne misje, plansze, kody), listę rzeczy do spakowania i posprzątania oraz wysłanie przygody na telefon.
+
+## Gra na telefonie
+
+1. Zamknij okno kreatora i uruchom `TELEFON.bat` zamiast `START.bat`. Gdy Windows zapyta o sieć, pozwól tylko na sieci prywatne.
+2. W kreatorze wybierz **Przygotuj**, potem **Telefon** i **Wyślij na telefon**. Zeskanuj kod aparatem telefonu.
+3. Wpisz imiona dzieci i wybierz **Zaczynamy**. Gra zapisuje się po każdym ruchu, więc można ją przerwać i wrócić.
+
+Telefon trzyma dorosły. **Pokaż dzieciom** zostawia na ekranie sam obrazek, a wraca dopiero po przytrzymaniu przycisku.
+
+Tak wysłana gra ma dwa ograniczenia: strona musi się wczytać w zasięgu domowego Wi-Fi, a przeglądarka nie włączy GPS ani aparatu. Miejsca zaliczasz wtedy przyciskiem albo krótkim kodem z wydruku.
 - `Ctrl+Z` cofa, `Ctrl+K` szuka, `Ctrl+D` powiela, `Ctrl+S` otwiera historię wersji.
 
 ## Gdzie są moje przygody

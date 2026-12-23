@@ -32,7 +32,10 @@ export function landMap(p, m, { hidden = false, seen = null } = {}) {
   if (img) out.push(`<image href="${esc(img)}" width="${W}" height="${H}" preserveAspectRatio="none" opacity=".72" style="filter:sepia(.35)"/>`);
   for (const a of areas) out.push(`<path d="M${path(a.points)}Z" fill="${a.nogo ? 'url(#stop)' : esc(a.color)}" fill-opacity="${a.nogo ? 1 : 0.42}" stroke="${a.nogo ? '#c2261b' : '#6b4b2a'}" stroke-width="5" stroke-linejoin="round" ${a.nogo ? '' : 'stroke-dasharray="14 7"'}/>`);
   for (const r of routes) out.push(`<path d="M${path(r.points)}" fill="none" stroke="#fbf0d3" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/><path d="M${path(r.points)}" fill="none" stroke="#7a3b1d" stroke-width="6" stroke-dasharray="2 15" stroke-linecap="round" stroke-linejoin="round"/>`);
-  for (const a of areas) { const c = at(center(a.points)), top = Math.min(...a.points.map((q) => at(q)[1])); out.push(text(c[0].toFixed(0), Math.max(30, top + 30), a.nogo ? `Tu nie wchodzimy: ${label(a)}` : label(a), 24, a.nogo ? '#a01a10' : '#5a3d1e')); }
+  for (const a of areas) { const c = at(center(a.points)), ys = a.points.map((q) => at(q)[1]);
+    // Podpis u góry albo na dole obszaru, tam gdzie jest dalej do pinezek.
+    const room = (y) => Math.min(...places.map((o) => { const [px, py] = at(o.pos); return Math.max(Math.abs(px - c[0]) - 110, Math.min(Math.abs(py - 50 - y), Math.abs(py + 30 - y))); }), 999);
+    const y = [Math.min(...ys) + 30, Math.max(...ys) - 18].sort((q, r) => room(r) - room(q))[0]; out.push(text(c[0].toFixed(0), Math.min(H - 40, Math.max(40, y)), a.nogo ? `Tu nie wchodzimy: ${label(a)}` : label(a), 24, a.nogo ? '#a01a10' : '#5a3d1e')); }
   for (const o of places) {
     const [x, y] = at(o.pos), friend = o.who.map((id) => find(p, 'chars', id)).find(Boolean), foe = o.who.some((id) => find(p, 'enemies', id));
     // Przeciwnika dzieci mają odkryć same, więc na mapie jest tylko znak zapytania.

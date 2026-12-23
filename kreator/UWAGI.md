@@ -23,6 +23,7 @@ Zbieramy tu uwagi i pomysły. **Nic z tej listy nie jest budowane, dopóki użyt
 
 Spisane z rozmowy użytkownika z ChatGPT (link podał użytkownik). Tu są tylko jego własne życzenia, nie propozycje ChatGPT. Szczegóły tamtych propozycji: `DOLINA-ISKIERKI.md`, rozdziały 11-18. Kolejność ustala użytkownik.
 
+- **Przedmioty z NFC.** Było w założeniach od początku (`DOLINA-ISKIERKI.md`, rozdział 2, „Kierunek ustalony z rodziną”), a Claude pominął to w USTALENIA.md. Filcowe owoce, zwoje, karty zaklęć, klucze i fragmenty mapy z naklejkami: pierwszy skan zabiera rzecz do plecaka, następny w odpowiedniej scenie jej używa. Dziś naklejka może oznaczać tylko miejsce, a w grze wysłanej przez domowe Wi-Fi (http) przeglądarka i tak nie włączy NFC. Wymaga aplikacji na Androida. Dzieci nadal nie mają telefonów: skanuje telefon dorosłego.
 - **Etapy gry i ognisko** jak w BG3: dzień kończy się odpoczynkiem przy ognisku, a przygoda ma kolejne etapy i lokacje (miasta, gaj). Dziś przygoda jest jednym ciągiem bez dni.
 - **Fajne bronie i buildy** jak w BG3, bez zabijania. Dziś dziecko ma tylko jeden dar: Serce, Spryt lub Odwaga.
 - **Głosy w maskotkach**: stare telefony ukryte w kartonowej sowie lub maskotkach, każdy z rolą w aplikacji, głosy jak w kreskówkach. Całość da się sprawdzić na jednym komputerze. Odgłosy („hu, hu”) osobno, lektor ich nie czyta.

@@ -1,0 +1,35 @@
+# Słowa użytkownika
+
+Dosłowne wypowiedzi o tym, czym ma być gra. Pisownia oryginalna. **Czytaj to przed każdą większą budową, przed PLAN.md i UWAGI.md.** Tamte pliki są skrótami i gubią część sensu. Gdy skrót mówi co innego niż ten plik, ważniejszy jest ten plik. Nowsza wypowiedź jest ważniejsza niż starsza.
+
+## Z rozmowy z ChatGPT (przed kreatorem)
+
+> tak kilka telefonów, można znaleźć, to dobre rozwianie muszę być w jakiś sposób połączone, z kartonu można zrobić sowe, alebo inne zwierzaki, albo maskotki, wtedy jakoś w aplikacji trzeba nadać rolę i jakoś to będzie działać
+
+> wbudowane głosy trochę słabe, ale na razie to wystarczy do testów, te online lepsze, ale fajnie jakby dało się zrobić ,żeby były tak jak w kreskówkach
+
+> musi być sposób budowania kampanii na mapie i dodawania nowych postaci pobocznych, dodawania misji, ogólnie bez zabijania, ale pokonywanie wrogów bo to dla dzieci. dużo  misji pomagania postacią, ale z morałem, żeby dzieci uczyły się czegoś wartościowego, ale też zabawne misje które nie musza czegoś uczyć tylko rozbawić.  trochę trzeb zaczerpnąć z bg3 , bo to jest moja jedna  z ulubionych gier i trochę się znam, np że trzeba odpocząć przy ognisku pod koniec dnia, że są etapy gry, że mamy miasta, gaj, coś w tym stylu lokacje , trzeba wymyśleć jak zrobicć je na żywo przy pomocy dorosłych. część zabaw mamy wymyślonych, ale trzeba dać jeszcze więcej i musza być kreatywne
+
+> Myślę, że na komputerze będę ustalał te lokacje, położenie bohaterów i tak dalej, ale też fajnie jakby z dziećmi budować, te lokacje, dodatkowa zabawa na zajęcie czasu, żeby one tez mogły coś włożyć do tej gry, ale żeby miały tez niespodzianki i nie wiedziały wszystkiego, walka musi być jakoś ciekawie poprowadzona, ale tak, żeby jak w bg3 były fajne bronie i buildy
+
+> czyli budowanie i testowanie na komputerze całościowe, później wprowadzenie jakiś aplikacji na komórkach
+
+> tylko nie chcę żeby wszystkie dzieci nagle miały pozwolenie na komórki ,ale żeby dzieci miały ze sobą kontakt i mogły nawet jak nie są razem mieć ze sobą kontakt i wykonywać razem misje, nawet jeśli są bardzo daleko
+
+## O kreatorze
+
+> to ma być bardzo rozbudowana apliacja któa pozwoli tworzyć przygody w przeglądrce a później bedzie się grać na komórkach. nie co jest teraz, ja chciałbym mapę z otwartego źródła zaznaczać sobie ,rysowac miejsca i tworzyć plansze przeciwników, poboczne psotacie itd, jak najbardziej rozbudowany i prosty kreator przygód
+
+> To nie jest prosta gra, to ma być prawdziwa aplikacja, gra
+
+> musi być jak w poirot, że na końcu zbieramy wszystkie postaci i ustalamy kto jest winny i wydaje się, że wszyscy są winni
+
+> ale ja nie będe poirot tylko dzieci będą detektywami,
+
+> może z kilku przedmiotów zrobić nowe
+
+## Po zbudowaniu śledztwa
+
+> ogólnie fajnie wymyśliłeś i może na poczatek jest dobrze, fajnie bo to można już na świeta wypróbować, a może tam trochę przesadziłem, zobacze jak  z tym wyjdzie
+
+> jak robicie sobie te skróty w plikach md to dużo się traci i później wychodzi coś innego niż się oczekiwało, dlatego przed budowaniem pisałem kilka razy, że to ma być prawdziwa aplikacja

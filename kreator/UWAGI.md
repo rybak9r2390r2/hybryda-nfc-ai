@@ -43,6 +43,14 @@ Spisane z rozmowy użytkownika z ChatGPT (link podał użytkownik). Tu są tylko
 - **Wspólna gra na wielu telefonach dorosłych.** Użytkownik: „czyli nasza aplikacja musi im pomóc wcielić się w te role, każdy ma komórke i będzie wiedział co teraz następuje taki multiplayer”. Dziś telefon dostaje kopię przygody i każdy gra osobno. Potrzebne: wspólny stan gry, wybór roli na telefonie, ekran roli (czy to już Twoja kolej, co mówisz, co ukrywasz) bez zdradzania reszty, prowadzący z widokiem całości. Dzieci nadal bez telefonów.
   - **Uproszczenie od użytkownika:** „to chyba nic trudnego, ta sama aplikacja tylko w komórce ustala się role i pokazuje tylko informację dla danej psotaci, nie muszą być połaczone aplikacje”. Czyli bez wspólnego stanu gry. Telefon pokazuje wybraną rolę lub kilka ról, a zamiast sygnału na żywo podaje, po czym aktor pozna, że to jego scena.
 
+### Pęknięcia w całej historii (przemyślenia Claude'a, nic nie ustalone)
+
+Użytkownik: „wiem, bo ty nie starasz się tego przemyśleć, tylko dajesz mi chwilowe rozwiązania i od razu prubujesz budować”.
+
+- **Kto napisał list?** Skoro Nela ucieka, list nie może być od niej, bo sama prosiłaby o pomoc i uciekała przed nią. Propozycja: jest tylko listonoszką, a list jest anonimowy. Napisał go Lisek, który w nocy wszystko widział, ale udaje, że śpi. Rudy włos w kopercie.
+- **Winny za łatwy.** Skarpetnik słyszał „hu, hu”, a sowa wita się „hu, hu”. Dzieci zgadną przed zebraniem. Propozycja: inni też wydają taki dźwięk, np. Kamyk nuci „hu, hu, ha” przy tańcu.
+- **Zebranie za długie.** Osiem tropów razy czterech podejrzanych to 32 odpowiedzi. Propozycja: jeden mocny trop na podejrzanego, krótko.
+
 ## Zauważone podczas próby (poprawione)
 
 - **„Czekające misje” mylą.** „Okulary Profesora” widać od początku, choć drużyna nie zna jeszcze Profesora. Propozycja: napis „Zacznie się sama, gdy: …” i przycisk „Zacznij wcześniej”.

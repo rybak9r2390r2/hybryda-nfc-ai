@@ -41,3 +41,5 @@ Dosłowne wypowiedzi o tym, czym ma być gra. Pisownia oryginalna. **Czytaj to p
 > (list przynosi Nela) tak nie zdążyły przepytać nele, bo uciekła co było bardzo podejrzane, a ona po prostu chciało dostarczyc wszystkie listy na czas
 
 > dobrze, bardziej pasuje mi to na przestawienie i jestem ciekawy czy dorośli będą udawać te postaci
+
+> czyli nasza aplikacja musi im pomóc wcielić się w te role, każdy ma komórke i będzie wiedział co teraz następuje taki multiplayer

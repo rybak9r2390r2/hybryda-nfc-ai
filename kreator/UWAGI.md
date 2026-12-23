@@ -19,6 +19,17 @@ Zbieramy tu uwagi i pomysły. **Nic z tej listy nie jest budowane, dopóki użyt
 - **Kreskówkowa mapa.** Szkic, zdjęcie lub zrzut okolicy, przerobione przez Gemini na mapę krainy i wgrane jako „Mój rysunek lub plan”. Kreator może dać gotowe polecenie do skopiowania. Zamiast Map Google używamy OpenStreetMap z podpisem.
 - **Głosy postaci.** Prowadzący gra na żywo. Przy wybranych kwestiach nagranie własnego głosu ze zmianą brzmienia, przycisk „Odtwórz” w telefonie. Budujemy po śledztwie.
 
+## Czego jeszcze brakuje wobec pierwotnego pomysłu
+
+Spisane z rozmowy użytkownika z ChatGPT (link podał użytkownik). Tu są tylko jego własne życzenia, nie propozycje ChatGPT. Szczegóły tamtych propozycji: `DOLINA-ISKIERKI.md`, rozdziały 11-18. Kolejność ustala użytkownik.
+
+- **Etapy gry i ognisko** jak w BG3: dzień kończy się odpoczynkiem przy ognisku, a przygoda ma kolejne etapy i lokacje (miasta, gaj). Dziś przygoda jest jednym ciągiem bez dni.
+- **Fajne bronie i buildy** jak w BG3, bez zabijania. Dziś dziecko ma tylko jeden dar: Serce, Spryt lub Odwaga.
+- **Głosy w maskotkach**: stare telefony ukryte w kartonowej sowie lub maskotkach, każdy z rolą w aplikacji, głosy jak w kreskówkach. Całość da się sprawdzić na jednym komputerze. Odgłosy („hu, hu”) osobno, lektor ich nie czyta.
+- **Dzieci współtworzą lokacje**, ale nie znają niespodzianek.
+- **Dużo misji pomagania z morałem** i osobno misje tylko dla śmiechu.
+- **Kuzyni na odległość**: wspólne misje mimo odległości, bez własnych komórek i bez hejtu, także w szkole.
+
 ## Zauważone podczas próby (poprawione)
 
 - **„Czekające misje” mylą.** „Okulary Profesora” widać od początku, choć drużyna nie zna jeszcze Profesora. Propozycja: napis „Zacznie się sama, gdy: …” i przycisk „Zacznij wcześniej”.

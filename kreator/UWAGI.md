@@ -67,6 +67,8 @@ Użytkownik: „wiem, bo ty nie starasz się tego przemyśleć, tylko dajesz mi 
   - Skarpetnika nie było, bo leżał chory. Dlatego jemu nic nie zginęło.
   - Deszcz wyjaśnia też błoto, w którym przewróciła się Nela.
 
+- **Cała nowa historia** (wersja robocza, czeka na pomysły rodziny): `historia/kto-okradl-miasto.pdf`, tekst w `historia/zrob-pdf.mjs`.
+
 ## Zauważone podczas próby (poprawione)
 
 - **„Czekające misje” mylą.** „Okulary Profesora” widać od początku, choć drużyna nie zna jeszcze Profesora. Propozycja: napis „Zacznie się sama, gdy: …” i przycisk „Zacznij wcześniej”.

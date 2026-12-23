@@ -51,3 +51,5 @@ Dosłowne wypowiedzi o tym, czym ma być gra. Pisownia oryginalna. **Czytaj to p
 > może jeśli zginełaby wszystkim jakś rzecz, że nawet winnemu i on sam nie był świadomy swojej winy?
 
 > dobrze, ale w jaki sposób te rzeczy znalazły się w jednym miejscu? jakieś spotkanie było i tam doszło do zdarzenia?
+
+> rozbuduj to i daj w pdf dam siostrze może ma jakieś pomysły?

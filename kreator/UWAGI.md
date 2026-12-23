@@ -54,3 +54,5 @@ Finał: drużyna wskazuje winnego. Zła odpowiedź to śmieszne alibi i dodatkow
 **Detektywami są dzieci, nie prowadzący.** To one zwołują zebranie, wybierają, kogo pytają, pokazują trop i oskarżają. Prowadzący gra tylko podejrzanych: broni się, wykręca i przyznaje, gdy dzieci pokażą właściwy trop. Kolejność wybierają dzieci, a telefon podaje odpowiedź podejrzanego na każdy pokazany trop. Postacie to wydrukowane karty albo pluszaki ustawione w kręgu.
 
 Do zbudowania: notes detektywa w telefonie (podejrzani i zebrane tropy), klocek „Wielki finał” (postacie po kolei, trop przy każdej, na końcu wskazanie winnego), wydruk kart podejrzanych i tropów.
+- **Misje poboczne pomagają w głównej** (już się da: wspólne zdarzenia i przedmioty). Dają dodatkowe tropy i lepsze zakończenie, ale nigdy nie są konieczne. W notesie widoczny postęp, np. „Tropy: 3 z 5”.
+- **Łączenie przedmiotów** (prośba użytkownika, wzór: gra Toriki). Dwie lub trzy znalezione rzeczy dają nową. Przepis: składniki, wynik, tekst po udanym połączeniu. Nieudane połączenie to śmieszna reakcja, a nie strata rzeczy.

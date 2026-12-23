@@ -11,6 +11,10 @@ Zbieramy tu uwagi i pomysły. **Nic z tej listy nie jest budowane, dopóki użyt
 
 - **Historia ma być śledztwem.** Dzieci przesłuchują postacie, zbierają tropy i dochodzą, która z nich zabrała skarpetki. Winny jest jedną ze znanych postaci.
 
+- **Zabawa głównie w domu lub w ogrodzie**, czasem gdzie indziej. GPS i gra bez Wi-Fi są mniej ważne. Śledztwo w przykładzie ma mieć wersję domową i ogrodową.
+- **Kreskówkowa mapa.** Szkic, zdjęcie lub zrzut okolicy, przerobione przez Gemini na mapę krainy i wgrane jako „Mój rysunek lub plan”. Kreator może dać gotowe polecenie do skopiowania. Zamiast Map Google używamy OpenStreetMap z podpisem.
+- **Głosy postaci.** Prowadzący gra na żywo. Przy wybranych kwestiach nagranie własnego głosu ze zmianą brzmienia, przycisk „Odtwórz” w telefonie. Budujemy po śledztwie.
+
 ## Zauważone podczas próby
 
 - **„Czekające misje” mylą.** „Okulary Profesora” widać od początku, choć drużyna nie zna jeszcze Profesora. Propozycja: napis „Zacznie się sama, gdy: …” i przycisk „Zacznij wcześniej”.

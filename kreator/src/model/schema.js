@@ -75,7 +75,7 @@ export const make = {
     read: '', secret: '', ...o,
   }),
   routes: (o = {}) => ({
-    id: uid(), map: '', name: 'Nowa trasa', points: [], color: '#2b2458', note: '', ...o,
+    id: uid(), map: '', name: 'Nowa trasa', points: [], color: '#2b2458', note: '', who: '', stops: [], ...o,
   }),
   chars: (o = {}) => ({
     id: uid(), name: 'Nowa postać', role: 'npc', look: look(), image: '', want: '', secret: '',
@@ -103,6 +103,8 @@ export const make = {
     team: [0, 2], foe: [5, 2], props: [], phases: [], read: '', setup: '', ...o,
   }),
 };
+/** Przystanek na trasie postaci. `says` czyta się na głos, gdy postać tam dojdzie. */
+export const stop = (o = {}) => ({ id: uid(), place: '', says: '', ...o });
 export function path(o = {}) { return { idea: '', reaction: '', ending: '', ...o }; }
 export const intent = (o = {}) => ({ id: uid(), says: '', does: '', effect: 'none', ...o });
 

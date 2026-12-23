@@ -106,7 +106,7 @@ export class MapController {
     for (const a of p.areas.filter(mine)) {
       if (land && a.nogo) continue;
       const on = a.id === sel;
-      const g = L.polygon(a.points, { color: on ? HOT : a.nogo ? '#c2261b' : a.color, weight: on ? 6 : 4, dashArray: a.nogo ? '4 10' : null, fillColor: a.nogo ? '#c2261b' : a.color, fillOpacity: a.nogo ? 0.22 : land ? 0.5 : 0.25, bubblingMouseEvents: false });
+      const g = L.polygon(a.points, { color: on ? HOT : a.nogo ? '#c2261b' : a.color, weight: on ? 6 : 4, dashArray: a.nogo ? '4 10' : null, fillColor: a.nogo ? '#c2261b' : a.color, fillOpacity: a.nogo ? 0.22 : land && this.meta.kind !== 'plan' ? 0.5 : 0.2, bubblingMouseEvents: false });
       pick(g, a).addTo(this.shapes);
       const c = center(a.points);
       L.marker([Math.max(...a.points.map((x) => x[0])), c[1]], { interactive: false, icon: L.divIcon({ className: 'maplabel', iconSize: [0, 0], html: text((a.nogo ? 'Nie wchodzimy: ' : '') + named(a), 'arealabel') }) }).addTo(this.shapes);
@@ -127,6 +127,7 @@ export class MapController {
       pin.innerHTML = `<svg width="56" height="68" viewBox="-36 -96 72 100"><path d="M0 0Q-34-34-34-58A34 34 0 1 1 34-58Q34-34 0 0" fill="${color}" stroke="#fff" stroke-width="3"/><circle cy="-58" r="26" fill="#fff"/></svg><div class="pinface">${first ? faceSvg(first.look, 34) : `<svg width="24" height="24" viewBox="0 0 24 24"><path d="${iconPath(o.items.length ? 'bag' : 'star')}" fill="none" stroke="${color}" stroke-width="2.4" stroke-linejoin="round"/></svg>`}</div>`;
       if (first?.image && p.assets[first.image]) { const i = new Image(); i.src = p.assets[first.image].data; i.alt = ''; pin.querySelector('.pinface').replaceChildren(i); }
       if (o.who.length > 1) pin.append(text(String(o.who.length), 'pincount'));
+      for (const id of o.guests || []) { const g = document.createElement('div'), c = who.get(id); g.className = 'pinguest'; if (c?.image && p.assets[c.image]) { const i = new Image(); i.src = p.assets[c.image].data; i.alt = ''; g.append(i); } else if (c) g.innerHTML = faceSvg(c.look, 38); pin.append(g); }
       pin.append(text(named(o), 'pinname'));
       const mk = L.marker(o.pos, { draggable: this.tool === 'move' && !this.play, keyboard: true, title: label(o), alt: label(o), icon: L.divIcon({ className: 'pinbox', iconSize: [56, 68], iconAnchor: [28, 65], html: pin }), zIndexOffset: on ? 1000 : 0 });
       pick(mk, o).on('dragend', () => this.on.move('places', o.id, pair(mk.getLatLng()))).addTo(this.shapes);

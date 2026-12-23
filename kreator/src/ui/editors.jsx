@@ -1,7 +1,7 @@
 import { project, change } from '../state/store.js';
 import { sel, show, removeSelected, duplicateSelected, mapId } from '../state/ui.js';
 import { find, beings, usedIn, station, resizePlan } from '../model/edit.js';
-import { TRIGGERS, CHAR_ROLES, ITEM_KINDS, FOE_EFFECTS, ITEM_EFFECTS, PATHS, WEATHER, LAYERS, intent, label } from '../model/schema.js';
+import { TRIGGERS, CHAR_ROLES, ITEM_KINDS, FOE_EFFECTS, ITEM_EFFECTS, PATHS, WEATHER, LAYERS, intent, stop, label } from '../model/schema.js';
 import { length, distance, walk } from '../model/geo.js';
 import { SHAPES, HATS, faceSvg } from './face.js';
 import { Icon, ITEM_ICONS } from './icons.jsx';
@@ -48,10 +48,14 @@ export function AreaEditor({ o }) {
     <p class="hint">Przeciągnij białe punkty, aby zmienić kształt. Małe punkty dodają róg, podwójne kliknięcie go usuwa.</p><Actions coll="areas" o={o} /></>;
 }
 export function RouteEditor({ o }) {
-  const t = { coll: 'routes', o }, geo = find(project.value, 'maps', o.map)?.kind === 'geo', m = geo ? length(o.points) : 0;
+  const p = project.value, t = { coll: 'routes', o }, stops = (l) => set('routes', o.id, 'stops', l, false), here = p.places.filter((x) => x.map === o.map), geo = find(project.value, 'maps', o.map)?.kind === 'geo', m = geo ? length(o.points) : 0;
   return <><h2>Trasa</h2><Text {...t} k="name" label="Nazwa" />
     {geo && <p class="fact"><b>{distance(m)}</b> około {walk(m)} min spaceru z dziećmi, bez postojów</p>}
     <Colors value={o.color} onPick={(v) => set('routes', o.id, 'color', v, false)} list={['#2b2458', '#e4572e', '#8f7bea', '#176655', '#d92f5c', '#1f6fb2']} />
+    <Select {...t} k="who" label="Kto chodzi tą trasą" options={{ '': 'Nikt, to tylko droga na mapie', ...Object.fromEntries(p.chars.map((c) => [c.id, label(c)])) }} hint="W grze postać staje przy kolejnych miejscach. Dotykasz „Idzie dalej” i przestawiasz pluszaka." />
+    {o.who && <Pick label="Przystanki po kolei" ids={o.stops.map((s) => s.place)} all={here} empty="Najpierw postaw miejsca na mapie." hint="Po ostatnim postać wraca do pierwszego. Tam też zaczyna grę." onChange={(ids) => stops(ids.map((id) => o.stops.find((s) => s.place === id) || stop({ place: id })))} />}
+    {o.who && o.stops.map((s, i) => <Text key={s.id} {...t} k={`stops.${i}.says`} label={`Gdy dojdzie: ${label(find(p, 'places', s.place) || {})}`} area rows={2} placeholder="np. Nela wrzuca list do skrzynki." />)}
+    {o.who && o.stops.length > 1 && <div><button type="button" onClick={() => set('routes', o.id, 'points', [...o.stops, o.stops[0]].map((s) => [...find(p, 'places', s.place).pos]), false)}><Icon k="route" />Poprowadź linię przez przystanki</button></div>}
     <Text {...t} k="note" label="Co się dzieje po drodze" area /><p class="hint">Przeciągnij punkty na mapie, aby poprawić przebieg.</p><Actions coll="routes" o={o} /></>;
 }
 export function MapEditor({ m }) {

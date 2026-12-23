@@ -1,4 +1,4 @@
-import { FORMAT, VERSION, COLL, STEPS, CONDS, EFFECTS, TILES, PATHS, VENUES, FOE_EFFECTS, END, make, newProject, uid, path, intent, step, option, node, reply, suspect, answer, cond, effect, variable, prop, phase } from './schema.js';
+import { FORMAT, VERSION, COLL, STEPS, CONDS, EFFECTS, TILES, PATHS, VENUES, FOE_EFFECTS, END, make, newProject, uid, path, intent, stop, step, option, node, reply, suspect, answer, cond, effect, variable, prop, phase } from './schema.js';
 import { refs } from './refs.js';
 
 /** Migracje: klucz to wersja, z której przechodzimy na następną. */
@@ -77,6 +77,7 @@ export function normalize(raw) {
     p[coll].forEach((o) => { home(o); o.points = o.points.filter(point); });
     p[coll] = p[coll].filter((o) => o.points.length >= min || (fixes.push(`Pominięto niepełny rysunek „${o.name}”.`), false));
   }
+  p.routes.forEach((r) => { r.stops = parts(r.stops, stop).filter((s) => s.place); });
   p.chars.forEach((c) => { c.jokes = strings(c.jokes); });
   p.enemies.forEach((e) => {
     e.mood = clamp(Math.round(e.mood), 1, 12);

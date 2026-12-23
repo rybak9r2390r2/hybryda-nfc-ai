@@ -1,7 +1,7 @@
 // Przykładowa przygoda: śledztwo dla dzieci w wieku 6-7 lat, do zagrania w domu albo w ogrodzie. Działa bez internetu.
-import { newProject, make, step, option, node, reply, cond, effect, variable, prop, phase, path, intent } from '../model/schema.js';
+import { newProject, make, stop, step, option, node, reply, cond, effect, variable, prop, phase, path, intent } from '../model/schema.js';
 import { CHARS, ENEMIES } from './library.js';
-import { PLAN_SVG, PLAN_W, PLAN_H } from './sampleMap.js';
+import { PLAN_IMAGE, PLAN_W, PLAN_H } from './sampleMap.js';
 import { finale } from './sampleFinale.js';
 
 const pick = (list, name) => structuredClone(list.find((o) => o.name === name));
@@ -9,16 +9,24 @@ const flag = (v) => effect({ kind: 'flag', ref: v.id }), give = (i) => effect({ 
 const when = (v) => cond({ kind: 'flag', ref: v.id }), owns = (i) => cond({ kind: 'item', ref: i.id });
 
 export function sampleProject() {
-  const garden = make.maps({ name: 'Ogród', kind: 'plan', width: PLAN_W, height: PLAN_H, note: 'Przykładowy ogród. Podmień na swój.' });
+  const garden = make.maps({ name: 'Miasto Iskierki', kind: 'plan', width: PLAN_W, height: PLAN_H, note: 'Przykładowa mapa. Podmień na swoją.' });
   const p = newProject({ name: 'Kto zabrał lewe skarpetki?', summary: 'W nocy ze wszystkich sznurków w Mieście Iskierki zniknęły lewe skarpetki. Potrzebni są najlepsi detektywi na świecie. Czyli Wy!', maps: [garden], mainMap: garden.id });
-  p.assets.garden = { name: 'Ogród.svg', data: `data:image/svg+xml;charset=utf-8,${encodeURIComponent(PLAN_SVG)}` };
+  p.assets.garden = { name: 'Miasto Iskierki.webp', data: PLAN_IMAGE };
   garden.image = 'garden';
   const it = items(p), who = cast(p, it), at = places(p, it, who);
-  const land = (x, y) => [PLAN_H - y, x], area = (o) => p.areas.push(make.areas({ map: garden.id, ...o }));
-  area({ name: 'Miasto Iskierki', real: 'Trawnik', color: '#ffc93c', points: [land(90, 420), land(320, 400), land(350, 580), land(130, 610)] });
-  area({ name: 'Szeptany Gaj', real: 'Zagajnik', color: '#8f7bea', points: [land(560, 90), land(840, 75), land(885, 320), land(600, 345)] });
-  area({ name: 'Rzeka Bez Dna', real: 'Strumyk', nogo: true, color: '#e4572e', points: [land(425, 430), land(500, 430), land(540, 660), land(470, 665)] });
-  p.routes.push(make.routes({ map: garden.id, name: 'Droga listonoszki', points: [land(215, 500), land(330, 440), land(455, 400), land(640, 380), land(690, 235)] }), make.routes({ map: garden.id, name: 'Nocny lot', color: '#8f7bea', points: [land(215, 500), land(430, 250), land(690, 235)] }));
+  const line = (...list) => list.map(([x, y]) => [PLAN_H - y, x]);
+  p.areas.push(make.areas({ map: garden.id, name: 'Rzeka Bez Dna', real: 'Strumyk', nogo: true, color: '#e4572e', points: line([0, 440], [50, 440], [120, 560], [190, 620], [165, 690], [105, 790], [40, 800], [95, 700], [92, 620], [0, 510]) }));
+  const visit = (o, says) => stop({ place: o.id, says });
+  p.routes.push(make.routes({ map: garden.id, name: 'Obchód listonoszki', color: '#e4572e', who: who.nela.id, note: 'Nela roznosi pocztę od domu do domu. Dzieci muszą ją dogonić, żeby pogadać.',
+    points: line([497, 390], [495, 440], [462, 520], [458, 640], [462, 780], [450, 850], [375, 895], [320, 912], [255, 872], [170, 850], [255, 880], [325, 925], [385, 905], [470, 860], [590, 855], [690, 850], [725, 905], [800, 945], [735, 895], [705, 830], [748, 680], [800, 615], [775, 560], [790, 510], [700, 482], [600, 470], [530, 430], [497, 390]),
+    stops: [
+      visit(at.post, 'Nela wraca na pocztę po nowe listy. Przy okazji kręci się trzy razy w prawo.'),
+      visit(at.hollow, 'Nela przynosi Profesorowi pocztówkę. Profesor czyta ją do góry nogami i bardzo chwali.'),
+      visit(at.den, 'Nela kładzie list pod samym noskiem Liska. Lisek chrapie trochę za głośno.'),
+      visit(at.cave, 'Nela zostawia list przed okrągłymi drzwiami i ucieka na palcach. Ze środka słychać: „Apsik! Dziękuję!”.'),
+      visit(at.bridge, 'Nela czyta Kamykowi list na głos. Kamyk słucha. Bardzo. Powoli.'),
+      visit(at.cabin, 'Nela wsuwa list pod drzwi domku z uszami. Potem nadstawia ucha. „Lunek tak lubi listy! Ciekawe, gdzie dziś biega?”'),
+    ] }));
   story(p, it, who, at);
   p.maps.push(make.maps({ name: 'Okolica', note: 'Prawdziwa mapa. Wyszukaj swój park i zaznacz miejsca.' }));
   return p;
@@ -32,6 +40,8 @@ function items(p) {
   clue('feather', { name: 'Skarpetka z piórkiem', icon: 'fan', desc: 'Mokra lewa skarpetka. Przykleiło się do niej piórko.', prop: 'Skarpetka z piórkiem i metalowym spinaczem w środku' });
   clue('yarn', { name: 'Kłębek wełny', icon: 'heart', desc: 'Wypadł z torby Neli. Bardzo szybko chciała go schować.', prop: 'Kłębek włóczki' });
   clue('glasses', { name: 'Okulary Profesora', icon: 'search', desc: 'Bez nich Profesor nie odróżnia Neli od drzewa.', prop: 'Okulary z drucika lub stare oprawki bez szkieł' });
+  clue('stripes', { name: 'Latające paski', icon: 'star', desc: 'Lisek widział w nocy, jak po niebie leciały kolorowe paski.', prop: 'Karta tropu' });
+  clue('nobody', { name: 'Most bez strażnika', icon: 'lock', desc: 'Lunek biegł w nocy przez most. Nikt nie zapytał go o hasło!', prop: 'Karta tropu' });
   add('tissue', { name: 'Chusteczka', icon: 'letter', kind: 'gift', effect: 'calm', desc: 'Dla każdego, kto ma katar.', prop: 'Paczka chusteczek' });
   add('stick', { name: 'Kijek', icon: 'wand', desc: 'Długi i prosty.', prop: 'Kijek o długości ręki dziecka, bez ostrych końców' });
   add('string', { name: 'Sznurek', icon: 'route', desc: 'Listonoszka wiąże nim paczki.', prop: 'Około metra sznurka' });
@@ -48,6 +58,8 @@ function cast(p, it) {
   const nela = char('Nela', { want: 'Chce odzyskać lewe skarpetki całego miasta.', secret: 'W torbie chowa kłębek wełny. Robi po kryjomu szalik na urodziny Kamyka.', greeting: 'Dzień dobry! Poczta otwarta, tylko listonoszka trochę krzywa.', hint: 'Pomyślmy jak detektywi. Kto umie zniknąć w połowie drogi?', farewell: 'Powodzenia, detektywi! Nyan!', rumor: 'Całe miasto mówi, że macie nosa do zagadek.' });
   const owl = char('Profesor Mądruś', { look: { ...pick(CHARS, 'Profesor Mądruś').look, hat: 'none' }, want: 'Chce ogrzać zmarznięte pisklęta.', secret: 'To on ma skarpetki, ale o tym nie wie. Zgubił okulary i wziął je za pisklęta.', greeting: 'Hu, hu! Kto tam? Drzewo? Listonosz? Szafa?', hint: 'Nauka mówi: pokażcie trop i słuchajcie, co kto powie.', farewell: 'Ciii… Idźcie na palcach. Ktoś tu śpi.', rumor: 'Hu! Podobno drzewa w tym mieście chodzą i zadają pytania.', acting: 'Mów powoli i mądrze. Mruż oczy i zwracaj się do lampy albo drzewa zamiast do dzieci.', costume: 'Szalik albo koc jako skrzydła. Bez okularów!' });
   const stone = char('Kamyk', { want: 'Chce, żeby wszyscy wierzyli, że jest dobrym strażnikiem.', secret: 'Nie stał na moście całą noc. Poszedł tańczyć i wstydzi się przyznać. Dziś ma urodziny.', greeting: '… … Dzień. Dobry.', hint: 'Myślcie. Powoli. Ja. Myślę. Od wtorku.', farewell: 'Będę. Tu. Stał.' });
+  const fox = char('Lisek Drzemek', { hint: 'Chrrr… Kto nie śpi w nocy, ten dużo widzi… chrrr.', secret: 'Nigdy nie śpi. Udaje, bo przy śpiących wszyscy mówią sekrety. W nocy otworzył jedno oko i widział lecące skarpetki.' });
+  const wolf = char('Lunek', { want: 'Chce przestać się bać własnego echa.', secret: 'W nocy odpowiedział na „hu, hu” swoim „auuu”, przestraszył się echa i uciekł z domu.', greeting: 'Cii… Kto tam? To Wy, czy moje echo?', hint: 'Cii… Popatrzcie, kto w nocy powinien stać, a nie stał.', farewell: 'Auu! Przepraszam, to z radości.' });
   const P = (idea, reaction, ending) => path({ idea, reaction, ending });
   const goblin = make.enemies({ ...pick(ENEMIES, 'Skarpetnik'), mood: 3, weakTo: [it.tissue.id], want: 'Wszyscy krzyczą, że to on zabrał skarpetki. A to nieprawda!', secret: 'Skarpetka na nosie spadła mu w nocy prosto z nieba. Grzeje, bo on ma katar.', greeting: 'To nie ja! Apsik! Ta skarpetka sama spadła z nieba!',
     acting: 'Skrzekliwy głos i wielki katar. Jest bardziej obrażony niż groźny.', repeatLine: 'To już słyszałem! Apsik!', happyEnd: 'Skarpetnik wyciera nos. „Dobrze, powiem. W nocy ktoś nade mną robił: hu, hu!”',
@@ -58,22 +70,25 @@ function cast(p, it) {
       brave: P('Wyzwijcie go na najśmieszniejszą minę.', 'Ha, ha! Apsik! Nie mogę się złościć, kiedy tak robicie!', 'Skarpetnik śmieje się tak, że spada mu skarpetka. „Dobra, powiem! W nocy ktoś nade mną wołał: hu, hu!”'),
     } });
   p.enemies.push(goblin);
-  return { nela, owl, stone, goblin };
+  return { nela, owl, stone, goblin, fox, wolf };
 }
 
-function places(p, it, { nela, owl, stone, goblin }) {
+function places(p, it, { nela, owl, stone, goblin, fox, wolf }) {
   const add = (x, y, o) => { const q = make.places({ map: p.mainMap, trigger: 'manual', pos: [PLAN_H - y, x], ...o }); p.places.push(q); return q; };
   return {
-    post: add(215, 500, { name: 'Poczta Neli', who: [nela.id], items: [it.string.id], read: 'Na ławce siedzi kotka w za dużym berecie. Kręci się w kółko, zawsze w prawo.', secret: 'Kłębek wełny trzymaj w torbie Neli.', real: 'Ławka przy tarasie', rainPlan: 'Przedpokój', prep: 'Karton, a pod nim pierwszy papierowy ślad. Następne ślady idą po trawie i nagle się urywają. Obok sznurek, a za krzakiem okulary.', homePrep: 'Karton, a pod nim pierwszy papierowy ślad. Następne ślady idą korytarzem i nagle się urywają. Obok sznurek, a za butami okulary.' }),
-    bridge: add(455, 400, { name: 'Most Mgieł', who: [stone.id], items: [it.stick.id], read: 'Na środku mostu stoi kamień. Kamień patrzy.', real: 'Mostek nad strumykiem', rainPlan: 'Dywan w korytarzu', prep: 'Rozłóż niebieski koc jako rzekę, z dala od prawdziwej wody. Schowaj pod nim skarpetkę z piórkiem i metalowym spinaczem. Obok połóż kijek.', homePrep: 'Niebieski koc to rzeka. Schowaj pod nim skarpetkę z piórkiem i metalowym spinaczem. Obok połóż kijek.' }),
-    cave: add(800, 500, { name: 'Jaskinia Skarpetnika', trigger: 'qr', who: [goblin.id], items: [it.magnet.id], read: 'Z ciemnej jaskini słychać: „Apsik!”.', real: 'Altana', rainPlan: 'Pod stołem w kuchni', prep: 'Koc przewieszony przez ławkę. Duży magnes na widoku.', homePrep: 'Koc przewieszony przez stół. Duży magnes na widoku.' }),
-    hollow: add(690, 235, { name: 'Dziupla Mądrusia', trigger: 'qr', who: [owl.id], read: 'Pod drzewem stoi sowa i kłania się gałęzi.', secret: 'Tu śpią wszystkie skarpetki. Przykryj je kocem i nie pozwól jeszcze zajrzeć: „Ciii, śpią!”.', real: 'Stary dąb', rainPlan: 'Fotel z kocem', prep: 'Kosz pełen lewych skarpetek, przykryty kocem.', homePrep: 'Kosz pełen lewych skarpetek, przykryty kocem.' }),
-    ring: add(330, 215, { name: 'Polana Wielkiego Zebrania', hidden: true, read: 'To tutaj miasto zbiera się w najważniejszych sprawach.', real: 'Trawnik obok placu zabaw', rainPlan: 'Dywan w największym pokoju', prep: 'Zostaw wolne miejsce na krąg.', homePrep: 'Zostaw wolne miejsce na krąg.' }),
+    post: add(497, 385, { name: 'Poczta Neli', who: [nela.id], items: [it.string.id], read: 'Duży dom ma na dachu kocie uszy. Przed drzwiami kotka w berecie układa paczki i kręci się w kółko, zawsze w prawo.', secret: 'Kłębek wełny trzymaj w torbie Neli. Gdy Nela rusza w drogę, torba idzie z nią.', real: 'Taras przed domem', rainPlan: 'Przedpokój', prep: 'Karton, a pod nim pierwszy papierowy ślad. Następne ślady idą po trawie i nagle się urywają. Obok sznurek, a za krzakiem okulary.', homePrep: 'Karton, a pod nim pierwszy papierowy ślad. Następne ślady idą korytarzem i nagle się urywają. Obok sznurek, a za butami okulary.' }),
+    bridge: add(152, 852, { name: 'Most Mgieł', who: [stone.id], items: [it.stick.id], read: 'Na środku mostu stoi kamień. Kamień patrzy.', real: 'Mostek nad strumykiem', rainPlan: 'Dywan w korytarzu', prep: 'Rozłóż niebieski koc jako rzekę, z dala od prawdziwej wody. Schowaj pod nim skarpetkę z piórkiem i metalowym spinaczem. Obok połóż kijek.', homePrep: 'Niebieski koc to rzeka. Schowaj pod nim skarpetkę z piórkiem i metalowym spinaczem. Obok połóż kijek.' }),
+    cave: add(815, 938, { name: 'Jaskinia Skarpetnika', trigger: 'qr', who: [goblin.id], items: [it.magnet.id], read: 'Z ciemnej jaskini słychać: „Apsik!”.', real: 'Altana', rainPlan: 'Pod stołem w kuchni', prep: 'Koc przewieszony przez ławkę. Duży magnes na widoku.', homePrep: 'Koc przewieszony przez stół. Duży magnes na widoku.' }),
+    hollow: add(272, 560, { name: 'Dziupla Mądrusia', trigger: 'qr', who: [owl.id], read: 'Na drzewie stoi domek, a obok niego sowa. Kłania się gałęzi.', secret: 'Tu śpią wszystkie skarpetki. Przykryj je kocem i nie pozwól jeszcze zajrzeć: „Ciii, śpią!”.', real: 'Stary dąb', rainPlan: 'Fotel z kocem', prep: 'Kosz pełen lewych skarpetek, przykryty kocem.', homePrep: 'Kosz pełen lewych skarpetek, przykryty kocem.' }),
+    den: add(800, 612, { name: 'Lisia Nora', who: [fox.id], read: 'W norce leży rudy kłębek i chrapie. Jedno ucho pilnie słucha.', real: 'Krzak przy szopie', rainPlan: 'Kanapa z kocem', prep: 'Rudy pluszak albo karta Liska pod kocykiem.', homePrep: 'Rudy pluszak albo karta Liska pod kocykiem.' }),
+    cabin: add(402, 672, { name: 'Domek Lunka', read: 'Mały drewniany domek ma wilcze uszy. Miska jest pełna, kość nietknięta, a w środku cisza.', real: 'Schodki za domem', rainPlan: 'Drzwi do łazienki', prep: 'Miska i kilka kopert pod drzwiami. Kłaczki szarej wełny prowadzą stąd do kryjówki.', homePrep: 'Miska i kilka kopert pod drzwiami. Kłaczki szarej wełny prowadzą stąd do kryjówki.' }),
+    ferns: add(42, 655, { name: 'Paprociowa Kryjówka', hidden: true, who: [wolf.id], read: 'Paprocie się trzęsą. Wystaje z nich szary ogon.', secret: 'Lunek jest bardzo nieśmiały. Mów szeptem.', real: 'Krzaki po drugiej stronie ogrodu', rainPlan: 'Za zasłoną', prep: 'Szary pluszak albo karta Lunka. Niech wystaje tylko ogon lub ucho.', homePrep: 'Szary pluszak albo karta Lunka. Niech wystaje tylko ogon lub ucho.' }),
+    ring: add(180, 262, { name: 'Polana Wielkiego Zebrania', hidden: true, read: 'Dookoła rosną ogromne grzyby, a między drzewami świecą lampki. To tutaj miasto zbiera się w najważniejszych sprawach.', real: 'Trawnik obok placu zabaw', rainPlan: 'Dywan w największym pokoju', prep: 'Zostaw wolne miejsce na krąg.', homePrep: 'Zostaw wolne miejsce na krąg.' }),
   };
 }
 
 function story(p, it, who, at) {
-  const { nela, owl, stone, goblin } = who;
+  const { nela, owl, stone, goblin, fox, wolf } = who;
   const v = Object.fromEntries(Object.entries({ agreed: 'Zgodzili się pomóc Neli', password: 'Znają kocie hasło', friend: 'Zaprzyjaźnili się z Kamykiem' }).map(([k, name]) => [k, variable({ name })]));
   p.vars.push(...Object.values(v));
   const quest = (o) => { const q = make.quests(o); p.quests.push(q); return q; };
@@ -83,7 +98,9 @@ function story(p, it, who, at) {
   const bell = quest({ name: 'Zgubiony dzwonek', giver: nela.id, auto: false });
   const river = quest({ name: 'Coś pływa w rzece', giver: stone.id, auto: false });
   const lost = quest({ name: 'Zguba Profesora', giver: owl.id, auto: false });
-  talks(who, it, v, { main, bell, river, lost });
+  const sleepy = quest({ name: 'Rudy śpioch', giver: fox.id, auto: false });
+  const home = quest({ name: 'Gdzie jest Lunek?', giver: nela.id, auto: false });
+  talks(who, it, v, { main, bell, river, lost, sleepy, home });
 
   start.steps.push(
     step({ kind: 'story', name: 'Pilny list', read: 'Puk, puk! Przyszedł list. „Ratunku! Potrzebuję detektywów. Przyjdźcie szybko na pocztę. Nela”.', secret: 'Rozdaj odznaki detektywów i notesy z wydruków.' }),
@@ -97,15 +114,15 @@ function story(p, it, who, at) {
   p.boards.push(board);
   const happy = effect({ kind: 'give', ref: it.badge.id });
   main.steps.push(
-    step({ kind: 'find', name: 'Ślad pod kartonem', place: at.post.id, ref: it.steps.id, read: 'Zajrzyjcie pod karton. Ślady! Idźcie po nich, stopa za stopą.', secret: 'Gdy ślady się urwą, zapytaj: „Dokąd poszedł złodziej?”. Nie podpowiadaj, niech zgadują.', hints: ['Karton stoi przy ławce Neli.', 'Podnieście karton i patrzcie na ziemię.'] }),
+    step({ kind: 'find', name: 'Ślad pod kartonem', place: at.post.id, ref: it.steps.id, read: 'Zajrzyjcie pod karton. Ślady! Idźcie po nich, stopa za stopą.', secret: 'Gdy ślady się urwą, zapytaj: „Dokąd poszedł złodziej?”. Nie podpowiadaj, niech zgadują.', hints: ['Karton stoi przed pocztą.', 'Podnieście karton i patrzcie na ziemię.'] }),
     step({ kind: 'talk', place: at.bridge.id, ref: stone.id, read: 'Dalej jest tylko most. Strażnik mostu na pewno coś widział!', secret: 'Najważniejsze pytanie: „Czy ktoś tędy szedł w nocy?”.', hints: ['Zapytajcie, kto szedł w nocy mostem.'], effects: [give(it.bridge)] }),
     step({ kind: 'task', name: 'Krok kamienia', place: at.bridge.id, read: 'Przez most przechodzi się tylko krokiem kamienia. Bardzo, bardzo wolno. A gdy Kamyk klaśnie, wszyscy zamieniają się w głaz!', calm: 'Kamień może też siedzieć i ruszać samymi rękami.', secret: 'Kamyk po cichu nuci i podryguje. To ślad jego tajemnicy.', rumor: 'Podobno po moście chodziły dziś głazy!' }),
     step({ kind: 'meet', name: 'Kto tu kicha?', place: at.cave.id, ref: board.id, read: 'Słyszycie? Apsik! To chyba on! A może… nie on?', secret: 'Skarpetnik jest niewinny. Dzieci mają go uspokoić i wysłuchać.', effects: [give(it.hoot)] }),
     step({ kind: 'riddle', name: 'Jak uciekł złodziej?', read: 'Ślady nagle się urwały. Nikt nie szedł mostem. A w nocy coś robiło „hu, hu”. Pokażcie, jak uciekł złodziej!', secret: 'Niech pokażą to ciałem. Odleciał.', hints: ['Popatrzcie w górę.', 'Pomachajcie rękami. Co to przypomina?'], options: [
-      o('Odleciał!', { good: true, scene: 'Tak! Złodziej ma skrzydła! Pomachajcie nimi i lećcie do Szeptanego Gaju.' }),
+      o('Odleciał!', { good: true, scene: 'Tak! Złodziej ma skrzydła! Pomachajcie nimi i lećcie do domku na drzewie!' }),
       o('Zakopał się', { scene: 'Kopiecie, kopiecie… i wykopujecie zdziwionego kreta. „Zajęte!” – mówi kret.' }),
       o('Skoczył bardzo daleko', { scene: 'Sprawdźmy! Każdy skacze najdalej, jak umie. Nikt nie doskoczył do końca śladów.' })] }),
-    step({ kind: 'talk', place: at.hollow.id, ref: owl.id, read: 'W Szeptanym Gaju ktoś mówi „hu, hu”. I kłania się drzewu.', secret: 'Profesor nie kłamie. Naprawdę myśli, że ma pisklęta. Nie zdradzaj tego.', hints: ['Zapytajcie, co robił w nocy.'] }),
+    step({ kind: 'talk', place: at.hollow.id, ref: owl.id, read: 'Przy domku na drzewie ktoś mówi „hu, hu”. I kłania się gałęzi.', secret: 'Profesor nie kłamie. Naprawdę myśli, że ma pisklęta. Nie zdradzaj tego.', hints: ['Zapytajcie, co robił w nocy.'] }),
     step({ kind: 'task', name: 'Wszyscy na zebranie!', place: at.ring.id, read: 'Detektywi zwołują Wielkie Zebranie! Biegnijcie po wszystkich podejrzanych i posadźcie ich w kręgu.', calm: 'Podejrzani mogą leżeć na stole. Dzieci tylko układają krąg.', secret: 'Podejrzani to karty z wydruków albo pluszaki. Rozłóż je wcześniej w miejscach, gdzie mieszkają.' }),
     finale(at.ring, it, who),
     step({ kind: 'end', name: 'Hu… to nie pisklęta!', needs: [owns(it.glasses)], effects: [happy], read: 'Profesor zakłada okulary. „Hu… to nie są pisklęta? To skarpetki!” Kamyk dostaje szalik i tańczy, a Wy zostajecie Honorowymi Listonoszami!', secret: 'Odkryj kosz ze skarpetkami. Rozdaj ordery. Potem urodziny Kamyka, czyli coś pysznego dla wszystkich.' }),
@@ -114,7 +131,7 @@ function story(p, it, who, at) {
 
   bell.steps.push(
     step({ kind: 'find', name: 'Dzyń, dzyń!', ref: it.bell.id, read: 'Ciii… Zamknijcie oczy i słuchajcie. Skąd dzwoni dzwonek?', secret: 'Schowaj się z dzwonkiem albo kluczami i zadzwoń co chwilę. Dzieci szukają słuchem.', hints: ['Stańcie i nic nie mówcie. Teraz słychać lepiej.'] }),
-    step({ kind: 'end', name: 'Co wypadło z torby?', place: at.post.id, effects: [give(it.yarn), trust(nela)], read: 'Nela skacze z radości! Hop! Z jej torby wypada kłębek wełny. „Ojej! Nic nie widzieliście!”' }),
+    step({ kind: 'end', name: 'Co wypadło z torby?', effects: [give(it.yarn), trust(nela)], secret: 'Nela może być już w drodze. Zobacz na mapie, gdzie jest teraz.', read: 'Dogońcie Nelę i oddajcie jej dzwonek! Nela skacze z radości! Hop! Z jej torby wypada kłębek wełny. „Ojej! Nic nie widzieliście!”' }),
   );
   river.steps.push(
     step({ kind: 'make', name: 'Potrzebna wędka', place: at.bridge.id, ref: it.recipe.id, secret: 'Kijek leży przy moście, sznurek na poczcie, magnes w jaskini. Dzieci mogą wrócić tu później.', hints: ['Trzeba czegoś długiego.', 'Listonoszka wiąże czymś paczki.', 'W jaskini leży coś, co lubi metal.'] }),
@@ -123,17 +140,28 @@ function story(p, it, who, at) {
   lost.steps.push(
     step({ kind: 'find', name: 'Gdzie są okulary?', place: at.post.id, ref: it.glasses.id, read: 'Profesor zgubił okulary, gdy leciał nad pocztą. Szukajcie czegoś z drucika.', secret: 'Dzięki okularom zakończenie będzie zabawniejsze. Bez nich też da się skończyć.', hints: ['Nie patrzcie w górę. Spadły w dół.'] }),
   );
+  sleepy.steps.push(
+    step({ kind: 'task', name: 'Rozśmieszcie Liska', place: at.den.id, read: 'Kto naprawdę śpi, ten się nie śmieje. Róbcie najgłupsze miny na świecie! Bez dotykania i bez krzyku.', calm: 'Można opowiadać żarty szeptem albo robić miny tylko oczami.', secret: 'Zaciskaj usta i chrap coraz dziwniej. Wybuchnij śmiechem dopiero, gdy każde dziecko coś pokaże.' }),
+    step({ kind: 'end', name: 'Wcale nie spał!', effects: [give(it.stripes), trust(fox)], read: 'Pfff… hi, hi, hi! Dobrze już, nie śpię! W nocy otworzyłem jedno oko. I wiecie co? Po niebie leciały kolorowe paski!' }),
+  );
+  home.steps.push(
+    step({ kind: 'go', place: at.cabin.id, secret: 'Niech dzieci zapukają i posłuchają pod drzwiami. Kłaczki szarej wełny prowadzą do kryjówki.' }),
+    step({ kind: 'task', name: 'Najcichsze „auuu” na świecie', place: at.ferns.id, read: 'W paprociach ktoś się trzęsie! Lunek boi się głośnych dźwięków. Zawołajcie go najcichszym „auuu” na świecie.', calm: 'Można też tylko pomachać i poczekać.', secret: 'Odpowiadaj cichutkim „auuu”. Gdy zrobi się naprawdę cicho, wysuń ucho, a potem całego Lunka.', hints: ['Za głośno! Jeszcze ciszej.'] }),
+    step({ kind: 'talk', place: at.ferns.id, ref: wolf.id, secret: 'Najważniejsze pytanie: „Którędy uciekałeś?”.', hints: ['Zapytajcie, którędy biegł.'], effects: [give(it.nobody)] }),
+    step({ kind: 'end', name: 'Echo ma przyjaciół', effects: [trust(wolf)], read: 'Zawyjcie wszyscy razem: auuu! Echo odpowiada: auuu! Lunek nadstawia uszu. „Ono wcale nie jest straszne. Ono też szuka przyjaciół!”' }),
+  );
 }
 
 /** Każda odpowiedź dzieci ma własną reakcję. Pytania wracają do tej samej wypowiedzi, więc można zadać wszystkie. */
-function talks({ nela, owl, stone }, it, v, { main, bell, river, lost }) {
+function talks({ nela, owl, stone, fox, wolf }, it, v, { main, bell, river, lost, sleepy, home }) {
   const ask = (n, ...list) => { for (const [text, reaction, effects = [], more = {}] of list) n.options.push(reply({ text, reaction, effects, next: n.id, ...more })); return n; };
   const lostBell = 'A wiecie, co jeszcze? Od tego kręcenia zgubiłam dzwonek!';
   nela.talk.push(
     ask(node({ entry: true, needs: [when(v.agreed)], says: 'Macie już złodzieja? Ja nic nie ukrywam. Zupełnie nic. Nie patrzcie na moją torbę!' }),
       ['Co masz w torbie?', 'Listy! Same listy. Takie… miękkie i z wełny.'],
       ['Kto to mógł zrobić?', 'Skarpetnik! On ma skarpetkę na nosie! Chociaż… Kamyk też jest jakiś dziwny.'],
-      ['Czy coś zgubiłaś?', `Skąd wiecie? ${lostBell} Znajdziecie go?`, [begin(bell)]]),
+      ['Czy coś zgubiłaś?', `Skąd wiecie? ${lostBell} Znajdziecie go?`, [begin(bell)]],
+      ['Dla kogo są te listy?', 'Dla Lunka, wilczka. Jego domek jest pusty, a on nigdy nie wychodzi sam! Martwię się. Poszukacie go?', [begin(home)]]),
     ask(node({ entry: true, says: 'Nareszcie jesteście! Ktoś w nocy zabrał wszystkie lewe skarpetki w mieście. Znajdziecie złodzieja? Zrobię Was wtedy Honorowymi Listonoszami!' }),
       ['Pomożemy!', 'Hurra! Pod tamtym kartonem złodziej zostawił ślad. Od niego zacznijcie!', [flag(v.agreed), begin(main)], { next: '' }],
       ['A widziałaś go?', 'Nie, ale słyszałam. Tup, tup… i APSIK! Ktoś tu ma katar. Weźcie chusteczki, przydadzą się. To co, pomożecie?', [give(it.tissue)]],
@@ -154,4 +182,19 @@ function talks({ nela, owl, stone }, it, v, { main, bell, river, lost }) {
     ['Gdzie są Pana okulary?', 'Zgubiłem je w nocy nad pocztą. Bez nich wszystko jest takie puchate! Poszukacie?', [begin(lost)]],
     ['Co Pan robił w nocy?', 'Latałem i ratowałem maluchy. Tak strasznie marzły na sznurku! Ale ciii, to tajemnica nauki.'],
     ['Czy ma Pan nasze skarpetki?', 'Skarpetki? Ani jednej! Mam tylko pisklęta. Śpią. Tamto w paski to Edward.']));
+  fox.talk.push(
+    ask(node({ entry: true, needs: [owns(it.stripes)], says: 'No dobrze, nie śpię. Ale nikomu nie mówcie, bo zepsujecie mi opinię.' }),
+      ['Jak wyglądały te paski?', 'Czerwone, niebieskie, jeden w kropki. Machały, jakby ktoś je niósł.'],
+      ['Kto je niósł?', 'Nie wiem. Zamknąłem oko. Byłem bardzo zajęty spaniem.'],
+      ['Czemu udajesz, że śpisz?', 'Bo przy śpiących wszyscy mówią sekrety! Na przykład Nela mówi do swojej torby: „Kamyk się ucieszy”.']),
+    ask(node({ entry: true, says: 'Chrrr… Śpię. Naprawdę. Proszę zostawić wiadomość. Chrrr…' }),
+      ['Jak śpisz, to czemu mówisz?', 'Chrrr… Gadam przez sen. To bardzo rzadka choroba.'],
+      ['Widziałeś coś w nocy?', 'Może tak, może nie. Śpiący nie powie. Chyba że ktoś go rozśmieszy… Chrrr.', [begin(sleepy)]],
+      ['Dobranoc, Lisku!', 'Dobranoc… To znaczy: chrrr!']),
+  );
+  wolf.talk.push(ask(node({ entry: true, says: 'Cii… Kto tam? To Wy, czy moje echo?' }),
+    ['To my, detektywi!', 'Uff. Echo nigdy się tak nie przedstawia.'],
+    ['Czego się boisz?', 'W nocy ktoś zawołał: „hu, hu!”. Odpowiedziałem grzecznie: „auuu!”. I wtedy coś zawyło tuż za mną! Teraz myślę, że to było echo.'],
+    ['Którędy uciekałeś?', 'Przez most! Bardzo szybko. Nikt nie zapytał mnie o hasło. Tam w ogóle nie było strażnika!', [give(it.nobody)]],
+    ['Już się nie bój. Jesteśmy z Tobą!', 'Naprawdę? Wszyscy? To ja też spróbuję być odważny. Po cichutku.']));
 }

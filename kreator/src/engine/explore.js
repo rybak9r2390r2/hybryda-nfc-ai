@@ -7,7 +7,7 @@ import { END } from '../model/schema.js';
 
 /** Numer kroku, do którego misja przejdzie sama. */
 const after = (q, s) => { const j = s.next ? q.steps.findIndex((x) => x.id === s.next) : -1; return s.kind === 'end' || s.next === END ? -1 : j >= 0 ? j : q.steps.indexOf(s) + 1; };
-export function explore(p, limit = 2500) {
+export function explore(p, limit = 8000) {
   const asked = new Set(refs(p).filter((r) => r.rule && 'not' in r.rule).map((r) => r.id));
   // Składniki liczą się wtedy, gdy przepis coś otwiera.
   const mixes = p.recipes.filter((r) => r.parts.length > 1 && (r.effects.length || asked.has(r.result)));

@@ -29,6 +29,7 @@ export function prepList(p) {
   if (p.items.some((i) => i.kind === CLUE)) pack.push({ id: 'clues', text: 'Wycięte karty tropów i notes dla każdego detektywa' });
   const who = suspects(p); if (who.length) pack.push({ id: 'suspects', text: `Podejrzani do posadzenia w kręgu (karty albo pluszaki): ${who.map(label).join(', ')}` });
   for (const b of p.boards) if (b.setup) { hide.push({ id: `b${b.id}`, text: `${label(b)}: ${b.setup}` }); clean.push({ id: `cb${b.id}`, text: `${label(b)}: złóż planszę.` }); }
+  for (const r of p.routes) { const c = r.stops.length > 1 && find(p, 'chars', r.who); if (c) play.push({ id: `w${r.id}`, text: `${label(c)} wędruje. Przestawiaj pluszaka albo kartę: ${r.stops.map((s) => label(find(p, 'places', s.place))).join(' → ')}` }); }
   const foes = new Set(p.boards.map((b) => b.enemy));
   for (const c of [...p.chars.filter((x) => used.has(x.id)), ...p.enemies.filter((x) => foes.has(x.id))]) { if (c.costume) pack.push({ id: `k${c.id}`, text: `${c.costume} (${label(c)})` }); play.push({ id: `a${c.id}`, text: `${label(c)}: ${c.acting || 'wymyśl głos'}` }); }
   const once = (l) => [...new Map([...new Map(l.map((x) => [x.id, x])).values()].map((x) => [x.text, x])).values()];

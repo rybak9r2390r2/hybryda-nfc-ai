@@ -13,6 +13,7 @@ export function chronicle(p, play) {
   for (const l of play.log) {
     if (l.place) { cut(); put(`Na mapie czekało miejsce „${l.place}”. Dotarli tam wszyscy.`); }
     else if (l.who) put(`Czekała tam ciekawa rozmowa. Imię rozmówcy: ${l.who}.`);
+    else if (l.walks) { if (l.said) put(`Tymczasem ${l.walks} idzie dalej. Następny przystanek: ${l.to}. ${l.said}`); }
     else if (l.answer) put(`Ktoś odpowiedział: „${l.answer}”. ${l.scene}`);
     else if (l.choice) put(`${l.riddle ? 'W końcu padła dobra odpowiedź' : 'Trzeba było wybrać. Decyzja brzmiała'}: „${l.choice}”. ${l.scene || ''}`);
     else if (l.task) put(`Potem przyszła pora na zadanie „${l.task}”. Udało się!`);

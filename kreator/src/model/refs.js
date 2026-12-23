@@ -13,6 +13,7 @@ export function refs(p) {
   const both = (owner, obj, holder) => { rules(owner, obj, holder, 'needs', CONDS); rules(owner, obj, holder, 'effects', EFFECTS); };
 
   for (const o of p.places) { list('places', o, o, 'who', 'chars', 'enemies'); list('places', o, o, 'items', 'items'); }
+  for (const o of p.routes) { field('routes', o, o, 'who', 'chars'); o.stops.forEach((s) => s.place && out.push({ id: s.place, to: ['places'], owner: 'routes', obj: o, clear: () => { o.stops = o.stops.filter((x) => x.id !== s.id); } })); }
   for (const o of p.enemies) list('enemies', o, o, 'weakTo', 'items');
   for (const c of p.chars) for (const n of c.talk) { rules('chars', c, n, 'needs', CONDS); n.options.forEach((r) => both('chars', c, r)); }
   for (const b of p.boards) { field('boards', b, b, 'enemy', 'enemies'); field('boards', b, b, 'place', 'places'); }

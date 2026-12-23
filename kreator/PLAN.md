@@ -83,6 +83,14 @@ Założenia przyjęte bez pytania: rozmowa doprowadzona do końca sama zalicza k
 
 Naprawiony błąd: pierwsze dotknięcie mapy w telefonie mogło przewinąć ekran i nie otworzyć miejsca.
 
+## Wędrowcy, lisek i wilczek
+
+Trasa ma teraz pola `who` (postać) i `stops` (przystanki z tekstem do przeczytania). Pozycja w grze to `play.walk`, a całą logikę trzyma `src/engine/walk.js`. Wędrowiec nie wpływa na warunki misji, więc sprawdzanie dróg go pomija.
+
+W przykładzie: mapa użytkownika, Nela roznosi pocztę do sześciu miejsc, a Lisek Drzemek i Lunek są świadkami z własnymi misjami i tropami („Latające paski”, „Most bez strażnika”). Obie misje są nieobowiązkowe.
+
+Świadomie nie ma: chodzenia w czasie rzeczywistym (przesuwa prowadzący), liska i wilczka wśród podejrzanych, przenoszenia postaci skutkiem misji (Lunek zostaje na mapie w kryjówce).
+
 ## Do decyzji użytkownika
 
 1. **HTTPS albo aplikacja na Androida.** Dopiero wtedy w parku zadziałają GPS, skaner i gra bez zasięgu Wi-Fi.

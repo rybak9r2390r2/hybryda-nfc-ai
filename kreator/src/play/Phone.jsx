@@ -4,7 +4,8 @@ import { STEPS, WEATHER, PATHS, ITEM_EFFECTS, VENUES, CLUE, label, spot } from '
 import { find, beings } from '../model/edit.js';
 import { stepName } from '../model/checkStory.js';
 import { stepNow } from '../engine/play.js';
-import { allowed, visible } from '../engine/rules.js';
+import { allowed } from '../engine/rules.js';
+import { placesNow, walkers, walker } from '../engine/walk.js';
 import { level } from '../engine/meet.js';
 import { MapController } from '../map/controller.js';
 import { Avatar } from '../ui/fields.jsx';
@@ -48,9 +49,16 @@ function Now(ctx) {
   const on = p.quests.filter((q) => play.quests[q.id]?.state === 'on'), wait = p.quests.filter((q) => !play.quests[q.id] && q.steps.length);
   const end = play.over && find(p, 'quests', play.over.quest)?.steps.find((s) => s.id === play.over.ending);
   return <div class="stack">{play.over && <section class="ending"><Icon k="star" size={44} /><h2>{end?.name || 'Koniec przygody'}</h2><Read>{end?.read}</Read><p>Brawo! {play.heroes.map((h) => h.name).join(', ')}</p>{play.heroes.some((h) => h.mission) && <div class="stack tight"><b>Zgadnijcie tajne misje!</b>{play.heroes.map((h) => h.mission && <details key={h.id} class="section"><summary>{h.name}</summary><p>{h.mission}</p></details>)}</div>}<button type="button" onClick={() => { dialog.value = { kind: 'chronicle', story: chronicle(p, play) }; }}><Icon k="book" />Opowieść na dobranoc</button></section>}
-    {on.sort((a, b) => b.main - a.main).map((q) => <StepNow key={q.id} {...ctx} q={q} />)}
+    {on.sort((a, b) => b.main - a.main).flatMap((q, i) => [<StepNow key={q.id} {...ctx} q={q} />, i === 0 && !play.over && <Walkers key="walk" {...ctx} />])}
+    {!on.length && !play.over && <Walkers {...ctx} />}
     {!on.length && !play.over && <p class="hint">Żadna misja nie trwa.{wait.length ? ' Wybierz, od czego zaczynacie.' : ''}</p>}
     {wait.length > 0 && !play.over && <details class="section"><summary><h3>Czekające misje</h3><Icon k="down" size={18} /></summary><div class="stack">{wait.map((q) => <div key={q.id} class="row nowrap waiting"><span><b>{label(q)}</b><small>{whenStarts(p, q)}</small></span><button type="button" class="small" onClick={() => act({ type: 'start', quest: q.id })}>Zacznij wcześniej</button></div>)}</div></details>}</div>;
+}
+/** Kto jest w drodze. Dorosły przestawia pluszaka i dotyka „Idzie dalej”. */
+function Walkers({ p, play, act }) {
+  return walkers(p, play).map(({ char: c, stop, place, to }) => <section key={c.id} class="card walkcard"><div class="row nowrap"><Avatar o={c} size={48} /><span><small>{label(c)} jest teraz tutaj</small><b>{label(place)}</b></span></div>
+    {play.walk && Object.values(play.walk).includes(stop.id) && <Read>{stop.says}</Read>}
+    <div class="row"><button type="button" class="small" onClick={() => act({ type: 'talk', char: c.id })}>Dogonili, rozmawiają</button>{to && <button type="button" class="small" onClick={() => act({ type: 'walk', char: c.id })}><Icon k="route" size={18} />Idzie dalej: {label(to)}</button>}</div></section>);
 }
 const DONE = { story: 'Dalej', go: 'Doszli na miejsce', talk: 'Rozmowa skończona', find: 'Znaleźli', task: 'Zrobione', make: 'Zrobione naprawdę', end: 'Zakończ misję' };
 
@@ -60,7 +68,7 @@ function StepNow({ p, play, act, q, kids, scan, live }) {
   const o = find(p, 'places', s.place), item = s.kind === 'find' && find(p, 'items', s.ref), who = s.kind === 'talk' && find(p, 'chars', s.ref), board = s.kind === 'meet' && find(p, 'boards', s.ref), foe = board && find(p, 'enemies', board.enemy), recipe = s.kind === 'make' && find(p, 'recipes', s.ref);
   const shown = play.hints[s.id] || 0, answers = s.options.filter((x) => allowed(p, play, x.needs));
   return <section class={`card ${s.kind}`} data-step={s.id}><small class="eyebrow">{label(q)}</small><h2><Icon k={STEPS[s.kind].icon} size={24} />{stepName(p, s)}</h2>
-    {o && <PlaceLine o={o} play={play} arriving={s.kind === 'go'} />}
+    {o && <PlaceLine o={(who && walker(p, play, who.id)?.place) || o} play={play} arriving={s.kind === 'go'} />}
     {s.kind === 'go' && o && <Reach p={p} o={o} live={live} scan={scan} home={play.venue === 'home'} />}
     {o?.image && p.assets[o.image] && s.kind !== 'meet' && <ShowKids onClick={() => kids({ title: label(o), image: o.image })} />}
     <Read>{s.read || (s.kind === 'go' ? o?.read : recipe?.trouble)}</Read>
@@ -104,16 +112,17 @@ function Talk({ p, play, act, kids }) {
 }
 function Places({ p, play, act, kids, scan, live }) {
   const el = useRef(), ctl = useRef(), [map, setMap] = useState(p.mainMap), [sel, setSel] = useState(null);
-  const m = find(p, 'maps', map) || p.maps[0], seen = visible(p, play), o = seen.find((x) => x.id === sel);
-  const view = { ...p, places: seen.map((x) => ({ ...x, hidden: false })) };
+  const m = find(p, 'maps', map) || p.maps[0], seen = placesNow(p, play), o = seen.find((x) => x.id === sel);
+  const view = { ...p, places: seen };
   useEffect(() => { ctl.current = new MapController(el.current, { select: setSel, draft() {}, tiles() {}, create() {}, move() {} }); return () => ctl.current.destroy(); }, []);
   useEffect(() => { ctl.current.setMap(m, p.assets[m.image]?.data, seen.filter((x) => x.map === m.id), { play: true }); }, [m.id, m.layer, m.image]);
   useEffect(() => { ctl.current.render(view, sel, true); ctl.current.showMe(m.kind === 'geo' && live?.pos, live?.accuracy); });
   return <div class="stack">{p.maps.length > 1 && <div class="maptabs">{p.maps.map((x) => <button key={x.id} type="button" class="small" aria-pressed={x.id === m.id} onClick={() => { setMap(x.id); setSel(null); }}>{label(x)}</button>)}</div>}
-    <div class="minimap" ref={el} />
-    <div class="row"><ShowKids onClick={() => kids({ title: label(m), map: m, seen: new Set(seen.map((x) => x.id)) })}>Pokaż mapę dzieciom</ShowKids>{scan && <button type="button" onClick={scan}><Icon k="grid" />Zeskanuj miejsce</button>}{live && m.kind === 'geo' && <button type="button" aria-pressed={live.on} onClick={live.toggle}><Icon k="locate" />GPS</button>}</div>{live?.error && <p class="hint" role="status">{live.error}</p>}
+    <div class={`minimap${m.kind === 'plan' && m.height > m.width ? ' tall' : ''}`} ref={el} />
+    <div class="row"><ShowKids onClick={() => kids({ title: label(m), map: m, p: view })}>Pokaż mapę dzieciom</ShowKids>{scan && <button type="button" onClick={scan}><Icon k="grid" />Zeskanuj miejsce</button>}{live && m.kind === 'geo' && <button type="button" aria-pressed={live.on} onClick={live.toggle}><Icon k="locate" />GPS</button>}</div>{live?.error && <p class="hint" role="status">{live.error}</p>}
+    <Walkers p={p} play={play} act={act} />
     {o ? <section class="card"><h2>{label(o)}</h2><PlaceLine o={{ ...o, name: 'Tu jesteście' }} play={play} arriving /><Read>{o.read}</Read><Secret>{o.secret}</Secret>
-      {o.who.map((id) => beings(p).find((x) => x.id === id)).filter(Boolean).map((x) => (find(p, 'chars', x.id) ? <button key={x.id} type="button" class="person" onClick={() => act({ type: 'talk', char: x.id })}><Avatar o={x} size={48} /><span><b>Rozmawiaj: {x.name}</b></span></button> : <div key={x.id} class="row nowrap"><Avatar o={x} size={48} /><b>Czeka tu: {x.name}</b></div>))}
+      {[...o.guests, ...o.who].map((id) => beings(p).find((x) => x.id === id)).filter(Boolean).map((x) => (find(p, 'chars', x.id) ? <button key={x.id} type="button" class="person" onClick={() => act({ type: 'talk', char: x.id })}><Avatar o={x} size={48} /><span><b>Rozmawiaj: {x.name}</b></span></button> : <div key={x.id} class="row nowrap"><Avatar o={x} size={48} /><b>Czeka tu: {x.name}</b></div>))}
       {o.items.map((id) => find(p, 'items', id)).filter((x) => x && !play.found[x.id]).map((x) => <button key={x.id} type="button" class="person" onClick={() => act({ type: 'take', item: x.id })}><Avatar o={x} size={48} /><span><b>Znaleźli: {x.name}</b></span></button>)}
       {!play.visited[o.id] && <button type="button" onClick={() => act({ type: 'visit', place: o.id })}><Icon k="check" />Zaznacz jako odkryte</button>}{live && o.trigger === 'nfc' && 'NDEFReader' in window && <button type="button" onClick={() => writeTag(o)}>Zapisz naklejkę NFC dla tego miejsca</button>}</section> : <p class="hint">Dotknij miejsca na mapie.</p>}</div>;
 }

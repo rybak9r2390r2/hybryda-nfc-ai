@@ -3,7 +3,7 @@ import { inside, meters } from './geo.js';
 import { label, PATHS } from './schema.js';
 import { checkStory, checkRuns } from './checkStory.js';
 
-const stands = (p, id) => p.places.some((o) => o.who.includes(id));
+const stands = (p, id) => p.places.some((o) => o.who.includes(id)) || p.routes.some((r) => r.who === id && r.stops.length > 1);
 
 /** Sprawdza przygodę. level: 'stop' uniemożliwia grę, 'warn' warto poprawić, 'tip' to podpowiedź. */
 export function check(p, { runs = false } = {}) {
@@ -28,6 +28,8 @@ export function check(p, { runs = false } = {}) {
   for (const r of p.routes) {
     const bad = p.areas.find((a) => a.nogo && a.map === r.map && r.points.some((pt) => inside(pt, a.points)));
     if (bad) say('stop', `Trasa „${label(r)}” prowadzi przez zakazany obszar „${label(bad)}”.`, 'routes', r);
+    if (r.who && r.stops.length < 2) say('warn', `Trasa „${label(r)}” ma wędrowca, ale brakuje przystanków. Wybierz co najmniej dwa.`, 'routes', r);
+    if (r.who && p.routes.find((x) => x.who === r.who) !== r) say('warn', `Na trasie „${label(r)}” nikt nie pójdzie, bo ta postać chodzi już inną trasą.`, 'routes', r);
   }
   for (const c of p.chars) if (c.role !== 'companion' && !stands(p, c.id)) say('warn', `${label(c)} nie ma miejsca na mapie.`, 'chars', c);
   for (const e of p.enemies) {

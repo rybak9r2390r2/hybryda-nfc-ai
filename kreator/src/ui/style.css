@@ -47,6 +47,9 @@ input:not([type=checkbox]),select,textarea{width:100%;min-height:var(--tap);padd
 .map.leaflet-container{font:600 13px Nunito}.drawing,.drawing .leaflet-interactive{cursor:crosshair!important}.pinbox,.maplabel,.handle{background:none;border:0}
 .pin{position:relative;width:56px;height:68px}.pin>svg{display:block;filter:drop-shadow(0 2px 2px #0005)}.pinface{position:absolute;left:10px;top:7px;width:36px;height:36px;display:grid;place-items:center;border-radius:50%;overflow:hidden}.pinface img{width:100%;height:100%;object-fit:cover}.pin.secret>svg{opacity:.6}
 .pinname,.arealabel{position:absolute;white-space:nowrap;font:800 14px Nunito;color:#241d47;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 3px #fff,0 0 5px #fff;transform:translateX(-50%)}.pinname{left:50%;top:66px;max-width:150px;width:max-content;white-space:normal;text-align:center;line-height:1.15}.pin.on .pinname{background:var(--hot);border-radius:8px;padding:1px 8px;text-shadow:none}.arealabel{font:700 18px Baloo;transform:translate(-50%,5px)}
+.pinguest{position:absolute;right:-20px;top:-12px;width:42px;height:42px;display:grid;place-items:center;border-radius:50%;overflow:hidden;background:#fff;border:3px solid #e4572e;box-shadow:0 2px 4px #0005}.pinguest img{width:100%;height:100%;object-fit:cover}
+.minimap.tall{height:460px;max-height:70vh}
+.walkcard span small{display:block}
 .pincount{position:absolute;right:0;top:0;background:var(--sun);color:#241d47;border-radius:10px;min-width:20px;text-align:center;font:800 13px/20px Nunito}
 .handle{background:#fff;border:4px solid var(--hot);border-radius:50%;width:22px;height:22px}.handle.mid{transform-origin:center;border-width:3px;opacity:.75;background:var(--hot);border:5px solid #fff}.handle.whole{border-radius:7px;background:var(--hot);border-color:#fff}
 .land .leaflet-tile-pane{filter:sepia(.45) saturate(1.7) hue-rotate(-12deg)}.land .plan{filter:saturate(1.35) hue-rotate(14deg) contrast(1.04)}

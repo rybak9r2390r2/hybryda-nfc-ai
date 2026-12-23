@@ -73,8 +73,8 @@ test('przykład: rozmowa z Nelą zaczyna misję, hasło działa u Kamyka, każdy
   assert.match(whenStarts(p, p.quests[2]), /Zacznie ją: rozmowa z postacią „Nela”/);
 });
 test('dom i ogród: inne miejsca na liście, te same składniki', () => {
-  const p = sampleProject(), text = () => JSON.stringify(prepList(p)); assert.match(text(), /Ławka przy tarasie/); assert.match(text(), /magnes, większy niż dziecięca pięść/); assert.match(text(), /metra sznurka/);
-  p.venue = 'home'; assert.match(text(), /Przedpokój/); assert.doesNotMatch(text(), /Ławka przy tarasie/); assert.equal(spot({ real: 'a', prep: 'b', rainPlan: '', homePrep: '' }, 'home').real, 'a');
+  const p = sampleProject(), text = () => JSON.stringify(prepList(p)); assert.match(text(), /Taras przed domem/); assert.match(text(), /magnes, większy niż dziecięca pięść/); assert.match(text(), /metra sznurka/);
+  p.venue = 'home'; assert.match(text(), /Przedpokój/); assert.doesNotMatch(text(), /Taras przed domem/); assert.equal(spot({ real: 'a', prep: 'b', rainPlan: '', homePrep: '' }, 'home').real, 'a');
 });
 
 // Skrócone przechodzenie musi widzieć dokładnie to samo co zwykłe, bez żadnych skrótów.

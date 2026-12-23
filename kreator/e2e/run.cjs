@@ -80,15 +80,16 @@ const tests = {
   },
   async 'komputer: przykład, plan, wersje i druga karta'(b) {
     const { page, errors, shot, ctx } = await setup(b, { width: 1366, height: 820 });
-    await btn(page, 'Otwórz przykład').click(); await page.locator('.pin').first().waitFor(); assert.equal(await page.locator('.pin').count(), 5);
+    await btn(page, 'Otwórz przykład').click(); await page.locator('.pin').first().waitFor(); assert.equal(await page.locator('.pin').count(), 8);
     await page.waitForTimeout(300); await shot('przyklad');
     await page.getByRole('button', { name: /Jaskinia Skarpetnika/ }).first().click(); await page.waitForTimeout(400); await shot('miejsce');
-    await page.locator('.line', { hasText: 'Szeptany Gaj' }).click(); await page.waitForTimeout(300); assert.equal(await page.locator('.handle').count(), 9); await shot('obszar');
-    await btn(page, 'Oczami dzieci').click(); assert.equal(await page.locator('.pin').count(), 4, 'ukryte miejsce nie jest widoczne'); assert.equal(await page.getByText('Rzeka Bez Dna').count(), 1, 'zakaz widać tylko na liście'); await shot('kraina'); await btn(page, 'Oczami dzieci').click();
+    await page.locator('.line', { hasText: 'Rzeka Bez Dna' }).click(); await page.waitForTimeout(300); assert.equal(await page.locator('.handle').count(), 21); await shot('obszar');
+    await page.locator('.line', { hasText: 'Obchód listonoszki' }).click(); await page.getByLabel('Kto chodzi tą trasą').waitFor(); assert.equal(await page.getByLabel(/^Gdy dojdzie:/).count(), 6); await page.getByLabel(/^Gdy dojdzie: Lisia/).scrollIntoViewIfNeeded(); await shot('trasa');
+    await btn(page, 'Oczami dzieci').click(); assert.equal(await page.locator('.pin').count(), 6, 'ukryte miejsca nie są widoczne'); assert.equal(await page.getByText('Rzeka Bez Dna').count(), 1, 'zakaz widać tylko na liście'); await shot('kraina'); await btn(page, 'Oczami dzieci').click();
     await page.keyboard.press('Control+s'); await page.getByLabel('Nazwa wersji').fill('Dobra'); await btn(page, 'Zapisz wersję').click(); await page.getByText('Dobra', { exact: true }).waitFor(); await btn(page, 'Zamknij').last().click();
-    await page.keyboard.press('Escape'); await page.locator('.line', { hasText: 'Poczta Neli' }).click(); await btn(page, 'Usuń').click(); assert.equal(await page.locator('.pin').count(), 4);
-    await page.keyboard.press('Control+s'); await page.locator('.versions > div', { hasText: 'Dobra' }).getByRole('button', { name: 'Przywróć' }).click(); await page.waitForFunction(() => document.querySelectorAll('.pin').length === 5);
-    await page.keyboard.press('Control+z'); await page.waitForFunction(() => document.querySelectorAll('.pin').length === 4);
+    await page.keyboard.press('Escape'); await page.locator('.line', { hasText: 'Poczta Neli' }).click(); await btn(page, 'Usuń').click(); assert.equal(await page.locator('.pin').count(), 7);
+    await page.keyboard.press('Control+s'); await page.locator('.versions > div', { hasText: 'Dobra' }).getByRole('button', { name: 'Przywróć' }).click(); await page.waitForFunction(() => document.querySelectorAll('.pin').length === 8);
+    await page.keyboard.press('Control+z'); await page.waitForFunction(() => document.querySelectorAll('.pin').length === 7);
     await page.keyboard.press('Control+k'); await page.getByLabel('Szukaj wszędzie').fill('kamyk'); await page.keyboard.press('Enter'); assert.equal(await page.getByLabel('Imię').inputValue(), 'Kamyk');
     // własny rysunek jako mapa
     await btn(page, 'Mapa').click(); await btn(page, 'Dodaj mapę').click(); await shot('nowa-mapa');
@@ -132,7 +133,7 @@ const tests = {
   async 'plansza i rozmowa: edycja'(b) {
     const { page, errors, shot, ctx } = await setup(b, { width: 1366, height: 900 });
     await btn(page, 'Otwórz przykład').click(); await btn(page, 'Misje').click(); await page.locator('.line', { hasText: 'Kto zabrał' }).click(); await shot('misja'); await page.locator('.step.finale .head').click(); await page.waitForTimeout(200); await shot('final-edycja'); await page.locator('.step.finale summary', { hasText: 'Odpowiedzi na tropy' }).first().click(); await page.getByLabel('Trop: Pusty most').first().fill('Nowa odpowiedź'); assert.equal(await page.getByLabel('Trop: Pusty most').first().inputValue(), 'Nowa odpowiedź');
-    await btn(page, 'Ułóż szkic').click(); assert.equal(await page.locator('.outline .line').count(), 6); await page.keyboard.press('Control+z');
+    await btn(page, 'Ułóż szkic').click(); assert.equal(await page.locator('.outline .line').count(), 8); await page.keyboard.press('Control+z');
     await btn(page, 'Przepisy').click(); await btn(page, 'Nowy przepis').click(); await page.getByLabel('Nazwa przepisu').fill('Latarnia'); await page.getByLabel('2. Z czego się to robi: dodaj').selectOption({ label: 'Kijek' }); await page.getByLabel('2. Z czego się to robi: dodaj').selectOption({ label: 'Magnes' }); await btn(page, 'Utwórz nową rzecz').click(); await btn(page, 'Otwórz: Nowy wynalazek').waitFor(); await shot('przepis-nowy'); await page.locator('.line', { hasText: 'Wędka na' }).click(); await shot('przepis');
     await btn(page, 'Plansze').click(); await page.locator('.line').first().click();
     const cell = (x, y) => page.locator(`[data-cell="${x},${y}"]`);
@@ -142,7 +143,7 @@ const tests = {
     await btn(page, 'Szerokość: mniej').click(); assert.equal(await page.locator('.board .cell').count(), 16);
     await btn(page, 'Postacie').click(); await page.locator('.line', { hasText: 'Nela' }).click(); const n = await page.locator('.talknode').count(); assert.equal(n, 2);
     await btn(page, 'Dopisz ciąg dalszy').first().click(); assert.equal(await page.locator('.talknode').count(), 3); await page.locator('.talknode').first().scrollIntoViewIfNeeded(); await shot('rozmowa');
-    await page.getByRole('button', { name: /^Sprawdź/ }).click(); await page.getByText('Osiągalne zakończenia: 3 z 3.').waitFor();
+    await page.getByRole('button', { name: /^Sprawdź/ }).click(); await page.getByText('Osiągalne zakończenia: 5 z 5.').waitFor();
     assert.deepEqual(errors, []); await ctx.close();
   },
   async 'próba: cała przykładowa przygoda'(b) {
@@ -158,13 +159,20 @@ const tests = {
     await main().getByRole('button', { name: /Rozmawiaj: Kamyk/ }).click(); await say('Miau, miau, pudełko!'); await ph.getByText('Kijek. Dla przyjaciół').waitFor(); await say('Co tak chlupocze?'); await say('Czy ktoś tędy szedł'); await tap('Koniec rozmowy'); await main_('Rozmowa skończona'); await main_('Zrobione');
     // brakujące składniki leżą w innych miejscach
     await tab('Mapa'); for (const [o, i] of [['Poczta', 'Sznurek'], ['Jaskinia', 'Magnes']]) { await ph.locator(`.pin[title*="${o}"], .pin:has-text("${o}")`).first().click(); await ph.getByRole('button', { name: `Znaleźli: ${i}` }).click(); await page.waitForTimeout(250); }
-    await tab('Teraz'); const river = card('Coś pływa w rzece'), pick = (n) => river.locator('.mix').getByRole('button', { name: n, exact: true }).click();
+    // Nela idzie do następnego domu, a lisek i wilczek mają swoje misje
+    const nela = card('Nela jest teraz tutaj'), pinOf = (n) => ph.locator(`.pin:has-text("${n}")`).first().click(); await shot('proba-mapa');
+    await nela.getByText('Poczta Neli').first().waitFor(); await nela.getByRole('button', { name: 'Idzie dalej: Dziupla Mądrusia' }).click(); await nela.getByText('do góry nogami').waitFor(); assert.equal(await ph.locator('.pin:has-text("Dziupla") .pinguest').count(), 1); await ph.locator('.minimap').scrollIntoViewIfNeeded(); await ph.locator('.screen').evaluate((x) => x.scrollTo(0, 0)); await page.waitForTimeout(300); await shot('proba-obchod');
+    await nela.getByRole('button', { name: 'Dogonili, rozmawiają' }).click(); await say('Dla kogo są te listy?'); await ph.locator('.newsbox').getByText('Gdzie jest Lunek?').waitFor(); await ph.locator('.newsbox').getByRole('button').click(); await tap('Koniec rozmowy');
+    await pinOf('Lisia Nora'); await ph.getByRole('button', { name: 'Rozmawiaj: Lisek Drzemek' }).click(); await shot('proba-lisek'); await say('Widziałeś coś w nocy?'); await ph.locator('.newsbox').getByRole('button').click(); await tap('Koniec rozmowy'); await tab('Teraz');
+    const fox = card('Rudy śpioch'), wolf = card('Gdzie jest Lunek?'); await fox.getByRole('button', { name: 'Zrobione' }).click(); await fox.getByText('Wcale nie spał!').waitFor(); await fox.getByRole('button', { name: 'Zakończ misję' }).click();
+    await wolf.getByRole('button', { name: 'Doszli na miejsce' }).click(); await wolf.getByRole('button', { name: 'Zrobione' }).click(); await wolf.getByRole('button', { name: /Rozmawiaj: Lunek/ }).click(); await say('Którędy uciekałeś?'); await shot('proba-wilczek'); await tap('Koniec rozmowy'); await wolf.getByRole('button', { name: 'Rozmowa skończona' }).click(); await wolf.getByRole('button', { name: 'Zakończ misję' }).click();
+    const river = card('Coś pływa w rzece'), pick = (n) => river.locator('.mix').getByRole('button', { name: n, exact: true }).click();
     await pick('Kijek'); await pick('Magnes'); await pick('Połącz'); await ph.locator('.scene').getByText('dorodne powietrze').waitFor(); await ok();
     await pick('Kijek'); await pick('Magnes'); await pick('Sznurek'); await river.scrollIntoViewIfNeeded(); await shot('proba-przepis'); await pick('Połącz'); await ph.getByText('Udało się: Wędka!').waitFor(); await shot('proba-wedka'); await ok(); await card('Łowimy!').getByRole('button', { name: 'Znaleźli' }).click();
     await main().getByRole('button', { name: 'Zaczynamy: Skarpetnik' }).click(); await ph.getByText('Złość 3 z 3').waitFor(); await shot('spotkanie');
     await tap('Serce'); await tap('Ola'); await ph.getByRole('button', { name: /^Udało się/ }).click(); await ph.getByText('Złość 1 z 3').waitFor(); await ph.getByRole('button', { name: 'Cofnij ostatni ruch' }).click(); await ph.getByText('Złość 3 z 3').waitFor(); await ph.getByRole('button', { name: /Użyj: Chusteczka/ }).click(); await tap('Serce'); await ph.getByRole('button', { name: /^Udało się/ }).click(); await ph.getByRole('heading', { name: 'Zwycięża Serce' }).waitFor(); await tap('Dalej');
     await say('Zakopał się'); await ph.locator('.scene').getByText('kreta').waitFor(); await ok(); await say('Odleciał!'); await ok(); await main().getByRole('button', { name: /Rozmawiaj: Profesor/ }).click(); await say('Gdzie są Pana okulary?'); await tap('Koniec rozmowy'); await main_('Rozmowa skończona');
-    await tab('Notes'); await ph.getByRole('heading', { name: 'Tropy: 4 z 6' }).waitFor(); await shot('proba-notes'); await tab('Teraz');
+    await tab('Notes'); await ph.getByRole('heading', { name: 'Tropy: 6 z 8' }).waitFor(); await shot('proba-notes'); await tab('Teraz');
     await main_('Zrobione'); await step('Wielkie Zebranie'); await card('Gdzie są okulary?').getByRole('button', { name: 'Znaleźli' }).click(); await main().getByRole('button', { name: 'Kamyk', exact: true }).click(); await shot('proba-final'); await main().locator('.answer', { hasText: 'Nocne' }).click(); await ph.getByText('Poszedłem. Tańczyć!').waitFor(); await shot('proba-tajemnica'); await ok();
     await main_('Dzieci wskazują: Kamyk'); await ph.getByText('Nowa podpowiedź: Złodziej umie latać.').waitFor(); await ok(); await main().getByText('Zdradzone tajemnice: 1 z 4').waitFor();
     await main().getByRole('button', { name: 'Profesor Mądruś', exact: true }).click(); await main_('Dzieci wskazują: Profesor'); await ph.getByText('Edward').waitFor(); await ok(); await step('Hu… to nie pisklęta!'); await main_('Zakończ misję'); await ph.locator('.ending').waitFor(); await shot('final');

@@ -5,12 +5,13 @@ import { END, uid, label } from '../model/schema.js';
 import { OOPS } from '../data/oops.js';
 import { allowed, apply, give, has, note, reveal, sparks } from './rules.js';
 import * as meet from './meet.js';
+import { walkOn } from './walk.js';
 
 export const hero = (o = {}) => ({ id: uid(), name: 'Bohater', gift: 'heart', stars: 0, mission: '', ...o });
 
 export function newPlay(p, { heroes = [], now = Date.now() } = {}) {
   const play = {
-    id: uid(), project: p.id, started: now, heroes, sparks: 1, weather: '', items: {}, found: {}, trust: {}, revealed: {}, visited: {}, met: {}, asked: {}, made: {}, solved: {}, news: [], venue: p.venue,
+    id: uid(), project: p.id, started: now, heroes, sparks: 1, weather: '', items: {}, found: {}, trust: {}, revealed: {}, visited: {}, met: {}, asked: {}, made: {}, solved: {}, walk: {}, news: [], venue: p.venue,
     vars: Object.fromEntries(p.vars.map((v) => [v.id, v.start])), quests: {}, rumors: [], hints: {}, scene: null, talk: null, meet: null, over: null, log: [],
   };
   for (const c of p.chars) if (c.trust) play.trust[c.id] = c.trust;
@@ -123,6 +124,7 @@ const ACTIONS = {
   news: (p, d) => { d.news = []; },
   venue: (p, d, a) => { d.venue = a.value; },
   hint: (p, d, a) => { const s = stepNow(p, d, a.quest); if (s && (d.hints[s.id] || 0) < s.hints.length) d.hints[s.id] = (d.hints[s.id] || 0) + 1; },
+  walk: (p, d, a) => walkOn(p, d, a.char),
   scene: (p, d) => { d.scene = null; },
   visit: (p, d, a) => { if (!d.visited[a.place]) { d.visited[a.place] = true; note(d, 'place', `Odkryte miejsce: ${label(find(p, 'places', a.place))}.`); } },
   take: (p, d, a) => give(p, d, a.item),

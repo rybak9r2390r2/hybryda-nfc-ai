@@ -125,7 +125,7 @@ test('uszkodzona misja z pliku nie psuje projektu', () => {
 });
 test('przykład: da się dojść do każdego zakończenia i nie ma błędów', () => {
   const p = sampleProject(), t = Date.now(), r = explore(p);
-  assert.ok(r.full, 'przejrzano wszystko'); assert.equal(r.stuck, null); assert.equal(r.finished.size, 5);
+  assert.ok(r.full, 'przejrzano wszystko'); assert.equal(r.stuck, null); assert.equal(r.finished.size, 7);
   assert.equal(r.endings.size, p.quests.flatMap((q) => q.steps).filter((s) => s.kind === 'end').length);
   assert.deepEqual(check(p, { runs: true }).filter((x) => x.level !== 'tip').map((x) => x.text), []);
   assert.ok(Date.now() - t < 8000);

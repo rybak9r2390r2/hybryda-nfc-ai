@@ -33,3 +33,5 @@ Dosłowne wypowiedzi o tym, czym ma być gra. Pisownia oryginalna. **Czytaj to p
 > ogólnie fajnie wymyśliłeś i może na poczatek jest dobrze, fajnie bo to można już na świeta wypróbować, a może tam trochę przesadziłem, zobacze jak  z tym wyjdzie
 
 > jak robicie sobie te skróty w plikach md to dużo się traci i później wychodzi coś innego niż się oczekiwało, dlatego przed budowaniem pisałem kilka razy, że to ma być prawdziwa aplikacja
+
+> (z nową mapą i mapą z narysowaną trasą) trzeba jeszcze dodać liska i wilczka bo uaktualniłem mapę i kotka, nie siedzi na ławeczce tylko mam taką trasę jak chodzi od domu do domu i roznosi pocztę

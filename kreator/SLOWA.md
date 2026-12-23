@@ -57,3 +57,5 @@ Dosłowne wypowiedzi o tym, czym ma być gra. Pisownia oryginalna. **Czytaj to p
 > dobra dzwoniłem do siostry i mamy czas do niedzieli
 
 > dobrze to wprowadz zmianę w aplikacji, żeby każdy z dorosłych mógł mieć swoją role
+
+> nie pasuje mi to, że nie biorą rzeczy do domu tylko zostawiają gdzieś, a co jeśli znowu zacznie padać?

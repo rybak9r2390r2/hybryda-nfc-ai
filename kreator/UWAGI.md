@@ -71,6 +71,8 @@ Użytkownik: „wiem, bo ty nie starasz się tego przemyśleć, tylko dajesz mi 
 
 - **Role na telefonach: zrobione.** Każdy dorosły skanuje ten sam kod, wybiera „Gram postać” i widzi tylko swoją rolę (`src/model/role.js`, `src/play/Role.jsx`). Treść ról pochodzi z przygody, więc nowa historia trafi do nich, gdy zostanie wpisana do kreatora. Termin zabawy: niedziela 27 grudnia 2026.
 
+- **Dziura: po co ktoś zostawia mokre rzeczy na sznurku na noc?** Uwaga użytkownika. Propozycja, jeszcze niepotwierdzona: najpierw jest sucho i przy ognisku robi się gorąco, więc każdy zdejmuje jedną ciepłą rzecz. Nagła ulewa, wszyscy uciekają i wołają: „Lisek, weź rzeczy!”. Lisek mruczy „mhm”, ale przez sen. Każdy myśli, że rzeczy ma Lisek. Deszcz moczy je dopiero wtedy, a po deszczu znajduje je Profesor. Kamyk przychodzi po deszczu, tańczy, robi mu się gorąco i zostawia czapkę. Zamiast pięciu klamerek: cztery kubki przy ognisku, a śladów pięć. Po zgodzie poprawić PDF.
+
 ## Zauważone podczas próby (poprawione)
 
 - **„Czekające misje” mylą.** „Okulary Profesora” widać od początku, choć drużyna nie zna jeszcze Profesora. Propozycja: napis „Zacznie się sama, gdy: …” i przycisk „Zacznij wcześniej”.

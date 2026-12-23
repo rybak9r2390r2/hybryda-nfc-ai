@@ -73,6 +73,11 @@ Użytkownik: „wiem, bo ty nie starasz się tego przemyśleć, tylko dajesz mi 
 
 - **Dziura: po co ktoś zostawia mokre rzeczy na sznurku na noc?** Uwaga użytkownika. Propozycja, jeszcze niepotwierdzona: najpierw jest sucho i przy ognisku robi się gorąco, więc każdy zdejmuje jedną ciepłą rzecz. Nagła ulewa, wszyscy uciekają i wołają: „Lisek, weź rzeczy!”. Lisek mruczy „mhm”, ale przez sen. Każdy myśli, że rzeczy ma Lisek. Deszcz moczy je dopiero wtedy, a po deszczu znajduje je Profesor. Kamyk przychodzi po deszczu, tańczy, robi mu się gorąco i zostawia czapkę. Zamiast pięciu klamerek: cztery kubki przy ognisku, a śladów pięć. Po zgodzie poprawić PDF.
 
+- **Nowy rdzeń historii, pomysł użytkownika (zastępuje ognisko, sznurek i deszcz):** spotkanie jest w czyimś domu, gospodarz jest pierwszym podejrzanym. Sowa przewraca się i miesza rzeczy. Każdy ma u siebie cudzą rzecz, więc wszyscy wyglądają na winnych, a nikt nie ukradł.
+  - Moje propozycje do tego, jeszcze niepotwierdzone: gospodynią jest Nela. Lampa gaśnie, każdy łapie po ciemku coś miękkiego. Rano każdy widzi cudzą rzecz i chowa ją ze strachu, że wezmą go za złodzieja.
+  - Kółko: skarpetka Liska jest u Skarpetnika, czapka Skarpetnika u Profesora (myśli, że to pisklę), kapeć Profesora u Neli, rękawiczka Neli u Lunka, szalik Lunka u Liska.
+  - Kamyka nie było, bo szykowali mu niespodziankę. Jemu jednemu nic nie zginęło. Odstępstwa od wcześniejszych słów użytkownika: Kamyk nie jest okradziony, a Skarpetnik grzeje nos cudzą skarpetką, myśląc, że swoją.
+
 ## Zauważone podczas próby (poprawione)
 
 - **„Czekające misje” mylą.** „Okulary Profesora” widać od początku, choć drużyna nie zna jeszcze Profesora. Propozycja: napis „Zacznie się sama, gdy: …” i przycisk „Zacznij wcześniej”.

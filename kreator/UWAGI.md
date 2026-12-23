@@ -59,6 +59,14 @@ Użytkownik: „wiem, bo ty nie starasz się tego przemyśleć, tylko dajesz mi 
 
 - **Okradziony jest każdy, także winny.** Użytkownik: „może jeśli zginełaby wszystkim jakś rzecz, że nawet winnemu i on sam nie był świadomy swojej winy?”. Profesor szczerze szuka własnej zguby, a ma ją w dziupli. Propozycja Claude'a do rozważenia: każdemu ginie coś innego, ale zawsze miękkiego i ciepłego (skarpetka, rękawiczka, czapka, szalik), a dzieci na tablicy odkrywają, co te rzeczy łączy.
 
+- **Miejsce zdarzenia: spotkanie.** Użytkownik: „dobrze, ale w jaki sposób te rzeczy znalazły się w jednym miejscu? jakieś spotkanie było i tam doszło do zdarzenia?”. Propozycja Claude'a, nic nie ustalone:
+  - Wieczorem tajne ognisko, na którym mieszkańcy planują urodziny-niespodziankę Kamyka. Spadł deszcz, więc każdy powiesił mokrą rzecz na jednym sznurku. Lisek miał pilnować i zasnął.
+  - Profesor zgubił tam okulary, wrócił w nocy i zobaczył na sznurku mokre, trzęsące się „pisklęta”.
+  - Wszyscy kręcą, bo chronią niespodziankę: „Ognisko? Jakie ognisko?”.
+  - Na sznurku zostaje pięć pustych klamerek, a do zguby przyznają się cztery osoby. Piąta to Kamyk: zszedł z mostu, zobaczyć, gdzie są wszyscy, i powiesił czapkę.
+  - Skarpetnika nie było, bo leżał chory. Dlatego jemu nic nie zginęło.
+  - Deszcz wyjaśnia też błoto, w którym przewróciła się Nela.
+
 ## Zauważone podczas próby (poprawione)
 
 - **„Czekające misje” mylą.** „Okulary Profesora” widać od początku, choć drużyna nie zna jeszcze Profesora. Propozycja: napis „Zacznie się sama, gdy: …” i przycisk „Zacznij wcześniej”.

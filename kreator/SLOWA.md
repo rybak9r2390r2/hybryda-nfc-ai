@@ -49,3 +49,5 @@ Dosłowne wypowiedzi o tym, czym ma być gra. Pisownia oryginalna. **Czytaj to p
 > czyli lisek napisał list, że zginęły mu skarpety prawe, daje go neli ona dostarcza list, ale przez to, że się spieszy przewróciła się i pobrudziła list, i nie widać kto jest nadawcą. Przylatuje na posterunek zostawia list i ucieka w liście jest wskazówka rude włosie, które wskaże że nadawcą jest lisek
 
 > może jeśli zginełaby wszystkim jakś rzecz, że nawet winnemu i on sam nie był świadomy swojej winy?
+
+> dobrze, ale w jaki sposób te rzeczy znalazły się w jednym miejscu? jakieś spotkanie było i tam doszło do zdarzenia?

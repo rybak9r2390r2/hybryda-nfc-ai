@@ -64,6 +64,7 @@ test('przykład: rozmowa z Nelą zaczyna misję, hasło działa u Kamyka, każdy
   const p = sampleProject(), [nela, , stone] = p.chars, say = (c, text) => ({ type: 'reply', option: c.talk.flatMap((n) => n.options).find((o) => o.text === text).id });
   let s = run(p, newPlay(p), { type: 'talk', char: nela.id }, say(nela, 'Miau!')); assert.match(s.talk.said, /po kociemu/); assert.equal(s.news.length, 0);
   s = act(p, s, say(nela, 'Pomożemy!')); assert.deepEqual(s.news, [p.quests[1].id]);
+  assert.equal(run(p, newPlay(p), { type: 'done', quest: p.quests[0].id }, { type: 'done', quest: p.quests[0].id }, { type: 'talk', char: nela.id }, say(nela, 'Pomożemy!'), { type: 'bye' }).quests[p.quests[0].id].state, 'done', 'skończona rozmowa zalicza krok');
   assert.equal(act(p, act(p, newPlay(p), { type: 'talk', char: stone.id }), say(stone, 'Miau, miau, pudełko!')).talk.said, '', 'bez Neli nikt nie zna hasła');
   s = run(p, s, { type: 'bye' }, { type: 'talk', char: stone.id }, say(stone, 'Miau, miau, pudełko!')); assert.ok(p.items.find((i) => i.name === 'Kijek').id in s.items);
   const f = p.quests[1].steps.find((x) => x.kind === 'finale'), all = p.items.filter((i) => i.kind === 'clue');

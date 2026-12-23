@@ -153,7 +153,11 @@ const ACTIONS = {
     d.talk.rumor = ''; d.talk.said = o.reaction; (d.talk.used ??= []).push(o.id);
     d.talk.node = o.next === END ? '' : o.next; d.talk.over = !d.talk.node;
   },
-  bye: (p, d) => { d.talk = null; },
+  /** Rozmowa, która sama dobiegła końca, zalicza krok misji. Przerwaną zalicza prowadzący. */
+  bye: (p, d) => {
+    const t = d.talk; d.talk = null; if (!t?.over) return;
+    for (const q of p.quests) { const s = running(d, q.id) && stepNow(p, d, q.id); if (s?.kind === 'talk' && s.ref === t.char) complete(p, d, q, s); }
+  },
   weather: (p, d, a) => { d.weather = a.value; },
   meet: (p, d, a) => meet.open(p, d, a.board, a.quest),
   idea: meet.idea, prop: (p, d, a) => meet.useProp(p, d, a.prop), foe: meet.foe, move: (p, d, a) => meet.move(p, d, a.who, a.x, a.y),

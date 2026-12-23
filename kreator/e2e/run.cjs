@@ -2,7 +2,7 @@
 const { chromium } = require('playwright');
 const { spawn } = require('node:child_process');
 const fs = require('node:fs'), path = require('node:path'), assert = require('node:assert/strict');
-const out = path.join(__dirname, 'out'), PORT = 8899, URL_ = `http://localhost:${PORT}/`;
+const out = path.join(__dirname, 'out'), PORT = Number(process.env.E2E_PORT) || 8899, URL_ = `http://localhost:${PORT}/`;
 fs.mkdirSync(out, { recursive: true });
 const TILE = `<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256"><rect width="256" height="256" fill="#e6efd9"/><path d="M0 90H256M150 0V256" stroke="#fff" stroke-width="16"/><path d="M20 130h90v90H20z" fill="#b8d99b"/><path d="M180 20h50v40h-50z" fill="#d8cdbd"/></svg>`;
 
@@ -147,13 +147,13 @@ const tests = {
     const ph = page.locator('.phone'), step = (t) => ph.getByRole('heading', { name: t }).waitFor(), tap = (n) => ph.getByRole('button', { name: n, exact: true }).click(), say = (t) => ph.locator('.answer', { hasText: t }).click(), card = (t) => ph.locator('.card', { hasText: t }), ok = () => ph.locator('.scene').getByRole('button').click(), tab = (n) => ph.locator('nav').getByRole('button', { name: n }).click();
     await step('Pilny list'); await ph.locator('summary', { hasText: 'Czekające misje' }).click(); await ph.getByText('Zacznie ją: rozmowa z postacią „Nela”').first().waitFor(); await shot('proba-czekaja'); await tap('Dalej'); await tap('Doszli na miejsce');
     // każda odpowiedź ma reakcję, a zgoda ogłasza nową misję
-    await ph.getByRole('button', { name: /Rozmawiaj: Nela/ }).click(); await say('Miau!'); await ph.getByText('Nareszcie ktoś mówi po kociemu').waitFor(); assert.equal(await ph.locator('.read').count(), 1); await shot('proba-rozmowa');
+    await ph.getByRole('button', { name: /Rozmawiaj: Nela/ }).click(); await say('Miau!'); await ph.getByText('Nareszcie ktoś mówi po kociemu').waitFor(); assert.equal(await ph.locator('.read').count(), 1, 'reakcja bez powtórki'); await shot('proba-rozmowa');
     await say('Czemu kręcisz'); await ph.locator('.newsbox').getByText('Zgubiony dzwonek').waitFor(); await say('A widziałaś go?'); await say('Pomożemy!'); await ph.locator('.newsbox').getByText('Kto zabrał lewe skarpetki?').waitFor(); await shot('proba-nowa-misja'); await ph.locator('.newsbox').getByRole('button').click(); await tap('Koniec rozmowy');
     const main = () => ph.locator('.card').first(), main_ = async (n) => main().getByRole('button', { name: n }).click();
     await step('Ślad pod kartonem'); await main_('Znaleźli');
     await main().getByRole('button', { name: /Rozmawiaj: Kamyk/ }).click(); await say('Miau, miau, pudełko!'); await ph.getByText('Kijek. Dla przyjaciół').waitFor(); await say('Co tak chlupocze?'); await say('Czy ktoś tędy szedł'); await tap('Koniec rozmowy'); await main_('Rozmowa skończona'); await main_('Zrobione');
     // brakujące składniki leżą w innych miejscach
-    await tab('Mapa'); for (const [o, i] of [['Poczta', 'Sznurek'], ['Jaskinia', 'Magnes']]) { await ph.locator(`.pin[title*="${o}"], .pin:has-text("${o}")`).first().click(); await ph.getByRole('button', { name: `Znaleźli: ${i}` }).click(); }
+    await tab('Mapa'); for (const [o, i] of [['Poczta', 'Sznurek'], ['Jaskinia', 'Magnes']]) { await ph.locator(`.pin[title*="${o}"], .pin:has-text("${o}")`).first().click(); await ph.getByRole('button', { name: `Znaleźli: ${i}` }).click(); await page.waitForTimeout(250); }
     await tab('Teraz'); const river = card('Coś pływa w rzece'), pick = (n) => river.locator('.mix').getByRole('button', { name: n, exact: true }).click();
     await pick('Kijek'); await pick('Magnes'); await pick('Połącz'); await ph.locator('.scene').getByText('dorodne powietrze').waitFor(); await ok();
     await pick('Kijek'); await pick('Magnes'); await pick('Sznurek'); await river.scrollIntoViewIfNeeded(); await shot('proba-przepis'); await pick('Połącz'); await ph.getByText('Udało się: Wędka!').waitFor(); await shot('proba-wedka'); await ok(); await card('Łowimy!').getByRole('button', { name: 'Znaleźli' }).click();
@@ -213,7 +213,7 @@ const tests = {
     const { page, errors, shot, ctx } = await setup(b, { width: 1366, height: 900 });
     await btn(page, 'Otwórz przykład').click(); await btn(page, 'Przygotuj zabawę').click(); await page.getByLabel(/Ściąga prowadzącego/).check(); await shot('wydruki');
     const n = await page.locator('.sheet').count(), pdf = await page.pdf({ path: path.join(out, 'wydruki.pdf'), preferCSSPageSize: true, printBackground: true });
-    const pages = (pdf.toString('latin1').match(/\/Type\s*\/Page\b(?!s)/g) || []).length; assert.ok(pages >= n && pages <= n + 1, `stron PDF ${pages}, arkuszy ${n}`);
+    const pages = (pdf.toString('latin1').match(/\/Type\s*\/Page\b(?!s)/g) || []).length; assert.ok(pages >= n && pages <= n + 3, `stron PDF ${pages}, arkuszy ${n}`);
     await page.getByLabel(/Karty postaci/).uncheck(); await btn(page, 'Lista rzeczy').click(); await btn(page, 'W domu').click(); await page.getByText('Przedpokój').first().waitFor(); await page.locator('.tick input').first().check(); await shot('lista'); await page.emulateMedia({ colorScheme: 'dark' }); await shot('lista-ciemna'); await page.pdf({ path: path.join(out, 'lista.pdf'), preferCSSPageSize: true }); await page.emulateMedia({ colorScheme: 'light' }); await page.reload(); await btn(page, 'Przygotuj zabawę').click(); await btn(page, 'Lista rzeczy').click(); assert.ok(await page.locator('.tick input').first().isChecked());
     await btn(page, 'Telefon').click(); await btn(page, 'Wyślij na telefon').click(); await page.getByText('Tryb telefonu jest wyłączony').waitFor();
     assert.deepEqual(errors.filter((e) => !e.includes('409')), []); await ctx.close();

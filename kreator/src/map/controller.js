@@ -23,7 +23,8 @@ export class MapController {
     this.destroy(); this.me = null;
     this.meta = m; this.draft = []; this.failed = 0;
     const plan = m.kind === 'plan';
-    this.map = L.map(this.el, { crs: plan ? L.CRS.Simple : L.CRS.EPSG3857, minZoom: plan ? -4 : 3, maxZoom: plan ? 4 : 21, zoomSnap: plan ? 0.25 : 1, zoomControl: false, attributionControl: !plan, doubleClickZoom: false });
+    // Obsługa klawiszy zabiera mapie fokus przy dotknięciu, a wtedy ekran telefonu przewija się i pinezka ucieka spod palca.
+    this.map = L.map(this.el, { crs: plan ? L.CRS.Simple : L.CRS.EPSG3857, minZoom: plan ? -4 : 3, maxZoom: plan ? 4 : 21, zoomSnap: plan ? 0.25 : 1, zoomControl: false, attributionControl: !plan, doubleClickZoom: false, keyboard: !play });
     this.map.attributionControl?.setPrefix('');
     if (plan) {
       this.bounds = L.latLngBounds([0, 0], [m.height, m.width]);

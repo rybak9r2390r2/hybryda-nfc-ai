@@ -65,3 +65,5 @@ Dosłowne wypowiedzi o tym, czym ma być gra. Pisownia oryginalna. **Czytaj to p
 > nie że każdy łapie coś innego tylko sowa nie ma okularów i stara się zrobić porządek, a robi zagadkę dla rozwiąznai dla dzieci
 
 > nadal mi coś nie pasuje, bo dlaczego zwierzęta nie ubrały się, zauważyłyby zamienione rzeczy
+
+> to jest wersja zmieniona przez chatgpt, podejdź do tego krytycznie i szukaj nie ścisłości, błędów logicznych i rozbuduj

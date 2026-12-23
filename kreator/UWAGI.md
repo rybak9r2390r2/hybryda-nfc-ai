@@ -87,6 +87,8 @@ Użytkownik: „wiem, bo ty nie starasz się tego przemyśleć, tylko dajesz mi 
   - Kółko: skarpetka Liska u Skarpetnika, czapka Skarpetnika u Profesora, kapcie Profesora u Neli, szalik Neli u Lunka, rękawiczki Lunka u Liska.
   - Wspólna cecha: wszystko jest ciepłe, bo Kamyk marznie na moście. W finale dostaje cały komplet.
 
+- **Druga wersja historii do oceny:** `historia/kto-okradl-miasto-2.pdf` (tekst w `historia/zrob-pdf-2.mjs`). Pomylone paczki z prezentami, spotkanie u Neli. Z wersji ChatGPT zostały: przesłuchanie skarpetki, znak ciszy, piszczące ucho kosza, opowieść na opak podczas zebrania, „chodzą na palcach” Kamyka i strona o tym, co robić, gdy dzieci przejmą śledztwo. Odpadły: ognisko, pranie, pióro, rysunek i świadek, który widział sowę z koszem.
+
 ## Zauważone podczas próby (poprawione)
 
 - **„Czekające misje” mylą.** „Okulary Profesora” widać od początku, choć drużyna nie zna jeszcze Profesora. Propozycja: napis „Zacznie się sama, gdy: …” i przycisk „Zacznij wcześniej”.

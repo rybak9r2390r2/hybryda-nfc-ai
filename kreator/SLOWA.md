@@ -47,3 +47,5 @@ Dosłowne wypowiedzi o tym, czym ma być gra. Pisownia oryginalna. **Czytaj to p
 > to chyba nic trudnego, ta sama aplikacja tylko w komórce ustala się role i pokazuje tylko informację dla danej psotaci, nie muszą być połaczone aplikacje
 
 > czyli lisek napisał list, że zginęły mu skarpety prawe, daje go neli ona dostarcza list, ale przez to, że się spieszy przewróciła się i pobrudziła list, i nie widać kto jest nadawcą. Przylatuje na posterunek zostawia list i ucieka w liście jest wskazówka rude włosie, które wskaże że nadawcą jest lisek
+
+> może jeśli zginełaby wszystkim jakś rzecz, że nawet winnemu i on sam nie był świadomy swojej winy?

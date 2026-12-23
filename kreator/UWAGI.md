@@ -57,6 +57,8 @@ Użytkownik: „wiem, bo ty nie starasz się tego przemyśleć, tylko dajesz mi 
 - **Winny za łatwy.** Skarpetnik słyszał „hu, hu”, a sowa wita się „hu, hu”. Dzieci zgadną przed zebraniem. Propozycja: inni też wydają taki dźwięk, np. Kamyk nuci „hu, hu, ha” przy tańcu.
 - **Zebranie za długie.** Osiem tropów razy czterech podejrzanych to 32 odpowiedzi. Propozycja: jeden mocny trop na podejrzanego, krótko.
 
+- **Okradziony jest każdy, także winny.** Użytkownik: „może jeśli zginełaby wszystkim jakś rzecz, że nawet winnemu i on sam nie był świadomy swojej winy?”. Profesor szczerze szuka własnej zguby, a ma ją w dziupli. Propozycja Claude'a do rozważenia: każdemu ginie coś innego, ale zawsze miękkiego i ciepłego (skarpetka, rękawiczka, czapka, szalik), a dzieci na tablicy odkrywają, co te rzeczy łączy.
+
 ## Zauważone podczas próby (poprawione)
 
 - **„Czekające misje” mylą.** „Okulary Profesora” widać od początku, choć drużyna nie zna jeszcze Profesora. Propozycja: napis „Zacznie się sama, gdy: …” i przycisk „Zacznij wcześniej”.

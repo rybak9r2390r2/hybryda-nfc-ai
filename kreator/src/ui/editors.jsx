@@ -7,6 +7,7 @@ import { SHAPES, HATS, faceSvg } from './face.js';
 import { Icon, ITEM_ICONS } from './icons.jsx';
 import { Text, Select, Toggle, Stepper, Colors, Pick, ImageField, Section, Avatar, set } from './fields.jsx';
 import { saveToLibrary } from './Library.jsx';
+import { Crop } from './Crop.jsx';
 import { TalkEditor } from './TalkEditor.jsx';
 import { RecipeEditor } from './RecipeEditor.jsx';
 import { QuestEditor } from './QuestEditor.jsx';
@@ -58,6 +59,7 @@ export function MapEditor({ m }) {
   return <><h2>Mapa</h2><Text {...t} k="name" label="Nazwa" />
     {m.kind === 'geo' ? <Select {...t} k="layer" label="Podkład" options={LAYERS} hint="Zdjęcie lotnicze najlepiej pokazuje ogród i ścieżki." />
       : <ImageField {...t} label="Rysunek lub plan" max={2000} after={(x, r, d) => resizePlan(d, x, r)} />}
+    {m.kind === 'plan' && <Crop key={m.image} m={m} />}
     <Text {...t} k="note" label="Notatka" area rows={2} />
     {p.mainMap !== m.id && <button type="button" onClick={() => change((d) => { d.mainMap = m.id; })}>Ustaw jako pierwszą</button>}
     {p.maps.length > 1 && <button type="button" class="danger" onClick={() => { removeSelected('maps', m.id); mapId.value = project.value.mainMap; }}><Icon k="trash" />Usuń mapę i to, co na niej</button>}</>;

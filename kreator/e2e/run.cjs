@@ -93,6 +93,10 @@ const tests = {
     // własny rysunek jako mapa
     await btn(page, 'Mapa').click(); await btn(page, 'Dodaj mapę').click(); await shot('nowa-mapa');
     await page.locator('dialog input[type=file]').setInputFiles(path.join(out, 'przyklad.png')); await btn(page, 'Mój plan').waitFor(); await page.waitForTimeout(300); assert.equal(await page.locator('.map img.plan').count(), 1);
+    // przycinanie rysunku i cofnięcie
+    const size = () => page.locator('.map img.plan').evaluate((i) => [i.naturalWidth, i.naturalHeight]), [w0, h0] = await size();
+    await btn(page, 'Ustawienia mapy').click(); await btn(page, 'Przytnij rysunek').click(); await page.getByLabel('Z prawej').fill('10'); await page.locator('.cropview img').evaluate((i) => i.decode()); await shot('przycinanie'); await btn(page, 'Przytnij').click();
+    await page.locator('.cropper').waitFor({ state: 'detached' }); await btn(page, 'Zamknij').last().click(); await page.waitForTimeout(300); const [w1, h1] = await size(); assert.ok(Math.abs(w1 - w0 * 0.9) <= 1 && h1 === h0, `${w0}x${h0} -> ${w1}x${h1}`);
     await btn(page, 'Miejsce').click(); const m = await page.locator('.map').boundingBox(); await page.mouse.click(m.x + 200, m.y + 300); assert.equal(await page.locator('[name=trigger]').inputValue(), 'manual');
     await page.waitForFunction(() => document.querySelector('.saved').textContent === 'Zapisane');
     // ta sama przygoda w drugiej karcie

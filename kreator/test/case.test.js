@@ -104,3 +104,11 @@ test('skróty w sprawdzaniu niczego nie gubią', () => {
     for (const k of ['steps', 'endings', 'finished']) assert.deepEqual([...b[k]].sort(), [...a[k]].sort(), `ziarno ${seed}: ${k}`);
   }
 });
+test('przycięcie mapy przesuwa miejsca razem z obrazkiem', async () => {
+  const { cropPlan } = await import('../src/model/edit.js'), p = newProject(), m = make.maps({ id: 'm', kind: 'plan', width: 1000, height: 500 }), other = make.maps({ id: 'n', kind: 'plan' }); p.maps.push(m, other);
+  p.places.push(make.places({ id: 'a', map: 'm', pos: [250, 400] }), make.places({ id: 'b', map: 'm', pos: [250, 990] }), make.places({ id: 'c', map: 'n', pos: [250, 400] }));
+  p.routes.push(make.routes({ id: 'r', map: 'm', points: [[250, 400], [250, 500]] }));
+  cropPlan(p, m, { left: 10, right: 10, top: 0, bottom: 20 });
+  assert.deepEqual([m.width, m.height], [800, 400]); const pos = (id) => p.places.find((o) => o.id === id).pos;
+  assert.deepEqual(pos('a'), [150, 300]); assert.deepEqual(pos('b'), [150, 800]); assert.deepEqual(pos('c'), [250, 400]); assert.deepEqual(p.routes[0].points, [[150, 300], [150, 400]]);
+});

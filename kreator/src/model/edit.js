@@ -82,6 +82,13 @@ export function station(p, id, place) {
   if (o) o.who.push(id);
 }
 
+/** Przycina plan o podane procenty z każdej strony. To, co wypadło poza rysunek, staje przy krawędzi. */
+export function cropPlan(p, m, c) {
+  const dx = (m.width * c.left) / 100, dy = (m.height * c.bottom) / 100, w = Math.max(1, Math.round((m.width * (100 - c.left - c.right)) / 100)), h = Math.max(1, Math.round((m.height * (100 - c.top - c.bottom)) / 100));
+  const at = ([y, x]) => [Math.min(h, Math.max(0, y - dy)), Math.min(w, Math.max(0, x - dx))];
+  for (const k of MAP_COLLS) for (const o of p[k]) if (o.map === m.id) { if (o.pos) o.pos = at(o.pos); if (o.points) o.points = o.points.map(at); }
+  m.width = w; m.height = h;
+}
 export function addAsset(p, name, data) {
   const id = uid();
   p.assets[id] = { name, data };

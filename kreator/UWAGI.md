@@ -95,6 +95,10 @@ Użytkownik: „wiem, bo ty nie starasz się tego przemyśleć, tylko dajesz mi 
   - Dziura w v2 i v3: Profesor bez okularów rozpoznaje własną buzię na paczce, a czapkę bierze za pisklę. Naprawa: paczkę podaje mu Nela.
   - Finał: siadają w kółku w kolejności Skarpetnik, Lisek, Lunek, Nela, Profesor i na raz podają rzecz w prawo. Jeden ruch naprawia wszystko.
 
+- **Ostateczna wersja historii:** `historia/kto-okradl-miasto-ostateczna.pdf` (tekst w `historia/zrob-pdf-ostateczna.mjs`). To ona ma trafić do aplikacji, gdy użytkownik da znak. Zastępuje v1, v2 i wszystkie wcześniejsze notatki o ognisku, sznurku, wieszaku i karteczkach do góry nogami.
+  - Z czwartego PDF-a od ChatGPT: papierowe koło obrócone o jedną buzię, urwany róg nut, „szurrr” i „trrrach”, rytm pukania jako trop.
+  - Poprawione względem niego: detektywi przeszukują pocztę, Nela znów ucieka i nie zdradza zamiany w pierwszej scenie, nadawcę listu wskazuje włos, jest wersja na 30 minut.
+
 ## Zauważone podczas próby (poprawione)
 
 - **„Czekające misje” mylą.** „Okulary Profesora” widać od początku, choć drużyna nie zna jeszcze Profesora. Propozycja: napis „Zacznie się sama, gdy: …” i przycisk „Zacznij wcześniej”.

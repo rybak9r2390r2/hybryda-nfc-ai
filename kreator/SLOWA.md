@@ -69,3 +69,5 @@ Dosłowne wypowiedzi o tym, czym ma być gra. Pisownia oryginalna. **Czytaj to p
 > to jest wersja zmieniona przez chatgpt, podejdź do tego krytycznie i szukaj nie ścisłości, błędów logicznych i rozbuduj
 
 > teraz sprawdz to krytycznie i logicznie (wersja v3 od ChatGPT)
+
+> sprawdz i porównaj z swoim zamysłem i zrób ostateczną wersję
